@@ -228,7 +228,7 @@ const fixMeta=()=>{META.stone=META.stone||0;META.shop=META.shop||{};META.once=ME
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}};
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
-const stoneMul=()=>1+(perkCount()>=3?.1:0);
+const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
 function gainStone(n,why){if(!P||n<=0)return;const g=Math.max(1,Math.round(n*stoneMul()));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
 function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
@@ -273,7 +273,7 @@ const LOG=[];
 let best=0;try{best=+localStorage.getItem('abyss_best')||0;}catch(e){}
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
-function S(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));return{atk:6+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:1+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:45+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:24+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:.05+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:1.8+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(.5,.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
+function S(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));return{atk:6+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:1+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:45+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:24+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:.05+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:1.8+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(.5,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
 const tIdx=()=>Math.floor((floor-1)/5)%THEMES.length;
 const theme=()=>THEMES[tIdx()];
 const tiles=()=>TILES[tIdx()];
@@ -370,7 +370,7 @@ function genFloor(){
   if(p)traps.push({x:p.x,y:p.y,type,hidden:!(type==='web'||type==='vent'),cd:ri(0,2),hot:false,fx:0});}
  // 적
  const count=Math.min(26,Math.round((5+floor*1.4)*(bossF?.6:1)));
- for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(.35,.06+.02*floor)));}
+ for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(.5,(.06+.02*floor)*(P.mark?1.5:1))));}
  if(bossF){let p={x:stairs.x,y:stairs.y-2};if(!walk(p.x,p.y))p={x:stairs.x+1,y:stairs.y};enemies.push(makeEnemy('boss',p.x,p.y,false,bossDef(floor)));}
  const put=(kind,n)=>{for(let i=0;i<n;i++){const p=free(pick(rooms));if(p)items.push({x:p.x,y:p.y,kind});}};
  put('hp',ri(1,2));put('mp',ri(0,1));
@@ -455,12 +455,12 @@ function kill(e){
  if(e.boss){gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,2);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
  else if(e.ai==='mimic'){items.push({x:e.x,y:e.y,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
- else if(e.elite){gainStone((CT.STONE||{}).elite||2,'elite');items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<.45)dropWeapon(e.x,e.y,1);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
+ else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<.45)dropWeapon(e.x,e.y,1);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
  else{const r=Math.random();if(r<.1)items.push({x:e.x,y:e.y,kind:'hp'});else if(r<.16)items.push({x:e.x,y:e.y,kind:'mp'});else if(r<.19)dropWeapon(e.x,e.y,0);}}
 function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
-function gainXP(x){x=Math.round(x*(META.perks.secret?1.1:1));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;P.xpNext=10+P.lv*9;P.lvHp+=4;P.lvAtk+=1;if(P.lv%3===0)P.lvDef+=1;healP(Math.round(S().maxHp*.25),false);pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
+function gainXP(x){x=Math.round(x*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;P.xpNext=10+P.lv*9;P.lvHp+=4;P.lvAtk+=1;if(P.lv%3===0)P.lvDef+=1;healP(Math.round(S().maxHp*.25),false);pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
 function healP(n,show=true){n=Math.round(n*(1+.1*rt('light')));const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;
@@ -580,7 +580,7 @@ const b64=a=>{let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);r
 const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
 function saveGame(){if(!P||dead)return;try{
  const strip=e=>Object.assign({},e,{anim:null,lunge:null,flash:0,hitT:0,dx:e.x,dy:e.y,kx:0,ky:0});
- const pend=[...(curOpen?[curOpen]:[]),...pending].filter(p=>typeof p==='string'||(p&&(p.t==='combo'||p.t==='promo'||p.t==='bless')));
+ const pend=[...(curOpen?[curOpen]:[]),...pending].filter(p=>typeof p==='string'||(p&&(p.t==='combo'||p.t==='promo'||p.t==='bless'||p.t==='wpick')));
  const d={v:1,job:jobName(),floor,turn,P:Object.assign({},P,{anim:null,dx:P.x,dy:P.y,hurtT:0}),map:b64(map),seen:b64(seen),rooms,enemies:enemies.filter(e=>!e.dead).map(strip),items,torches,traps,haz:[...haz],stairs,stairsLocked,tele,bossDoors,bossState,pending:pend,log:LOG.slice(-30),seenFoes:[...seenFoes],t:Date.now()};
  localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
 function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);const d=s?JSON.parse(s):null;return d&&d.v===1&&d.P?d:null;}catch(e){return null;}}
@@ -860,6 +860,7 @@ function openNext(){if(modalOpen||dead||!pending.length)return;const p=pending.s
  else if(p.t==='combo'){if(P.ups[p.id])openNext();else showCombo(p.id);}
  else if(p.t==='promo'){showPromo(p);}
  else if(p.t==='bless'){showBless();}
+ else if(p.t==='wpick'){showWpick();}
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
 function showChoice(src,keep){let ids=src==='start'?roll(META.perks.deep10?4:3,true):roll(3,false,src==='chest'?P.chestLuck:0);if(!ids.length){openNext();return;}
  if(src==='level'&&P.lucky){const leg=pool(false).filter(x=>x.r===3&&!ids.includes(x.id));if(leg.length){ids[0]=pick(leg).id;P.lucky=0;}}
@@ -870,6 +871,11 @@ function showChoice(src,keep){let ids=src==='start'?roll(META.perks.deep10?4:3,t
   {num:ids.map(id=>()=>takeCard(id)),esc:src==='start'?null:()=>{healP(Math.round(S().maxHp*.2));closeModal();},r:P.rerolls>0?()=>{P.rerolls--;sfx('card');showChoice(src);}:null});
  $('mbox').querySelectorAll('.pick').forEach(b=>b.onclick=()=>takeCard(b.dataset.id));
  const sk=$('skipC');if(sk)sk.onclick=MK.esc;const rb=$('rerollC');if(rb)rb.onclick=MK.r;}
+function showWpick(){const types=Object.keys(WT),r=META.perks.smith?1:0;
+ openModal(`<h2>무기 선택</h2><div class="wpk">${types.map((t,i)=>`<button class="wp" data-t="${t}"><kbd>${i+1}</kbd><img src="${wIcon(t)}" alt=""><b>${esc(WT[t].n)}</b><small>${esc(WT[t].d)}</small></button>`).join('')}</div><div class="mrow"><button class="btn" id="wpSkip">검 유지 (Esc)</button></div>`,
+  {num:types.map(t=>()=>pickW(t)),esc:()=>closeModal()});
+ const pickW=t=>{P.weapon=makeWeapon(t,r,true);log(`${P.weapon.name} 장착`,'good');closeModal();};
+ $('mbox').querySelectorAll('.wp').forEach(b=>b.onclick=()=>pickW(b.dataset.t));$('wpSkip').onclick=()=>closeModal();}
 function showBless(){const L=id=>META.shop[id]||0,own=(CT.SHOP||[]).filter(x=>x.cat==='bless'&&L(x.id)),slots=perkCount()>=7?2:1;const sel=new Set();
  const draw=()=>{openModal(`<h2>가호 선택</h2><p class="sub">${slots}개 장착 · 시작 카드 1장 + 그 계열 카드 등장 증가</p><div class="bless">${own.map((b,i)=>`<button class="bl${sel.has(b.s)?' on':''}" data-s="${b.s}" style="--c:${SCH[b.s].c}">${emb(b.s,'ble')}<b>${esc(SCH[b.s].n)}의 가호</b><small>${esc(CARDS[b.card].n)}</small><kbd>${i+1}</kbd></button>`).join('')}</div><div class="mrow"><button class="btn" id="blSkip">가호 없이 (Esc)</button><button class="btn pri" id="blGo">${sel.size?'장착':'선택하세요'} (Enter)</button></div>`,
    {num:own.map(b=>()=>toggle(b.s)),esc:()=>done([]),enter:()=>done([...sel])});
@@ -890,7 +896,7 @@ function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;
  if(c.skill&&!P.skills.includes(id))P.skills.push(id);
  if(id==='vit')P.hp+=15;if(id==='titan')P.hp+=30;if(id==='mind')P.mp+=10;if(id==='tremor')P.hp+=8;checkJobs();
  log(`${c.n} ${c.skill?'Lv '+P.ups[id]:'×'+P.ups[id]}`,c.r>=2?'gold':'good');sfx(c.r>=1?'r'+c.r:'card');
- for(const k of COMBOS){if(!P.notified[k]&&!P.ups[k]&&SK[k].req.every(x=>P.skills.includes(x))){P.notified[k]=true;pending.unshift({t:'combo',id:k});log(`연계 스킬 해금: ${SK[k].n}`,'gold');banner('연계 해금',SK[k].n,'#ffb43a');}}
+ for(const k of COMBOS){if(!P.notified[k]&&!P.ups[k]&&cardAvail(k)&&SK[k].req.every(x=>P.skills.includes(x))){P.notified[k]=true;pending.unshift({t:'combo',id:k});log(`연계 스킬 해금: ${SK[k].n}`,'gold');banner('연계 해금',SK[k].n,'#ffb43a');}}
  closeModal();}
 function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>=1?'r'+nw.r:'pick');
  const card=(w,label,isNew)=>`<div class="wcard r${w.r}${isNew?' new':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${esc(w.name)}</div><div class="k">${RAR[w.r].n} · ${WT[w.type].n}</div></div></div><ul>${wLines(w).map((s,i)=>`<li>${esc(s)}${i===0&&isNew?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}${w.spec?`<li class="sp">★ ${esc(SPEC[w.spec])}</li>`:''}</ul></div>`;
@@ -994,14 +1000,39 @@ function shopNodes(){const L=[...(CT.SHOP||[]).map(x=>Object.assign({},x)),...(C
  return out;}
 const shopLv=x=>x.cat==='once'?(META.once[x.id]||0):(META.shop[x.id]||0);
 function shopState(x){const lv=shopLv(x);if(x.cat!=='once'&&lv>=x.cost.length)return'max';if(x.req&&!(META.shop[x.req]>0))return'lock';if(x.from&&x.cat==='bless'&&!(META.shop[x.from]>0))return'lock';const c=x.cost[x.cat==='once'?0:lv];return META.stone>=c?'can':'poor';}
-let shopSel=null,shopBack=null,shopFocus=null;
+let shopSel=null,shopBack=null,shopFocus=null,shopView=null;
+const UIK='abyss_ui_v1';let UI={};try{UI=JSON.parse(localStorage.getItem(UIK)||'{}');}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI));}catch(e){}};
 const zoomT=(pts,W,H,zmax)=>{if(!pts||!pts.length)return'translate(0px,0px) scale(1)';const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-70,y1=Math.max(...ys)+90;const z=Math.min(zmax,W*.92/(x1-x0),H*.92/(y1-y0));const cx=(x0+x1)/2,cy=(y0+y1)/2;return`translate(${(W/2-cx*z).toFixed(1)}px,${(H/2-cy*z).toFixed(1)}px) scale(${z.toFixed(3)})`;};
 function applyZoom(el,t){if(!el)return;const prev=el.dataset.t||'translate(0px,0px) scale(1)';el.style.transition='none';el.style.transform=prev;void el.offsetWidth;el.style.transition='';el.style.transform=t;el.dataset.t=t;}
-function showShop(back){shopBack=back||null;shopFocus=null;modalOpen=true;MK={esc:()=>{if(shopFocus){shopFocus=null;renderShop();}else closeShop();}};$('shopScr').classList.add('on');renderShop();fitShop();}
+function showShop(back){shopBack=back||null;shopFocus=null;shopView=UI.shopView||(isMobile()?'list':'map');modalOpen=true;MK={esc:()=>{if(shopFocus){shopFocus=null;renderShop();}else closeShop();}};$('shopScr').classList.add('on');renderShop();fitShop();}
 function closeShop(){$('shopScr').classList.remove('on');modalOpen=false;MK={};if(shopBack)setTimeout(shopBack,60);}
-function fitShop(){const m=$('shopMap'),z=$('shopSizer'),w=z.parentElement;let sc=Math.min(w.clientWidth/1100,w.clientHeight/860);if(isMobile())sc=Math.max(sc,.55);m.style.transform=`scale(${sc})`;z.style.width=Math.round(1100*sc)+'px';z.style.height=Math.round(860*sc)+'px';z.style.marginLeft=Math.max(0,(w.clientWidth-1100*sc)/2)+'px';if(isMobile()){w.scrollLeft=(z.clientWidth-w.clientWidth)/2;}}
+function fitShop(){if(shopView==='list')return;const m=$('shopMap'),z=$('shopSizer'),w=z.parentElement;let sc=Math.min(w.clientWidth/1100,w.clientHeight/860);if(isMobile())sc=Math.max(sc,.55);m.style.transform=`scale(${sc})`;z.style.width=Math.round(1100*sc)+'px';z.style.height=Math.round(860*sc)+'px';z.style.marginLeft=Math.max(0,(w.clientWidth-1100*sc)/2)+'px';if(isMobile()){w.scrollLeft=(z.clientWidth-w.clientWidth)/2;}}
 function shopIcon(x,cls){if(x.cat==='bless')return emb(x.s,cls);if(x.cat==='card'){const sc=(CARD_SCH[x.card]||[])[0];return sc?emb(sc,cls):'';}return`<span class="${cls} gi"><img src="${AS('assets/emblem/frame.webp')}" alt=""><em>${x.ic||'◆'}</em></span>`;}
-function renderShop(){const N=shopNodes();if(!shopSel||!N.find(x=>x.id===shopSel))shopSel=N[0].id;const CX=550,CY=430;
+
+function shopBuy(x){const st=shopState(x),lv=shopLv(x);if(st!=='can')return false;const cost=x.cost[x.cat==='once'?0:lv];META.stone-=cost;if(x.cat==='once')META.once[x.id]=(META.once[x.id]||0)+1;else META.shop[x.id]=(META.shop[x.id]||0)+1;saveMeta();sfx('level');return true;}
+function renderShopList(N){const cats=['stat','eff','bless','once','card'];
+ let h=`<div class="shl-chips">${cats.map(k=>`<button data-go="${k}" style="--c:${BR[k].c}">${BR[k].n}</button>`).join('')}</div><div class="shl-list" id="shopList">`;
+ for(const k of cats){const b=BR[k];h+=`<section id="shc-${k}" style="--c:${b.c}"><h3><span>${b.en}</span>${b.n}</h3>`;
+  for(const x of N.filter(o=>o.cat===k)){const st=shopState(x),lv=shopLv(x),mx=x.cost.length,cost=x.cost[x.cat==='once'?0:Math.min(lv,mx-1)];
+   const pips=x.cat!=='once'&&mx>1?`<span class="pip">${x.cost.map((c,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span>`:'';
+   const btn=st==='max'?`<span class="sbt done">${mx>1?'최대':'보유'}</span>`:st==='lock'?`<span class="sbt lock">🔒 ${esc((N.find(o=>o.id===x.req)||{}).n||'')} 필요</span>`:`<button class="sbt${st==='poor'?' poor':''}" data-buy="${x.id}"${st==='can'?'':' disabled'}><i></i>${cost}</button>`;
+   h+=`<div class="srow ${st}${x.id===shopSel?' sel':''}" data-id="${x.id}">${shopIcon(x,'sri')}<div class="srt"><b>${esc(x.n)}${x.cat==='once'&&lv?` <em>보유 ${lv}</em>`:''}</b><small>${esc(x.d||'')}</small>${pips}</div>${btn}</div>`;}
+  h+='</section>';}
+ h+='</div>';$('shopMap').innerHTML=h;$('shopStone').textContent=META.stone.toLocaleString();
+ const sz=$('shopSizer');sz.style.width='';sz.style.height='';sz.style.marginLeft='';$('shopMap').style.transform='none';
+ $('shopMap').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const el=$('shc-'+b.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});
+ $('shopMap').querySelectorAll('.srow').forEach(r=>r.onclick=ev=>{if(ev.target.closest('[data-buy]'))return;shopSel=r.dataset.id;const keep=$('shopList').scrollTop;renderShopList(N);$('shopList').scrollTop=keep;renderShopDet(N);});
+ $('shopMap').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=N.find(o=>o.id===b.dataset.buy);const keep=$('shopList').scrollTop;if(shopBuy(x)){shopSel=x.id;renderShopList(shopNodes());$('shopList').scrollTop=keep;const row=$('shopMap').querySelector(`[data-id="${x.id}"]`);if(row)row.classList.add('bought');renderShopDet(shopNodes());}});
+ renderShopDet(N);}
+function renderShopDet(N){if(!shopSel||!N.find(o=>o.id===shopSel))shopSel=N[0].id;
+ const x=N.find(o=>o.id===shopSel),st=shopState(x),lv=shopLv(x),cost=x.cost[x.cat==='once'?0:Math.min(lv,x.cost.length-1)];
+ const nextTxt=x.cat==='once'?`보유 ${lv}개 · 다음 도전 시작 때 1개 사용`:x.cost.length>1?`${lv} / ${x.cost.length}단계`:lv?'보유':'미보유';
+ $('shopDet').innerHTML=`<div class="lab2">${BR[x.cat].en} · ${BR[x.cat].n}</div><div class="sdh">${shopIcon(x,'sdi')}<div><div class="ttl2">${esc(x.n)}</div><small>${nextTxt}</small></div></div><div class="dvd"></div><p class="sdd">${esc(x.d||'')}</p>${x.cat==='card'?`<div class="sdc">${esc(CARDS[x.card].d(1))}</div>`:''}${x.req?`<p class="sdr">필요: ${esc(N.find(o=>o.id===x.req).n)}</p>`:''}${x.cat==='bless'?`<p class="sdr">장착 슬롯 ${perkCount()>=7?2:1}개 · 특전 7개 달성 시 2개</p>`:''}
+  ${st==='max'?'<div class="sdcost done">구매 완료</div>':`<div class="sdcost${st==='poor'?' poor':''}"><i></i><b>${cost}</b><span>보유 ${META.stone.toLocaleString()}</span></div>`}
+  <button class="btn pri sdbuy" id="shopBuy"${st==='can'?'':' disabled'}>${st==='lock'?'앞 단계 필요':st==='poor'?'심연석 부족':st==='max'?'완료':x.cat==='once'?'구매':'강화'}</button>`;
+ const bb=$('shopBuy');if(bb)bb.onclick=()=>{if(!shopBuy(x))return;renderShop();const el=$('shopMap').querySelector(`[data-id="${x.id}"]`);if(el){el.classList.add('bought');}};}
+function renderShop(){const N=shopNodes();$('shopScr').classList.toggle('list',shopView==='list');$('shopView').innerHTML=`<button class="${shopView==='map'?'on':''}" data-v="map">지도</button><button class="${shopView==='list'?'on':''}" data-v="list">목록</button>`;$('shopView').querySelectorAll('button').forEach(b=>b.onclick=()=>{shopView=UI.shopView=b.dataset.v;saveUI();shopFocus=null;renderShop();fitShop();});if(shopView==='list'){renderShopList(N);return;}if(!shopSel||!N.find(x=>x.id===shopSel))shopSel=N[0].id;const CX=550,CY=430;
  let svg='';for(const k in BR){const b=BR[k],hx=CX+150*Math.cos(b.a*Math.PI/180),hy=CY+150*Math.sin(b.a*Math.PI/180);b.hx=hx;b.hy=hy;svg+=`<line class="${shopFocus&&shopFocus!==k?'off':''}" x1="${CX}" y1="${CY}" x2="${hx.toFixed(0)}" y2="${hy.toFixed(0)}" stroke="${b.c}" stroke-width="2.2" stroke-opacity=".8"/>`;}
  for(const x of N){const b=BR[x.cat],p=x.from?N.find(o=>o.id===x.from):null,fx=p?p.x:b.hx,fy=p?p.y:b.hy,st=shopState(x),on=shopLv(x)>0;svg+=`<line class="${shopFocus&&shopFocus!==x.cat?'off':''}" x1="${fx.toFixed(0)}" y1="${fy.toFixed(0)}" x2="${x.x.toFixed(0)}" y2="${x.y.toFixed(0)}" stroke="${on||st==='can'?b.c:'#5a4030'}" stroke-width="${on?2:1.2}" stroke-opacity="${on?.85:.45}"${on||st==='can'?'':' stroke-dasharray="3 6"'}/>`;}
  let h=`<svg class="shl" width="1100" height="860">${svg}<circle cx="${CX}" cy="${CY}" r="150" fill="none" stroke="#c9a25c" stroke-opacity=".14"/></svg><div class="shcore"><div class="gem"></div><b>심연석</b><span>${META.stone.toLocaleString()}</span></div>`;
@@ -1015,12 +1046,7 @@ function renderShop(){const N=shopNodes();if(!shopSel||!N.find(x=>x.id===shopSel
  $('shopMap').querySelectorAll('.shn').forEach(el=>el.onclick=()=>{const n=N.find(o=>o.id===el.dataset.id);if(shopFocus&&n.cat!==shopFocus)return;shopSel=el.dataset.id;shopFocus=n.cat;renderShop();});
  $('shopMap').querySelectorAll('.shhub').forEach(el=>el.onclick=()=>{const k=el.dataset.hub;shopFocus=shopFocus===k?null:k;if(shopFocus){const f=N.find(o=>o.cat===k);if(f&&(N.find(o=>o.id===shopSel)||{}).cat!==k)shopSel=f.id;}renderShop();});
  const sa=$('shopAll');if(sa)sa.onclick=()=>{shopFocus=null;renderShop();};
- const x=N.find(o=>o.id===shopSel),st=shopState(x),lv=shopLv(x),cost=x.cost[x.cat==='once'?0:Math.min(lv,x.cost.length-1)];
- const nextTxt=x.cat==='once'?`보유 ${lv}개 · 다음 도전 시작 때 1개 사용`:x.cost.length>1?`${lv} / ${x.cost.length}단계`:lv?'보유':'미보유';
- $('shopDet').innerHTML=`<div class="lab2">${BR[x.cat].en} · ${BR[x.cat].n}</div><div class="sdh">${shopIcon(x,'sdi')}<div><div class="ttl2">${esc(x.n)}</div><small>${nextTxt}</small></div></div><div class="dvd"></div><p class="sdd">${esc(x.d||'')}</p>${x.cat==='card'?`<div class="sdc">${esc(CARDS[x.card].d(1))}</div>`:''}${x.req?`<p class="sdr">필요: ${esc(N.find(o=>o.id===x.req).n)}</p>`:''}${x.cat==='bless'?`<p class="sdr">장착 슬롯 ${perkCount()>=7?2:1}개 · 특전 7개 달성 시 2개</p>`:''}
-  ${st==='max'?'<div class="sdcost done">구매 완료</div>':`<div class="sdcost${st==='poor'?' poor':''}"><i></i><b>${cost}</b><span>보유 ${META.stone.toLocaleString()}</span></div>`}
-  <button class="btn pri sdbuy" id="shopBuy"${st==='can'?'':' disabled'}>${st==='lock'?'앞 단계 필요':st==='poor'?'심연석 부족':st==='max'?'완료':x.cat==='once'?'구매':'강화'}</button>`;
- const bb=$('shopBuy');if(bb)bb.onclick=()=>{if(shopState(x)!=='can')return;META.stone-=cost;if(x.cat==='once')META.once[x.id]=(META.once[x.id]||0)+1;else META.shop[x.id]=(META.shop[x.id]||0)+1;saveMeta();sfx('level');renderShop();const el=$('shopMap').querySelector(`[data-id="${x.id}"]`);if(el){el.classList.add('bought');}};}
+ renderShopDet(N);}
 /* ================= 기록 코드 (기기 이전) ================= */
 const XPRE='ABYSS1';
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0');};
@@ -1111,9 +1137,9 @@ function startRun(){hideTitle();clearSave();stopTravel();curOpen=null;$('modal')
  if(pk.smith)act.push('희귀 무기');if(pk.deep10)act.push('시작 선택지 4장');if(pk.secret)act.push('경험치 +10%');if(pk.master)act.push('공명 I단계 1장');
  {const L=id=>META.shop[id]||0,pc=perkCount();P.permHp=(P.permHp||0)+4*L('hp');P.permAtk=(P.permAtk||0)+L('atk');P.permDef=L('def');P.permMp=(P.permMp||0)+5*L('mp');P.rerolls=L('reroll');P.chestLuck=L('chest');P.trapSense=L('trap');P.potBoost=L('potion');P.stoneRun=0;
   if(pc>=5){P.pot.hp++;}if(pc>=10){P.permAtk+=2;P.permHp+=10;}
-  const used=[];for(const o of['o_pot','o_dice','o_map','o_feather'])if((META.once[o]||0)>0){META.once[o]--;used.push((CT.SHOP||[]).find(x=>x.id===o).n);if(o==='o_pot')P.pot.hp+=2;if(o==='o_dice')P.lucky=1;if(o==='o_map')P.mapTo=5;if(o==='o_feather')P.feather=1;}
+  const used=[];for(const o of['o_pot','o_dice','o_map','o_feather','o_mark'])if((META.once[o]||0)>0){META.once[o]--;used.push((CT.SHOP||[]).find(x=>x.id===o).n);if(o==='o_pot')P.pot.hp+=2;if(o==='o_dice')P.lucky=1;if(o==='o_map')P.mapTo=5;if(o==='o_feather')P.feather=1;if(o==='o_mark')P.mark=1;}
   if(used.length){saveMeta();act.push(...used);}P.hp=S().maxHp;P.mp=S().maxMp;
-  const owned=(CT.SHOP||[]).filter(x=>x.cat==='bless'&&L(x.id));if(owned.length)pending.push({t:'bless'});}
+  P.permCrit=.02*L('crit');P.permEvd=.02*L('evd');if(L('wpick'))pending.push({t:'wpick'});const owned=(CT.SHOP||[]).filter(x=>x.cat==='bless'&&L(x.id));if(owned.length)pending.push({t:'bless'});}
  checkJobs(true);
  genFloor();if(pk.flawless){P.shield=15;act.push('보호막 15');}banner('B1','지하 묘지','#c4b4ff');if(act.length)log('특전 적용: '+act.join(' · '),'gold');log('B1 · 지하 묘지','floor');pending.push('start');updateUI();showFloorCut(openNext);}
 

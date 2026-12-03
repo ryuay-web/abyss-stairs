@@ -126,10 +126,15 @@ window.ABYSS_CONTENT = {
     { id: 'atk',  cat: 'stat', n: '공격',     ic: '⚔', cost: [50, 110], req: 'hp', d: '시작 공격력 +1 / 단계' },
     { id: 'def',  cat: 'stat', n: '방어',     ic: '⛨', cost: [50, 110], req: 'hp', d: '방어력 +1 / 단계' },
     { id: 'mp',   cat: 'stat', n: '마나',     ic: '✧', cost: [40, 90], d: '최대 MP +5 / 단계' },
+    { id: 'crit', cat: 'stat', n: '급소',     ic: '✶', cost: [70, 150], req: 'atk', d: '치명타 확률 +2%p / 단계' },
+    { id: 'evd',  cat: 'stat', n: '민첩',     ic: '➶', cost: [70, 150], req: 'def', d: '회피 +2%p / 단계' },
     { id: 'reroll', cat: 'eff', n: '다시 뽑기', ic: '↻', cost: [60, 140], d: '카드 선택지를 다시 뽑기 1회 / 단계 (매 도전)' },
     { id: 'chest',  cat: 'eff', n: '상자 행운', ic: '✦', cost: [80], req: 'reroll', d: '보물상자 카드의 희귀 이상 등장 확률 증가' },
     { id: 'trap',   cat: 'eff', n: '함정 감지', ic: '◎', cost: [50], d: '이동할 때 주변 숨은 함정을 25% 확률로 발견' },
     { id: 'potion', cat: 'eff', n: '물약 숙련', ic: '⚗', cost: [70], req: 'trap', d: '회복약 회복량 40% → 50%' },
+    { id: 'wpick',  cat: 'eff', n: '무기고',   ic: '⚒', cost: [150], req: 'reroll', d: '도전 시작 때 무기 종류 선택' },
+    { id: 'stone',  cat: 'eff', n: '심연석 감각', ic: '◆', cost: [120, 240], d: '심연석 획득 +10% / 단계' },
+    { id: 'xp',     cat: 'eff', n: '깨달음',   ic: '✺', cost: [80, 160], req: 'stone', d: '경험치 +5% / 단계' },
     { id: 'b_fire',   cat: 'bless', s: 'fire',   card: 'ember',   cost: [100] },
     { id: 'b_frost',  cat: 'bless', s: 'frost',  card: 'frost',   cost: [100] },
     { id: 'b_storm',  cat: 'bless', s: 'storm',  card: 'static',  cost: [100] },
@@ -145,12 +150,14 @@ window.ABYSS_CONTENT = {
     { id: 'o_pot',     cat: 'once', n: '축복 물약',     ic: '⚱', cost: [25], d: '다음 도전 시작 회복약 +2' },
     { id: 'o_dice',    cat: 'once', n: '행운의 주사위', ic: '✧', cost: [40], d: '다음 도전 첫 레벨업 선택지에 전설 카드 1장 보장' },
     { id: 'o_map',     cat: 'once', n: '심연 지도',     ic: '⌖', cost: [30], d: '다음 도전 B1~B5 지도 전체 공개' },
-    { id: 'o_feather', cat: 'once', n: '부활 깃털',     ic: '❦', cost: [60], d: '다음 도전에서 한 번 HP 30%로 부활' }
+    { id: 'o_feather', cat: 'once', n: '부활 깃털',     ic: '❦', cost: [60], d: '다음 도전에서 한 번 HP 30%로 부활' },
+    { id: 'o_mark',    cat: 'once', n: '사냥꾼의 표식', ic: '⌘', cost: [35], d: '다음 도전 엘리트 출현 +50%, 엘리트 심연석 ×2' }
   ],
   /* 비전서: 구매해야 카드 선택지에 등장하는 카드 */
   SHOP_CARDS: [
     { id: 'meteor', cost: 150 }, { id: 'echo', cost: 150 }, { id: 'phoenix', cost: 180 },
-    { id: 'titan', cost: 100 }, { id: 'reso', cost: 120 }, { id: 'cyclone', cost: 100 }
+    { id: 'titan', cost: 100 }, { id: 'reso', cost: 120 }, { id: 'cyclone', cost: 100 },
+    { id: 'shatter', cost: 90 }, { id: 'execute', cost: 110 }
   ],
   BLESS_SLOTS: 1,
 
