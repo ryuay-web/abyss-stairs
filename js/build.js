@@ -25,7 +25,7 @@ const SCHK=Object.keys(SCH),HJ=CT.HIDDEN_JOBS||[];
 const tiersArr=()=>{const t=(CT.TIERS||[2,4,7,10]).slice();if(META.perks&&META.perks.master)t[0]=1;return t;};
 const tierOf=n=>{const t=tiersArr();let r=0;for(let i=0;i<t.length;i++)if(n>=t[i])r=i+1;return r;};
 const rc=s=>P&&P.res?(P.res[s]||0):0;
-const rt=s=>tierOf(rc(s));
+const rt=s=>{const t=tierOf(rc(s));return t>1&&typeof hasLaw==='function'&&hasLaw('broken')?t-1:t;};
 const hasM=s=>rt(s)>=4;
 const hj=id=>!!(P&&P.hjob===id);
 const undead=e=>['skel','archer','spear','wraith'].includes(e.type)||e.kind==='king';
@@ -45,7 +45,7 @@ function checkJobs(silent){recalcRes();if(!P.hid)P.hid={};
  if(!P.hjob){for(const h of HJ){if(Object.entries(h.need).every(([k,v])=>rc(k)>=v)){P.hjob=h.id;metaFind('hj_'+h.id);earnPerk('secret');if(!silent){banner('히든 직업',h.n,'#ffb43a');log(`히든 직업 「${h.n}」 — ${h.d}`,'gold');sfx('r3');flash('#ffd36a',.35);}break;}}}}
 function onReact(){P.reacts=(P.reacts||0)+1;if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts===15&&!(P.hid&&P.hid.chaos))checkJobs();if(P.reacts>=20)earnPerk('alchemist');}
 function addShield(n){const cap=shieldCap();if(P.shield>=cap)return 0;const g=Math.min(cap-P.shield,Math.round(n*(1+.1*rt('ward'))));P.shield+=g;if(hj('paladin')&&g>0)healP(Math.round(g*.2),false);return g;}
-function stunE(e,t=1){if(e.dead||e.boss&&Math.random()<.5||hasTr(e,'unstoppable')||e.st.simm>0)return false;e.st.stun=Math.max(e.st.stun,t);e.st.simm=t+4;ft(e.x,e.y,'기절','#ffe9a0');return true;}
+function stunE(e,t=1){if(e.dead||e.boss&&Math.random()<.5||hasTr(e,'unstoppable')||e.st.simm>0)return false;e.st.stun=Math.max(e.st.stun,t);e.st.simm=t+4+(hasLaw('immune')?BAL.law.immune:0);ft(e.x,e.y,'기절','#ffe9a0');return true;}
 function pushE(e,dx,dy,n){let hitWall=false;for(let i=0;i<n;i++){const nx=e.x+dx,ny=e.y+dy;if(!walk(nx,ny)||enemyAt(nx,ny)||(nx===P.x&&ny===P.y)){hitWall=true;break;}e.x=nx;e.y=ny;}return hitWall;}
 const RAND_ST=['burn','poison','chill','bleed','shock'];
 
@@ -70,29 +70,7 @@ let bossGhost=0,bossUI=false,hitStop=0,slowMo=0;const AMB=[];
 const FLY=new Set(['bat','wraith','wisp','imp']);
 const shk=v=>{if(UI.shake!==false)shake=Math.max(shake,v);};
 /* 층 전환: 어둠이 위에서 아래로 걷힘 */
-/* 테마 공기 입자: 묘지 먼지 · 늪 포자·안개 · 용암 불티 · 얼음 눈 (월드 좌표, 화면 밖으로 나가면 재배치) */
-function drawAmb(dt,camX,camY){const W=cv.width,H=cv.height,ti=tIdx(),vw=W/TILE,vh=H/TILE,x0=camX/TILE,y0=camY/TILE,N=[22,20,30,26][ti];
- if(AMB.ti!==ti){AMB.length=0;AMB.ti=ti;}
- const spawn=(top)=>{const a={x:x0+Math.random()*vw,y:top?y0-.5:y0+Math.random()*vh,ph:Math.random()*6.3,sz:Math.random()<.25?2:1,fog:ti===1&&Math.random()<.3};
-  if(ti===2){a.y=top?y0+vh+.3:a.y;}AMB.push(a);};
- while(AMB.length<N)spawn(false);
- ctx.save();
- for(let i=AMB.length-1;i>=0;i--){const a=AMB[i];
-  if(ti===0){a.x+=Math.sin(T*.4+a.ph)*dt*.12;a.y+=dt*.05;}
-  else if(ti===1){a.x+=dt*(a.fog?.18:.08);a.y+=Math.sin(T*.6+a.ph)*dt*.06-dt*.02;}
-  else if(ti===2){a.y-=dt*(.5+a.sz*.3);a.x+=Math.sin(T*2+a.ph)*dt*.25;}
-  else{a.y+=dt*(.45+a.sz*.25);a.x+=Math.sin(T*.9+a.ph)*dt*.3;}
-  if(a.x<x0-1||a.x>x0+vw+1||a.y<y0-1||a.y>y0+vh+1){AMB.splice(i,1);spawn(ti!==2?true:true);continue;}
-  const sx=Math.round(a.x*TILE-camX),sy=Math.round(a.y*TILE-camY),tx=Math.floor(a.x),ty=Math.floor(a.y);
-  if(tx<0||ty<0||tx>=MW||ty>=MH||!seen[idx(tx,ty)]||!walk(tx,ty))continue;
-  if(a.fog){const r=TILE*1.6;const g=ctx.createRadialGradient(sx,sy,0,sx,sy,r);g.addColorStop(0,'rgba(120,170,90,.07)');g.addColorStop(1,'rgba(120,170,90,0)');ctx.fillStyle=g;ctx.fillRect(sx-r,sy-r,2*r,2*r);continue;}
-  const tw=.55+.45*Math.sin(T*3+a.ph),k=K*a.sz;
-  if(ti===0){ctx.globalAlpha=.18+.14*tw;ctx.fillStyle='#d8ccb4';}
-  else if(ti===1){ctx.globalAlpha=.3+.3*tw;ctx.fillStyle='#b6e36a';}
-  else if(ti===2){ctx.globalAlpha=.55+.45*tw;ctx.fillStyle=a.sz>1?'#ffb040':'#ff7a2a';ctx.globalCompositeOperation='lighter';}
-  else{ctx.globalAlpha=.5+.35*tw;ctx.fillStyle='#eaf6ff';}
-  ctx.fillRect(sx,sy,k,k);ctx.globalCompositeOperation='source-over';}
- ctx.restore();ctx.globalAlpha=1;}
+/* 배경 모션 drawAmb → js/ambient.js */
 function floorTrans(){const el=$('fTrans');if(!el)return;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
 /* 각성 컷인 */
 function awkCut(sc,name,job){const el=$('awkCut');if(!el)return;const art=jobArt(sc,Math.min(4,rt(sc)));el.style.setProperty('--c',SCH[sc].c);
@@ -104,7 +82,7 @@ const DIFF=()=>BAL.diff[(P&&P.diff)||'normal']||BAL.diff.normal;
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
 function S(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
-const tIdx=()=>Math.floor((floor-1)/5)%THEMES.length;
+const tIdx=()=>P?bandOf(floor).th:0;
 const theme=()=>THEMES[tIdx()];
 const tiles=()=>TILES[tIdx()];
 const idx=(x,y)=>y*MW+x;
@@ -116,7 +94,7 @@ const cheb=(a,b,c,d)=>Math.max(Math.abs(a-c),Math.abs(b-d));
 const near=(x,y,r,excl)=>enemies.filter(e=>!e.dead&&e!==excl&&cheb(e.x,e.y,x,y)<=r);
 const hasTr=(e,t)=>e.tr&&e.tr.includes(t);
 function rarWeights(){const L=u('luck');return[Math.max(18,62-floor*1.6-L*7),26+floor*.8+L*3,10+floor*.6+L*2.5,2+floor*.25+L*1.4];}
-const regenCap=()=>Math.round(S().maxHp*(BAL.cap.regenBase+BAL.cap.regenPerCard*u('regen')));
-const mpCap=()=>Math.round(S().maxMp*BAL.cap.mpNatural);
+const regenCap=()=>Math.round(S().maxHp*(BAL.cap.regenBase+BAL.cap.regenPerCard*u('regen'))*(hasLaw('dryspring')?BAL.law.dryspring:1));
+const mpCap=()=>Math.round(S().maxMp*BAL.cap.mpNatural*(hasLaw('dryspring')?BAL.law.dryspring:1));
 const inCombat=()=>enemies.some(e=>!e.dead&&e.alert&&!e.dormant&&vis[idx(e.x,e.y)]);
 

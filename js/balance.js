@@ -70,6 +70,22 @@ window.ABYSS_BAL = {
          bless: { rate: 0.30, rateDeep: 0.20, deepFrom: 11, candle: 0.5, tomb: 0.20, coin: 3, well: 0.5, statue: 0.5, cloak: 0.5 },
          npc: { rate: 0.12, from: 2, monkBelow: 0.5, monk: 0.30, guideFrom: 3 },
          bossMemo: { rate: 0.5 } },
+  /* 5층 구간: 직전 noRepeat 구간과 테마가 겹치지 않음. 종류 가중치 기본·강화·특이 (B1~5는 기본) */
+  band: { noRepeat: 3, typeW: [45, 35, 20],
+          hard: { elite: 1.6, chest: 0.5 },          /* 강화: 정예 ×1.6, 상자 1개 더 50%, 층 법칙 +1 */
+          odd: { egg: 2.0, note: 1.5, mixFav: 1.5 } }, /* 특이: 축복·NPC ×2, 쪽지 ×1.5, 다른 테마 적 섞임 */
+  theme: { favW: 2.0 },                              /* 테마 대표 적 가중치 */
+  /* 층 법칙: from층부터. 구간 단계별 평균 개수(소수 = 확률), 강화 구간 +1, 최대 max. 이번 단계 법칙 가중치 curW, 이전 단계 1 */
+  law: { from: 3, max: 3, curW: 3,
+         tiers: [ { from: 3,  ids: ['dim', 'traps', 'rats', 'bats', 'murky'] },
+                  { from: 6,  ids: ['weakheal', 'coldair', 'poisonfog', 'heavy', 'dryspring', 'alert'] },
+                  { from: 11, ids: ['dark', 'shell', 'mpcost', 'boilblood', 'iceguard', 'burnfloor'] },
+                  { from: 16, ids: ['brittle', 'elitefl', 'immune', 'nokillheal', 'hunter', 'cursedfl'] },
+                  { from: 21, ids: ['pressure', 'oblivion', 'mirror', 'broken', 'thirst', 'cursefl'] } ],
+         count: [0.5, 1, 1.5, 2, 2.5],
+         pack: 3, murky: 0.30, weakheal: 0.20, coldEvery: 10, poisonfog: 0.30, heavyEvade: 0.05, dryspring: 0.5,
+         shell: 0.30, mpcost: 0.25, boilblood: 0.5, burnTiles: 6, brittle: 0.15, elitefl: 2.0, immune: 2,
+         pressure: 0.15, thirst: 0.40 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

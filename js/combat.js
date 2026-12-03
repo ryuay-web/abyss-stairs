@@ -2,8 +2,8 @@
  * js 파일들은 index.html 순서대로 읽히며 최상위 선언을 서로 공유한다 (빌드 단계 없음). */
 /* ================= 전투 ================= */
 const frozenOK=e=>!hasTr(e,'unstoppable')&&e.st.fimm<=0;
-function freeze(e,turns){if(e.dead||!frozenOK(e))return false;e.st.frozen=Math.max(e.st.frozen,e.boss?1:turns+(rt('frost')>=3?1:0)+(hasM('frost')?1:0));e.st.chill=0;e.st.fimm=e.st.frozen+3;ft(e.x,e.y,'빙결','#8fe0ff');return true;}
-function addSt(e,k,n){if(!e||e.dead||n<=0)return;if(hj('chaoslord'))n+=1;const B=BAL.st;
+function freeze(e,turns){if(e.dead||!frozenOK(e))return false;e.st.frozen=Math.max(e.st.frozen,e.boss?1:turns+(rt('frost')>=3?1:0)+(hasM('frost')?1:0));e.st.chill=0;e.st.fimm=e.st.frozen+3+(hasLaw('immune')?BAL.law.immune:0);ft(e.x,e.y,'빙결','#8fe0ff');return true;}
+function addSt(e,k,n){if(!e||e.dead||n<=0)return;if(hj('chaoslord'))n+=1;n=lawResist(e,k,n);if(n<=0)return;const B=BAL.st;
  if(k==='chill'){if(!frozenOK(e)){e.st.chill=Math.min(2,e.st.chill+n);}else{e.st.chill+=n;if(e.st.chill>=3)freeze(e,2);}}else{e.st[k]+=n;/* 상한 */const mx=k==='burn'?(rt('fire')>=3?B.burnMaxFire3:B.burnMax):k==='bleed'?B.bleedMax:k==='poison'?B.poisonMax:k==='shock'?BAL.status.shockMax+BAL.status.shockMaxPerStorm*rt('storm'):0;if(mx)e.st[k]=Math.min(mx,e.st[k]);}react(e,k);}
 function react(e,k){if(reacting||e.dead)return;const s=e.st;reacting=true;
  try{
@@ -32,19 +32,22 @@ function hitEnemy(e,raw,o={}){
  if(!o.melee&&hasTr(e,'armored'))m*=.7;
  if(o.melee&&u('hemo')&&e.st.bleed)raw+=e.st.bleed*u('hemo');
  const shockBefore=e.st.shock;
- const d=Math.max(1,Math.round(raw*dmgRoll()*m-(o.pierce?0:e.def*BAL.dmg.defMul*(rt('steel')>=3?1-BAL.st.steelPierce3:1))));
+ const d=Math.max(1,Math.round(raw*dmgRoll()*m-(o.pierce?0:e.def*(hasLaw('shell')?1+BAL.law.shell:1)*BAL.dmg.defMul*(rt('steel')>=3?1-BAL.st.steelPierce3:1))));
  if(o.melee){const fb=(rt('fire')>=2?1:0)+(rt('fire')>=4?1:0);const rs=u('entropy')+(rt('chaos')>=2?1:0)+(rt('chaos')>=4?1:0);if(rs>0)addSt(e,pick(RAND_ST),rs);if(!e.dead&&Math.random()<.06*u('stone')+.04*rt('earth'))stunE(e,1);addSt(e,'burn',u('ember')+aff('burn')+fb);addSt(e,'poison',aff('poison'));addSt(e,'chill',u('frost')+aff('chill'));addSt(e,'bleed',u('serrate')+aff('bleed'));addSt(e,'shock',u('static')+aff('shock'));elemOnHit(e,o);}
  if(e.dead)return 0;
  const dealt=dmgEnemy(e,d,crit?'#ffe14d':'#ffffff',crit);
  if(!o.silent)sfx(crit?'crit':'hit');
  if(crit){burst(e.x,e.y,'#ffe14d',8,4);if(hj('poisoner')&&!e.dead)addSt(e,'poison',4);}
- if(o.melee){const st=S(),lee=Math.min(BAL.cap.leech,st.leech+riderLeech(e));if(lee&&dealt&&BAL.dtype.leech.includes(dtypeOf(o))){/* 한 걸음 흡혈 회복 상한 */const room=Math.max(0,Math.round(S().maxHp*BAL.cap.leechStep)-(P.leechStep||0));P.acc.leech+=Math.min(dealt*lee,room);if(P.acc.leech>=1){const g=Math.floor(P.acc.leech);P.acc.leech-=g;P.leechStep=(P.leechStep||0)+g;healP(g,false);}}
+ if(o.melee){const st=S(),lee=Math.min(BAL.cap.leech,st.leech+riderLeech(e))*(hasLaw('boilblood')?1-BAL.law.boilblood:1);if(lee&&dealt&&BAL.dtype.leech.includes(dtypeOf(o))){/* 한 걸음 흡혈 회복 상한 */const room=Math.max(0,Math.round(S().maxHp*BAL.cap.leechStep)-(P.leechStep||0));P.acc.leech+=Math.min(dealt*lee,room);if(P.acc.leech>=1){const g=Math.floor(P.acc.leech);P.acc.leech-=g;P.leechStep=(P.leechStep||0)+g;healP(g,false);}}
   if(hasTr(e,'thorny')&&dealt&&!o.ranged){const r=Math.max(1,Math.round(dealt*.25));hurtPlayer(r,null,'가시 반사');}}
  if(u('conduct')&&shockBefore>0&&!o.noChain&&Math.random()<.3*u('conduct')){const t=near(e.x,e.y,3,e).sort((a,b)=>cheb(a.x,a.y,e.x,e.y)-cheb(b.x,b.y,e.x,e.y))[0];if(t){zapfx(e.x,e.y,t.x,t.y);hitEnemy(t,shockBefore*2+2,{noChain:true,pierce:true,silent:true});addSt(t,'shock',1);}}
  return dealt;}
 function legendThunder(t){if(P.weapon.spec!=='thunder'||!t||t.dead||Math.random()>=.25)return;addFx({type:'bolt',x:t.x,y:t.y,life:.3});lightAt(t.x,t.y,3,'#fff6a0',.3);sfx('zap');hitEnemy(t,S().atk*.8,{pierce:true,silent:true});for(const n of[t,...near(t.x,t.y,1,t)])addSt(n,'shock',3);}
 function spawnNear(type,x,y,opts={}){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2],[-2,0],[0,-2]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!enemyAt(nx,ny)&&!(nx===P.x&&ny===P.y)){const m=makeEnemy(type,nx,ny);Object.assign(m,opts);m.alert=true;m.dormant=false;enemies.push(m);burst(nx,ny,'#b06ce0',10,2,1);return m;}}return null;}
-function kill(e){
+let KILLH=0;
+/* 처치 중 회복 표시 (층 법칙 「피의 대가」) — 레벨업 회복은 제외 */
+function kill(e){KILLH=1;try{return killBody(e);}finally{KILLH=0;}}
+function killBody(e){
  if(e.dead)return;
  if(e.kind==='king'&&e.revives>0){e.revives--;if(e.ph2&&e.evo)for(let i=0;i<2;i++)spawnNear('skel',e.x,e.y,{summoned:true});e.ph2=false;e.hp=Math.round(e.maxHp*.5);ring(e.x,e.y,2,'#f8d455');burst(e.x,e.y,'#f8d455',30,4,1);banner(e.name+' 부활',e.revives?'한 번 더 되살아날 수 있다':'더는 되살아나지 못한다','#f8d455');log(`${e.name}이(가) 되살아났다!`,'warn');return;}
  e.dead=true;P.kills++;sfx('kill');burst(e.x,e.y,e.boss?'#ff4a3a':'#e8e0f0',e.boss?34:12,3.5);
@@ -67,22 +70,24 @@ function kill(e){
 function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
-function gainXP(x){x=Math.round(x*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
-function healP(n,show=true){n=Math.round(n*(1+.1*rt('light')));const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
+function gainXP(x){const kh=KILLH;KILLH=0;try{return gainXP0(x);}finally{KILLH=kh;}}
+function gainXP0(x){x=Math.round(x*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
+function healP(n,show=true){if(KILLH&&hasLaw('nokillheal'))return 0;n=Math.round(n*(1+.1*rt('light'))*lawHeal());const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;
- if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade){lastDodge=true;ft(P.x,P.y,'회피','#9ff0d0');if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
+ if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade-(hasLaw('heavy')?BAL.law.heavyEvade:0)){lastDodge=true;ft(P.x,P.y,'회피','#9ff0d0');if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
  if((P.invul||0)>0){ft(P.x,P.y,'불괴','#7cc7ff');return 0;}
  if(src&&P.bossFight)P.bossHit=true;
  /* 이스터에그 축복: 마지막 촛불(다음 피해 절반) · 따뜻한 망토(층 첫 함정·지형 피해 절반) */
  if(P.eggCut){d*=1-BAL.egg.bless.candle;P.eggCut=0;ft(P.x,P.y,'촛불','#ffd36a');}else if(P.envCut&&!src&&cause!=='가시 반사'){d*=1-BAL.egg.bless.cloak;P.envCut=0;ft(P.x,P.y,'망토','#ffb08a');}
+ if(hasLaw('pressure'))d*=1+BAL.law.pressure;
  let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
  if(P.shield>0){const a=Math.min(P.shield,dmg);P.shield-=a;dmg-=a;if(a)ft(P.x,P.y,'막음 '+a,'#7cc7ff');}
  if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
  if(src&&!src.dead&&u('thorns')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,3*u('thorns')*(hj('fortress')?2:1),{pierce:true,silent:true});
  if(P.hp<=0)die(cause||(src?src.name:''));
  return dmg;}
-function hurtRaw(d,color,cause){if(dead)return;P.hp-=d;ft(P.x,P.y,'-'+d,color);if(P.hp<=0)die(cause);}
+function hurtRaw(d,color,cause){if(dead)return;if(cause==='독'&&hasLaw('poisonfog'))d=Math.round(d*(1+BAL.law.poisonfog));P.hp-=d;ft(P.x,P.y,'-'+d,color);if(P.hp<=0)die(cause);}
 function addPSt(k,n){if(n<=0||dead)return;if(k==='chill'){if(P.skipImm>0){P.pst.chill=Math.min(2,P.pst.chill+n);return;}P.pst.chill+=n;if(P.pst.chill>=3){P.pst.chill=0;P.skip=Math.min(1,(P.skip||0)+1);ft(P.x,P.y,'빙결!','#8fe0ff',true);addFx({type:'ice',x:P.x,y:P.y,life:.8});}}else P.pst[k]=(P.pst[k]||0)+n;}
 function die(cause){if(dead)return;
  if(P.feather){P.feather=0;P.hp=Math.round(S().maxHp*.3);burst(P.x,P.y,'#e0b8ff',30,4,1);flash('#e0b8ff',.4);banner('부활','부활 깃털','#e0b8ff');log('부활 깃털로 되살아났다','gold');return;}
@@ -157,7 +162,7 @@ function playerMelee(e,ox,oy,sbIn){const st=S(),w=P.weapon,wt=WT[w.type],kind=wt
 function shoot(){if(dead||modalOpen||!P)return;const w=P.weapon,wt=WT[w.type];
  if(!wt.range){if(P.wR){log('근접 무기를 들고 있다 — 무기 바꾸기(Tab) 후 사격','dim');}else log('원거리 무기가 없다 — 활·석궁 같은 무기를 찾아보자','dim');sfx('deny');return;}
  if((P.reload||0)>0){log(`장전 중 — ${P.reload}걸음 남음`,'dim');sfx('deny');return;}
- const sbR=P.swapBuff===w.type?(BAL.swap.reach[w.type]||0):0,R=wt.range+sbR;
+ const sbR=P.swapBuff===w.type?(BAL.swap.reach[w.type]||0):0,R=Math.max(2,wt.range+sbR-(hasLaw('dark')?1:0));
  const t=enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]&&Math.hypot(e.x-P.x,e.y-P.y)<=R+.5&&(wt.arc||los(P.x,P.y,e.x,e.y))).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
  if(!t){log(`사거리 ${R}칸 안에 보이는 적이 없다`,'dim');sfx('deny');return;}
  if(!canAct())return;const sb=takeSwap(w.type),cA=sb?sb.crit:0,mul=(wt.shotMul||1)*(w.type==='staff'?.9:1)*(1+(sb?sb.dmg:0));

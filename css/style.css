@@ -928,3 +928,16 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 
 .elcombo{font-size:12px;color:#cdbb8a;margin:4px 0 6px;padding:4px 6px;border:1px solid #3a3226;border-radius:4px;background:#17130e}
 .elcombo b{color:#f0d890}
+
+/* 층 법칙 · 구간 종류 */
+#lawBar{position:absolute;right:8px;top:100px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#lawBar .law{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;background:#140b0ccc;border:1px solid #6a3a2a;border-radius:3px;color:#f0d8c0;font:600 12px 'Gowun Batang',serif;cursor:pointer}
+#lawBar .law i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;background:#3a1a14;border:1px solid #b8603a;color:#ffb08a;font:700 12px 'Hahmlet',serif}
+body.bossfight #lawBar{display:none}
+.bty{display:inline-block;margin-left:4px;padding:0 5px;border-radius:2px;font-size:11px;line-height:16px;vertical-align:1px;border:1px solid currentColor}
+.bty.hard{color:#ff8a5a}.bty.odd{color:#7cf0c0}
+.lawl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.lawi{display:flex;gap:10px;align-items:center;padding:8px;background:#1a0f0e;border:1px solid #4a2a20;border-radius:3px}
+.lawi i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;flex:none;background:#3a1a14;border:1px solid #b8603a;color:#ffb08a;font:700 16px 'Hahmlet',serif}
+.lawi b{display:block;color:#ffd0b0}.lawi small{color:#c9b8a8;font-size:12.5px}
+@media (max-width:860px),(max-aspect-ratio:5/6){#lawBar{top:66px;right:6px}#lawBar .law{font-size:11px;padding:2px 6px 2px 2px}#lawBar .law i{width:17px;height:17px;font-size:11px}}

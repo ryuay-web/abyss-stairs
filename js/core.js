@@ -107,17 +107,21 @@ $('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIco
 
 /* ================= 테마 ================= */
 const THEMES=[
- {name:'지하 묘지',fl:'#2a2533',fl2:'#2e2938',mo:'#1b1723',hi:'#3a3347',wa:'#4a4258',waH:'#685e7c',waM:'#2c2637',cap:'#1b1724',capH:'#262130',lt:'#ffb46a'},
- {name:'독안개 늪',fl:'#1f2a22',fl2:'#223026',mo:'#131b16',hi:'#2f4134',wa:'#3a4c3e',waH:'#58735c',waM:'#223026',cap:'#141c17',capH:'#1d2820',lt:'#c6ff8a',acc:'#3f7a4a',haz:'mire'},
- {name:'용암 동굴',fl:'#2c1c18',fl2:'#311f1a',mo:'#1b100d',hi:'#45291f',wa:'#55342a',waH:'#7d4b36',waM:'#311f1a',cap:'#1d120f',capH:'#2a1a16',lt:'#ff8a3a',acc:'#ff6a20',haz:'lava'},
- {name:'얼음 심연',fl:'#1c2535',fl2:'#202a3c',mo:'#111826',hi:'#2c3a52',wa:'#3a4c6a',waH:'#5c76a0',waM:'#202a3c',cap:'#121927',capH:'#1b2434',lt:'#a8dcff',acc:'#bfe8ff',haz:'frost'}
+ {name:'지하 묘지',base:0,boss:'king',amb:'dust',fav:['skel','rat','archer'],fl:'#2a2533',fl2:'#2e2938',mo:'#1b1723',hi:'#3a3347',wa:'#4a4258',waH:'#685e7c',waM:'#2c2637',cap:'#1b1724',capH:'#262130',lt:'#ffb46a'},
+ {name:'독안개 늪',base:1,boss:'queen',amb:'swamp',fav:['slime','spider','healer'],fl:'#1f2a22',fl2:'#223026',mo:'#131b16',hi:'#2f4134',wa:'#3a4c3e',waH:'#58735c',waM:'#223026',cap:'#141c17',capH:'#1d2820',lt:'#c6ff8a',acc:'#3f7a4a',haz:'mire'},
+ {name:'용암 동굴',base:2,boss:'lord',amb:'ember',fav:['imp','shaman','bomber'],fl:'#2c1c18',fl2:'#311f1a',mo:'#1b100d',hi:'#45291f',wa:'#55342a',waH:'#7d4b36',waM:'#311f1a',cap:'#1d120f',capH:'#2a1a16',lt:'#ff8a3a',acc:'#ff6a20',haz:'lava'},
+ {name:'얼음 심연',base:3,boss:'giant',amb:'snow',fav:['wisp','golem','gargoyle'],fl:'#1c2535',fl2:'#202a3c',mo:'#111826',hi:'#2c3a52',wa:'#3a4c6a',waH:'#5c76a0',waM:'#202a3c',cap:'#121927',capH:'#1b2434',lt:'#a8dcff',acc:'#bfe8ff',haz:'frost'},
+ {name:'잊힌 서고',base:0,boss:'lord',amb:'pages',deco:'paper',fav:['wraith','imp','shaman'],fl:'#2a2420',fl2:'#2e2823',mo:'#1a1512',hi:'#3d342c',wa:'#4e3f33',waH:'#6e5a48',waM:'#2e2620',cap:'#1c1612',capH:'#271f19',lt:'#ffd38a',acc:'#c9a878'},
+ {name:'거미 굴',base:1,boss:'queen',amb:'spider',deco:'web',fav:['spider','bat','thief'],fl:'#22211f',fl2:'#262421',mo:'#141311',hi:'#33302b',wa:'#3e3a33',waH:'#5a544a',waM:'#24211d',cap:'#151412',capH:'#1f1d1a',lt:'#d8e0b0',acc:'#8a9a6a',haz:'mire'},
+ {name:'수몰 신전',base:1,boss:'giant',amb:'drip',deco:'water',fav:['slime','wisp','wraith'],fl:'#1a2a2c',fl2:'#1d2f31',mo:'#0f1a1c',hi:'#294044',wa:'#33504f',waH:'#4f7a76',waM:'#1d2f31',cap:'#101c1d',capH:'#18282a',lt:'#8af0e0',acc:'#4ac0b0',haz:'mire'},
+ {name:'뼈의 회랑',base:0,boss:'king',amb:'ash',deco:'bone',fav:['skel','archer','spear'],fl:'#2b2224',fl2:'#302628',mo:'#1a1314',hi:'#40323a',wa:'#5a4646',waH:'#857066',waM:'#33282a',cap:'#1d1516',capH:'#2a1f20',lt:'#ff9a7a',acc:'#e8dcc0'}
 ];
 function seeded(s){s=s%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647;}
 /* 32도트 타일: 0~3 바닥 변형 · 4 벽면 · 5 벽 윗면 · 6 벽 아래 그늘진 바닥. 석판 16×16, 줄마다 8 어긋남(타일 경계에서 무늬가 이어짐) */
 const TS=32;
 function mixH(a,b,t){const p=h=>{const v=parseInt(h.slice(1,7),16);return[v>>16&255,v>>8&255,v&255];};const A=p(a),B=p(b);return`rgb(${A.map((c,i)=>Math.round(c+(B[i]-c)*t)).join(',')})`;}
 function makeTiles(th,seed){const N=TS,c=mkC(N*7,N),g=c.getContext('2d'),R=seeded(seed);const px=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1);};
- const ti=THEMES.indexOf(th);
+ const ti=th.base,dc=th.deco;
  const slab=(ox,v)=>{for(let row=0;row<2;row++){const y0=row*16,off=(row+v)%2?8:0;for(let k=-1;k<3;k++){const x0=off+k*16;const tone=R();const base=tone<.33?th.fl:tone<.66?th.fl2:mixH(th.fl,th.hi,.18);
     for(let y=y0;y<y0+16;y++)for(let x=Math.max(0,x0);x<Math.min(N,x0+16);x++){const lx=x-x0,ly=y-y0;let col=base;
      if(lx===0||ly===0)col=mixH(th.mo,base,.2);else if(ly===1||lx===1)col=mixH(base,th.hi,.42);else if(ly===15||lx===15)col=mixH(base,th.mo,.45);
@@ -128,7 +132,12 @@ function makeTiles(th,seed){const N=TS,c=mkC(N*7,N),g=c.getContext('2d'),R=seede
   if(v===3){let x=6+Math.floor(R()*6),y=2;for(let i=0;i<26&&y<N-2;i++){px(ox+x,y,th.mo);if(R()<.35)px(ox+x+1,y,mixH(th.mo,th.fl,.5));const r=R();if(r<.3)x++;else if(r<.5)x--;y++;x=Math.max(1,Math.min(N-2,x));}}
   if(ti===1&&v>=1){for(let i=0;i<(v===2?9:4);i++){const x=1+Math.floor(R()*30),y=1+Math.floor(R()*30);px(ox+x,y,th.acc);if(R()<.6)px(ox+x+1,y,mixH(th.acc,th.fl,.4));if(R()<.4)px(ox+x,y+1,mixH(th.acc,th.mo,.4));}}
   if(ti===2&&v===2){let x=4,y=4+Math.floor(R()*8);for(let i=0;i<24;i++){px(ox+x,y,'#ff7a2a');px(ox+x,y+1,'#7a2a10');x++;if(R()<.4)y+=R()<.5?1:-1;y=Math.max(2,Math.min(N-3,y));if(x>=N-2)break;}}
-  if(ti===3&&v===2){for(let i=0;i<3;i++){const x=2+Math.floor(R()*28),y=2+Math.floor(R()*28);px(ox+x,y,mixH(th.fl,'#dff3ff',.45));}}
+  if(ti===3&&v===2&&!dc){for(let i=0;i<3;i++){const x=2+Math.floor(R()*28),y=2+Math.floor(R()*28);px(ox+x,y,mixH(th.fl,'#dff3ff',.45));}}
+  /* 신규 테마 장식 */
+  if(dc==='paper'&&v>=2){for(let i=0;i<(v===2?3:1);i++){const x=3+Math.floor(R()*24),y=3+Math.floor(R()*24);for(let a=0;a<3;a++)for(let b=0;b<2;b++)px(ox+x+a,y+b,mixH(th.acc,th.fl,.35+.2*R()));}}
+  if(dc==='web'&&v===3){const cx=Math.floor(R()*2)*31;for(let i=0;i<10;i++){px(ox+Math.abs(cx-i),i,mixH(th.acc,th.fl,.5));px(ox+Math.abs(cx-i*.5|0),Math.min(31,i*2),mixH(th.acc,th.fl,.6));}}
+  if(dc==='water'&&v>=1){for(let i=0;i<(v===2?3:1);i++){const x=4+Math.floor(R()*22),y=4+Math.floor(R()*24);for(let a=0;a<5;a++)px(ox+x+a,y,mixH(th.acc,th.fl,.55));}}
+  if(dc==='bone'&&v>=2){for(let i=0;i<(v===2?2:1);i++){const x=4+Math.floor(R()*22),y=4+Math.floor(R()*22);px(ox+x,y,th.acc);px(ox+x+1,y+1,th.acc);px(ox+x+2,y+2,th.acc);px(ox+x+2,y,mixH(th.acc,th.fl,.4));px(ox+x,y+2,mixH(th.acc,th.fl,.4));}}
   }
  {const ox=4*N;g.fillStyle=th.wa;g.fillRect(ox,0,N,N);
   for(let row=0;row<4;row++){const y0=row*8,off=row%2?8:0;for(let k=-1;k<3;k++){const x0=off+k*16,t=R(),base=t<.2?mixH(th.wa,th.waM,.35):t<.4?mixH(th.wa,th.waH,.18):th.wa;
@@ -136,7 +145,7 @@ function makeTiles(th,seed){const N=TS,c=mkC(N*7,N),g=c.getContext('2d'),R=seede
   g.fillStyle=th.waH;g.fillRect(ox,0,N,2);g.fillStyle=mixH(th.waH,'#ffffff',.15);for(let x=0;x<N;x+=2)if(R()<.5)px(ox+x,0,mixH(th.waH,'#ffffff',.25));
   const sh=g.createLinearGradient(0,N-7,0,N);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=sh;g.fillRect(ox,N-7,N,7);
   if(ti===1){for(let i=0;i<6;i++){const x=Math.floor(R()*N);let y=2;const L=3+Math.floor(R()*9);for(let j=0;j<L;j++)px(ox+x,y+j,j%3?th.acc:mixH(th.acc,'#000000',.3));}}
-  if(ti===3){for(let i=0;i<5;i++){const x=Math.floor(R()*N);const L=2+Math.floor(R()*5);for(let j=0;j<L;j++)px(ox+x,2+j,'#dff3ff');}}}
+  if(ti===3&&!dc){for(let i=0;i<5;i++){const x=Math.floor(R()*N);const L=2+Math.floor(R()*5);for(let j=0;j<L;j++)px(ox+x,2+j,'#dff3ff');}}}
  {const ox=5*N;g.fillStyle=th.cap;g.fillRect(ox,0,N,N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const n=R();if(n<.12)px(ox+x,y,th.capH);else if(n<.16)px(ox+x,y,mixH(th.cap,'#000000',.35));}
   for(let i=0;i<5;i++){const x=2+Math.floor(R()*26),y=2+Math.floor(R()*26);g.fillStyle=mixH(th.capH,th.cap,.3);g.fillRect(ox+x,y,3+Math.floor(R()*4),2);}}
  {g.drawImage(c,0,0,N,N,6*N,0,N,N);const sh=g.createLinearGradient(0,0,0,12);sh.addColorStop(0,'rgba(0,0,0,.62)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(6*N,0,N,12);}

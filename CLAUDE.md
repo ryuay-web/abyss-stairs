@@ -2,7 +2,7 @@
 
 ## 프로젝트
 - 턴제 픽셀 로그라이크 「심연의 계단」. 빌드 단계 없이 `index.html`을 그대로 GitHub Pages로 배포한다.
-- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `cards` · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
+- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `cards` · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
 - 수치는 `js/balance.js`의 `window.ABYSS_BAL`(코드에서 `BAL`). 숫자를 코드에 새로 박지 말고 여기에 둔다. 이름·설명 같은 기획 데이터는 `js/content.js`의 `window.ABYSS_CONTENT`.
 - 피해는 유형으로 구분한다(`DT`: melee·shot·spell·dot·proc·reflect·env·cost). 흡혈은 melee·shot만, HP 비용은 피격 효과를 일으키지 않는다.
 - 모든 화면 문구는 한국어. 기획 문서는 미사여구 없이 수치·조건 위주로 쓴다.
@@ -35,4 +35,5 @@
 - 도트 시트(초록 배경 격자): 원본을 `assets/raw/`에 두고 `tools/px/build_atlas.py`의 `add(...)`에 이름·격자를 적은 뒤 `python3 tools/px/build_atlas.py` → `assets/px/atlas.png`·`js/px_atlas.js` 재생성. 이름이 `SPR` 키(적 type·보스 spr·hp·mp·chest·stairs·doorC/doorS·p<테마><번호>)와 같으면 자동 교체, `w_<무기>`는 무기.
 - 초록 배경 그림: `python3 tools/key_one.py 원본.png assets/<폴더>/<이름>.webp` → 원본은 `assets/raw/`에 보관.
 - 직업: `assets/job/<계열>_<단계>.webp` 후 `content.js`의 `JOB_ART`에 `'계열_단계'` 추가.
-- 보스 2페이즈: `assets/boss/<spr>_p2.webp` 후 `BOSS_P2_ART`에 추가. 테마 배경: `assets/theme/` + `js/run.js`의 `THEME_IMG`.
+- 보스 2페이즈: `assets/boss/<spr>_p2.webp` 후 `BOSS_P2_ART`에 추가. 테마 배경: `assets/theme/` + `js/run.js`의 `THEME_IMG`(THEMES 순서, 없는 테마는 null).
+- 테마 추가: `js/core.js`의 `THEMES`에 팔레트·`base`(소품·음악·타일 장식 기준 0~3)·`boss`·`amb`·`fav` 지정. 구간 추첨은 `js/laws.js`.

@@ -46,8 +46,9 @@ async def main():
             # 런 시작 → 층 테마
             await pg.evaluate("performance.now=(()=>{let t=0;return()=>(t+=1000)})()")
             await pg.evaluate("window.__abyss.titleAct(1)"); await pg.wait_for_timeout(300); await pg.evaluate(CLOSE)
-            for f, want in [(7, 'swamp'), (12, 'lava'), (17, 'ice'), (2, 'crypt')]:
-                await pg.evaluate(f"window.__abyss.setFloor({f})"); await pg.wait_for_timeout(2200)
+            # 테마는 구간마다 무작위 → 구간 테마를 고정해서 확인 (base 0~3 = 묘지·늪·용암·얼음)
+            for f, th, want in [(7, 1, 'swamp'), (12, 2, 'lava'), (17, 3, 'ice'), (2, 0, 'crypt')]:
+                await pg.evaluate(f"()=>{{const P=window.__abyss.P;bandAt(3);P.bands[Math.floor(({f}-1)/5)].th={th};window.__abyss.setFloor({f})}}"); await pg.wait_for_timeout(2200)
                 st = await pg.evaluate("window.__abyss.bgmState()")
                 print(t, 'B', f, st); ok &= st['cur'] == want
             # 보스

@@ -25,7 +25,7 @@ const PROPDEF=[{k:'c',blk:[0,2,4,5],flat:[1,6],corner:3,light:{2:'#ffb46a'}},
  {k:'l',blk:[1,2,4,5,7],flat:[0,3,6],light:{2:'#ff8a3a',5:'#ff6a20',0:'#ff7a2a'}},
  {k:'i',blk:[0,1,2,5,7],flat:[3,6],hang:4,light:{2:'#a8dcff',7:'#8fd0ff'}}];
 function reachCount(sx,sy){const q=[idx(sx,sy)],v=new Uint8Array(MW*MH);v[q[0]]=1;let n=0;while(q.length){const k=q.pop();n++;const x=k%MW,y=(k/MW)|0;for(const[a,b]of DIR4){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const j=idx(nx,ny);if(!v[j]&&(map[j]===1||map[j]===2)){v[j]=1;q.push(j);}}}return n;}
-function placeProps(start,bossRoom){const D=PROPDEF[tIdx()];if(!D||!window.PXA)return;const base=reachCount(P.x,P.y);let cur=base;
+function placeProps(start,bossRoom){const D=PROPDEF[theme().base];if(!D||!window.PXA)return;const base=reachCount(P.x,P.y);let cur=base;
  const inR=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
  const used=new Set([idx(P.x,P.y),idx(stairs.x,stairs.y)]);
  for(const r of rooms){if(r===bossRoom)continue;
@@ -42,7 +42,7 @@ function placeProps(start,bossRoom){const D=PROPDEF[tIdx()];if(!D||!window.PXA)r
 function genFloor(){
  map=new Uint8Array(MW*MH);seen=new Uint8Array(MW*MH);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());
  rooms=[];props=[];enemies=[];items=[];tele=[];torches=[];corpses=[];projs=[];fx=[];traps=[];haz=new Map();stairHint=false;
- const bossF=floor%5===0;let tries=0;const target=ri(8,12);
+ const bossF=floor%5===0;let tries=0;P.laws=lawPick();const target=ri(8,12);
  const tryRoom=(w,h,boss)=>{const xmax=bossF&&!boss?MW-18-w:MW-w-2;if(xmax<1)return false;const x=boss?MW-w-2:ri(1,xmax),y=ri(2,MH-h-2);if(rooms.some(o=>x-1<o.x+o.w&&x+w+1>o.x&&y-2<o.y+o.h&&y+h+1>o.y))return false;rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1),boss:!!boss});return true;};
  bossDoors=[];bossState='none';if(bossF){let t=0;while(!tryRoom(12,9,true)&&t++<200);}
  while(rooms.length<target&&tries++<600)tryRoom(ri(5,10),ri(4,8));
@@ -73,7 +73,7 @@ function genFloor(){
  const th=theme();if(th.haz&&floor>1){const np=2+Math.floor(floor/4);for(let i=0;i<np;i++){const r=pick(others);if(r===bossRoom&&Math.random()<.5)continue;let x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1);const n=ri(3,7);for(let j=0;j<n;j++){if(walk(x,y)&&!(x===stairs.x&&y===stairs.y)&&!inStart(x,y))haz.set(idx(x,y),{type:th.haz,life:1e9});const[a,b]=pick(DIR4);if(x+a>=r.x&&x+a<r.x+r.w)x+=a;if(y+b>=r.y&&y+b<r.y+r.h)y+=b;}}}
  // 함정
  const tw=[['spike',4],['dart',floor>=2?3:0],['web',floor>=3?2:0],['gas',floor>=3?2:0],['vent',floor>=4?2:0],['alarm',floor>=4?1:0]];
- const nT=Math.min(16,2+Math.floor(floor*.9));
+ const nT=Math.min(18,2+Math.floor(floor*.9)+(hasLaw('traps')?4:0));
  const corridor=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++)if(walk(x,y)&&!rooms.some(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h))corridor.push([x,y]);
  for(let i=0;i<nT;i++){const type=tw[wpick(tw.map(t=>t[1]))][0];let p=null;
   if((type==='spike'||type==='dart')&&corridor.length&&Math.random()<.55){const[x,y]=pick(corridor);if(!taken(x,y)&&!inStart(x,y))p={x,y};}
@@ -81,20 +81,22 @@ function genFloor(){
   if(p)traps.push({x:p.x,y:p.y,type,hidden:!(type==='web'||type==='vent'),cd:ri(0,2),hot:false,fx:0});}
  // 적
  const FB=BAL.floor,count=Math.min(FB.foesMax,Math.round((FB.foesBase+floor*FB.foesPerFloor)*(bossF?FB.bossFloorMul:1)));
- for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(BAL.elite.rateMax*DIFF().elite,(BAL.elite.rateBase+BAL.elite.ratePerFloor*floor)*DIFF().elite*(P.mark?1.5:1))));}
+ for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(BAL.elite.rateMax*DIFF().elite,(BAL.elite.rateBase+BAL.elite.ratePerFloor*floor)*DIFF().elite*(P.mark?1.5:1)*(bandOf(floor).ty==='hard'?BAL.band.hard.elite:1)*(hasLaw('elitefl')?BAL.law.elitefl:1))));}
+ lawGen({free,others,inStart});
  if(bossF){let p={x:stairs.x,y:stairs.y-2};if(!walk(p.x,p.y))p={x:stairs.x+1,y:stairs.y};enemies.push(makeEnemy('boss',p.x,p.y,false,bossDef(floor)));}
  const put=(kind,n)=>{for(let i=0;i<n;i++){const p=free(pick(rooms));if(p)items.push({x:p.x,y:p.y,kind});}};
  put('hp',ri(1,2));put('mp',ri(0,1));
- const nChest=1+(Math.random()<BAL.floor.chestExtra?1:0);for(let i=0;i<nChest;i++){const p=free(pick(others));if(!p)continue;if(floor>=BAL.floor.mimicFrom&&Math.random()<BAL.floor.mimicRate)enemies.push(makeEnemy('mimic',p.x,p.y));else items.push({x:p.x,y:p.y,kind:'chest'});}
+ const nChest=1+(Math.random()<BAL.floor.chestExtra?1:0)+(bandOf(floor).ty==='hard'&&Math.random()<BAL.band.hard.chest?1:0);for(let i=0;i<nChest;i++){const p=free(pick(others));if(!p)continue;if(floor>=BAL.floor.mimicFrom&&Math.random()<BAL.floor.mimicRate)enemies.push(makeEnemy('mimic',p.x,p.y));else items.push({x:p.x,y:p.y,kind:'chest'});}
  /* 이스터에그: 낡은 쪽지 · 작은 제단 · 이전 도전의 흔적 */
  {const E=BAL.egg,nbK=nextBoss().kind,NS=(CT.NOTES||[]).map((n,i)=>Object.assign({i},n)).filter(n=>floor>=n.min&&floor<=n.max&&(!n.boss||n.boss===nbK));
-  if(NS.length&&(floor===1||Math.random()<E.noteRate)){const fresh=NS.filter(n=>!META.found['note_'+n.i]),n=pick(fresh.length?fresh:NS),p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'note',note:n.i});}
+  const odd=bandOf(floor).ty==='odd'?BAL.band.odd:null;
+  if(NS.length&&(floor===1||Math.random()<E.noteRate*(odd?odd.note:1))){const fresh=NS.filter(n=>!META.found['note_'+n.i]),n=pick(fresh.length?fresh:NS),p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'note',note:n.i});}
   if(floor>=E.shrineFrom&&Math.random()<E.shrineRate){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'shrine'});}
   const g=(META.hist||[]).slice(0,E.grave.recent).find(h=>h.f===floor);if(g&&!bossF){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'grave',g:{job:g.job,c:g.c,lv:g.lv}});}
   /* 2차: 작은 축복 · 특수 NPC · 보스 공략 메모 (보스층 제외, 각 층당 최대 1) */
   if(!bossF){const B=E.bless,N=E.npc,put1=(o)=>{const p=free(pick(others));if(p)items.push(Object.assign({x:p.x,y:p.y},o));};
-   if(Math.random()<(floor>=B.deepFrom?B.rateDeep:B.rate))put1({kind:'egg',egg:pick(['candle','tomb','coin','well','statue','cloak'])});
-   if(floor>=N.from&&Math.random()<N.rate){const c=['child'];if(floor>=N.guideFrom)c.push('guide');if(P.hp<S().maxHp*N.monkBelow)c.push('monk','monk');put1({kind:'egg',egg:pick(c)});}
+   if(Math.random()<(floor>=B.deepFrom?B.rateDeep:B.rate)*(odd?odd.egg:1))put1({kind:'egg',egg:pick(['candle','tomb','coin','well','statue','cloak'])});
+   if(floor>=N.from&&Math.random()<N.rate*(odd?odd.egg:1)){const c=odd?['child']:[];if(floor>=N.guideFrom)c.push('guide');if(P.hp<S().maxHp*N.monkBelow)c.push('monk','monk');if(c.length)put1({kind:'egg',egg:pick(c)});}
    if(floor%5>=3&&Math.random()<E.bossMemo.rate&&(CT.BOSS_MEMO||{})[nbK])put1({kind:'memo',bk:nbK});}}
  if(floor===1||Math.random()<.45){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'weapon',w:randWeapon(floor===1?1:0)});}
  if(P.mapTo&&floor<=P.mapTo)seen.fill(1);
@@ -103,7 +105,7 @@ function genFloor(){
  P.envCut=P.cloakNext?1:0;P.cloakNext=0;
  computeFOV();
 }
-function pickType(){const list=Object.entries(EN).filter(([k,d])=>d.min<=floor&&k!=='mimic');const ws=list.map(([k,d])=>1+(d.min>=floor-3?2:0)+(d.min>=floor-1?1:0));return list[wpick(ws)][0];}
+function pickType(){const list=Object.entries(EN).filter(([k,d])=>d.min<=floor&&k!=='mimic');const th=theme(),b=bandOf(floor),mix=b.ty==='odd'?THEMES[(b.th+1+(b.mix||0))%THEMES.length].fav:[];const ws=list.map(([k,d])=>(1+(d.min>=floor-3?2:0)+(d.min>=floor-1?1:0))*(th.fav.includes(k)?BAL.theme.favW:1)*(mix.includes(k)?BAL.band.odd.mixFav:1));return list[wpick(ws)][0];}
 function makeEnemy(type,x,y,elite=false,bd=null){const d=bd||EN[type],f=floor-1,C=BAL.curve,hm=1+C.hp[0]*f+C.hp[1]*f*f,am=1+C.atk[0]*f+C.atk[1]*f*f;const DF=DIFF(),hp=Math.round(d.hp*hm*(elite?BAL.elite.hp:1)*DF.hp);
  const e={type,name:(elite?'정예 ':'')+d.n,spr:bd?bd.spr:type,x,y,dx:x,dy:y,hp,maxHp:hp,atk:Math.round(d.atk*am*(elite?BAL.elite.atk:1)*DF.atk),def:d.def+Math.floor(floor/BAL.curve.defEvery),xp:Math.round(d.xp*(1+BAL.curve.xpPerFloor*f)*(elite?BAL.elite.xp:1)),range:d.range||0,speed:d.speed||1,erratic:!!d.erratic,fly:!!d.fly,poison:d.poison||0,burn:d.burn||0,chill:d.chill||0,proj:d.proj,ai:d.ai||null,boss:!!bd,kind:bd?bd.kind:null,evo:!!(bd&&bd.evo),revives:bd&&bd.kind==='king'?(bd.evo?2:1):0,desc:d.d,elite,tr:[],
   st:{burn:0,poison:0,chill:0,bleed:0,shock:0,frozen:0,stun:0,fimm:0,simm:0,pT:0,cT:0},alert:false,dormant:d.ai==='mimic'||d.ai==='statue',flash:0,flashD:0,hitT:0,hitD:0,kx:0,ky:0,lunge:null,anim:null,acc:false,tc:0,dead:false,fuse:0,charge:null,stolen:[]};
@@ -114,7 +116,7 @@ function makeEnemy(type,x,y,elite=false,bd=null){const d=bd||EN[type],f=floor-1,
  if(hasTr(e,'armored'))e.def=Math.round(e.def*1.5)+1;
  return e;}
 function bfs(){dist.fill(9999);const q=new Int32Array(MW*MH);let h=0,t=0;const s=idx(P.x,P.y);dist[s]=0;q[t++]=s;while(h<t){const k=q[h++],x=k%MW,y=(k/MW)|0,d=dist[k]+1;for(const[ox,oy]of DIR4){const nx=x+ox,ny=y+oy;if(!walk(nx,ny))continue;const nk=idx(nx,ny);if(dist[nk]>d){dist[nk]=d;q[t++]=nk;}}}}
-function computeFOV(){vis.fill(0);const R=8,px=P.x+.5,py=P.y+.5;for(let a=0;a<360;a+=.7){const rad=a*PI/180,cx=Math.cos(rad)*.3,cy=Math.sin(rad)*.3;let x=px,y=py;for(let i=0;i<40;i++){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=MW||ty>=MH)break;const k=idx(tx,ty);vis[k]=1;seen[k]=1;if(map[k]!==1)break;x+=cx;y+=cy;if((x-px)**2+(y-py)**2>R*R)break;}}
+function computeFOV(){vis.fill(0);const R=8-lawFov(),px=P.x+.5,py=P.y+.5;for(let a=0;a<360;a+=.7){const rad=a*PI/180,cx=Math.cos(rad)*.3,cy=Math.sin(rad)*.3;let x=px,y=py;for(let i=0;i<40;i++){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=MW||ty>=MH)break;const k=idx(tx,ty);vis[k]=1;seen[k]=1;if(map[k]!==1)break;x+=cx;y+=cy;if((x-px)**2+(y-py)**2>R*R)break;}}
  for(const e of enemies)if(!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]){const k=e.boss?'B:'+e.spr:e.type;if(!seenFoes.has(k)){seenFoes.add(k);metaFind('mon_'+k);}}}
 function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0;for(let i=0;i<80;i++){if(x===x1&&y===y1)return true;const e2=2*err;if(e2>=dy){err+=dy;x+=sx;}if(e2<=dx){err+=dx;y+=sy;}if(x===x1&&y===y1)return true;if(map[idx(x,y)]!==1)return false;}return false;}
 

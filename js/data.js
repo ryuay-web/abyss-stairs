@@ -36,7 +36,8 @@ const BOSSES2=[
  {spr:'giant2',n:'빙하 거신',hp:280,atk:14,def:6,xp:140,chill:3,kind:'giant',speed:.5,evo:true,d:'주변 3칸 냉기 폭발. 얼음 망치가 무겁다'},
  {spr:'king2',n:'불멸의 망자왕',hp:220,atk:12,def:5,xp:150,range:6,proj:'arrow',kind:'king',evo:true,d:'더 큰 군단을 부르고, 두 번 되살아난다'}
 ];
-const bossDef=f=>{const i=f/5-1;return(i>=4?BOSSES2:BOSSES)[i%4];};
+/* 구간 보스: 종류는 테마(P.bands), 수치는 원래 그 구간 보스 값 (난이도 곡선 유지). 이미 만난 종류면 진화체 */
+const bossDef=f=>{const i=f/5-1,orig=(i>=4?BOSSES2:BOSSES)[i%4];if(!P)return orig;const b=bandAt(i),src=(b.evo?BOSSES2:BOSSES).find(x=>x.kind===b.bk)||orig;return Object.assign({},src,{hp:orig.hp,atk:orig.atk,def:orig.def,xp:orig.xp});};
 /* 이번 구간의 보스 (보스층이면 이 층) */
 const nextBoss=()=>bossDef(Math.ceil(floor/5)*5);
 const TR={
