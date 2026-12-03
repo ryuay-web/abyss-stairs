@@ -279,3 +279,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .cg{display:inline-grid;place-items:center;width:20px;height:20px;font-size:12px;line-height:1;color:#120d18;font-weight:700}
 .cx .jobs{margin-top:2px}.cx .jobs i{font-style:normal;color:#8a8299}
 .cx .jobs i.on{color:#f7d98e}
+/* 도움말 문장 안의 강조(b)가 줄 단위로 쪼개지지 않게: 텍스트 줄은 블록, 아이콘 줄만 flex */
+.legend div{display:block}
+.legend div:has(>.dot),.legend div:has(>img){display:flex}
+.legend b{white-space:normal}
+.legend.wide{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
