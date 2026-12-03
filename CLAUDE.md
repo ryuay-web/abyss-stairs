@@ -2,7 +2,7 @@
 
 ## 프로젝트
 - 턴제 픽셀 로그라이크 「심연의 계단」. 빌드 단계 없이 `index.html`을 그대로 GitHub Pages로 배포한다.
-- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `cards` · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
+- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `relics`(유물) · `cards` · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
 - 수치는 `js/balance.js`의 `window.ABYSS_BAL`(코드에서 `BAL`). 숫자를 코드에 새로 박지 말고 여기에 둔다. 이름·설명 같은 기획 데이터는 `js/content.js`의 `window.ABYSS_CONTENT`.
 - 피해는 유형으로 구분한다(`DT`: melee·shot·spell·dot·proc·reflect·env·cost). 흡혈은 melee·shot만, HP 비용은 피격 효과를 일으키지 않는다.
 - 모든 화면 문구는 한국어. 기획 문서는 미사여구 없이 수치·조건 위주로 쓴다.

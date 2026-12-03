@@ -40,6 +40,7 @@ function openNext(){if(modalOpen||dead||!pending.length)return;
  else if(p.t==='bless'){showBless();}
  else if(p.t==='wpick'){showWpick();}
  else if(p.t==='note'){showNote(p);}
+ else if(p.t==='relic'){showRelicPick();}
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
 /* 이스터에그 쪽지·흔적: 읽고 닫는 작은 창 */
 function showNote(p){const done=()=>closeModal();sfx('card');
@@ -49,7 +50,7 @@ function showNote(p){const done=()=>closeModal();sfx('card');
   :p.grave?`<h2>이전 도전의 흔적</h2><p class="sub">B${floor}에서 ${p.grave.c?esc(p.grave.c)+'에게 ':''}쓰러진 ${esc(p.grave.job||'모험가')}${p.grave.lv?' (레벨 '+p.grave.lv+')':''}의 자리다. 낯익은 장비가 흩어져 있다.</p><p class="notep">남은 것을 챙겼다 — <b>${esc(p.got||'')}</b></p>`
   :`<h2>낡은 쪽지</h2><p class="notep">${esc(((CT.NOTES||[])[p.i]||{}).t||'')}</p><p class="sub">${((CT.NOTES||[])[p.i]||{}).hint?'누군가 남긴 조언이다.':'누군가 남긴 기록이다.'} 쪽지 ${Object.keys(META.found).filter(k=>k.startsWith('note_')).length}/${(CT.NOTES||[]).length}</p>`;
  openModal(body+`<div class="mrow"><button class="btn pri" id="nOk">닫기 (Enter)</button></div>`,{esc:done,enter:done});$('nOk').onclick=done;}
-function showChoice(src,keep){let ids=src==='start'?roll(META.perks.deep10?4:3,true):roll(3,false,src==='chest'?P.chestLuck:0);if(!ids.length){openNext();return;}
+function showChoice(src,keep){const dz=hasR('dice')?1:0;let ids=src==='start'?roll((META.perks.deep10?4:3)+dz,true):roll(3+dz,false,src==='chest'?P.chestLuck:0);if(src==='chest')relicDrop('chest');if(!ids.length){openNext();return;}
  if(src==='level'&&P.lucky){const leg=pool(false).filter(x=>x.r===3&&!ids.includes(x.id));if(leg.length){ids[0]=pick(leg).id;P.lucky=0;}}
  const bst=Math.max(...ids.map(i=>CARDS[i].r));sfx(bst>=1?'r'+bst:'card');
  const title=src==='start'?'시작 스킬':src==='level'?`레벨 ${P.lv}`:'보물상자';

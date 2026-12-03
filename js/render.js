@@ -95,7 +95,7 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
   if(map[k]===2){drawDoor(px,py,bossState==='sealed');if(vis[k]||seen[k])lights.push({x:x+.5,y:y+.5,r:1.6,a:.65,col:bossState==='sealed'?'#ff4a5a':'#f7d98e'});}
   const h=map[k]&&haz.get(k);if(h){drawHaz(h,px,py,x,y);if(vis[k]&&(h.type==='lava'||h.type==='fire')&&(x+y)%2===0)lights.push({x:x+.5,y:y+.5,r:1.4,a:.55,col:'#ff7a2a'});}}
  for(const tc of torches){if(!seen[idx(tc.x,tc.y)])continue;const[px,py]=sp(tc.x,tc.y);if(px<-TILE||py<-TILE||px>W||py>H)continue;drawTorch(px,py,tc.seed);}
- for(const t of traps){if(t.hidden||!seen[idx(t.x,t.y)])continue;const[px,py]=sp(t.x,t.y);if(px<-TILE||py<-TILE||px>W||py>H)continue;drawTrap(t,px,py);if(t.hot&&vis[idx(t.x,t.y)])lights.push({x:t.x+.5,y:t.y+.5,r:1.8,a:.7,col:'#ff5a2a'});}
+ for(const t of traps){if((t.hidden&&!hasR('abysseye'))||!seen[idx(t.x,t.y)])continue;const[px,py]=sp(t.x,t.y);if(px<-TILE||py<-TILE||px>W||py>H)continue;drawTrap(t,px,py);if(t.hot&&vis[idx(t.x,t.y)])lights.push({x:t.x+.5,y:t.y+.5,r:1.8,a:.7,col:'#ff5a2a'});}
  for(const pr of props){const k=idx(pr.x,pr.y);if(!seen[k]||!SPR[pr.n])continue;const[px,py]=sp(pr.x,pr.y);if(pr.b){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(px+TILE/2,py+TILE-1.5*K,TILE*.36,TILE*.09,0,0,6.283);ctx.fill();}sprite(pr.n,px,py);if(pr.l&&vis[k])lights.push({x:pr.x+.5,y:pr.y+.4,r:2.6+.15*Math.sin(T*3+pr.x),a:.85,col:pr.l});}
  if(seen[idx(stairs.x,stairs.y)]){const[px,py]=sp(stairs.x,stairs.y);sprite('stairs',px,py);if(stairsLocked){ctx.fillStyle='rgba(200,40,60,.32)';ctx.fillRect(px,py,TILE,TILE);ctx.strokeStyle='#ff4a5a';ctx.lineWidth=K*1.5;ctx.beginPath();ctx.moveTo(px+4*K,py+4*K);ctx.lineTo(px+12*K,py+12*K);ctx.moveTo(px+12*K,py+4*K);ctx.lineTo(px+4*K,py+12*K);ctx.stroke();}}
  for(const it of items){const k=idx(it.x,it.y);if(!seen[k])continue;const[px,py]=sp(it.x,it.y);const bob=Math.round(Math.sin(T*2.4+it.x)*K*1.2);ctx.globalAlpha=vis[k]?1:.45;
@@ -203,7 +203,8 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
  const mob=W/DPR<620,ms=Math.max(1,Math.round((mob?1.2:2)*DPR)),mw=MW*ms,mh=MH*ms,mx=W-mw-Math.round(8*DPR),my=Math.round((boss&&mob?60:8)*DPR);
  ctx.fillStyle='rgba(8,6,12,.72)';ctx.fillRect(mx-4,my-4,mw+8,mh+8);ctx.strokeStyle='#5a5370';ctx.lineWidth=1;ctx.strokeRect(mx-4.5,my-4.5,mw+9,mh+9);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=idx(x,y);if(!seen[k]||!map[k])continue;const h=haz.get(k);ctx.fillStyle=map[k]===2?'#f7d98e':h?(h.type==='lava'?'#a8401a':h.type==='mire'?'#3f6a32':h.type==='frost'?'#5a7898':'#6b6380'):vis[k]?'#6b6380':'#37313f';ctx.fillRect(mx+x*ms,my+y*ms,ms,ms);}
- for(const t of traps)if(!t.hidden&&seen[idx(t.x,t.y)]){ctx.fillStyle='#ff8a3a';ctx.fillRect(mx+t.x*ms,my+t.y*ms,ms,ms);}
+ if(hasR('abysseye'))for(const e of enemies)if(!e.dead&&e.dormant&&seen[idx(e.x,e.y)]){ctx.fillStyle='#8a4a60';ctx.fillRect(mx+e.x*ms,my+e.y*ms,ms,ms);}
+ for(const t of traps)if((!t.hidden||hasR('abysseye'))&&seen[idx(t.x,t.y)]){ctx.fillStyle='#ff8a3a';ctx.fillRect(mx+t.x*ms,my+t.y*ms,ms,ms);}
  if(seen[idx(stairs.x,stairs.y)]){ctx.fillStyle=stairsLocked?'#ff4a5a':'#f2c14e';ctx.fillRect(mx+stairs.x*ms-ms/2,my+stairs.y*ms-ms/2,ms*2,ms*2);}
  for(const it of items)if(it.kind==='weapon'&&seen[idx(it.x,it.y)]){ctx.fillStyle=WRAR[it.w.r].c;ctx.fillRect(mx+it.x*ms,my+it.y*ms,ms,ms);}
  for(const m of (P.eliteMarks||[])){ctx.globalAlpha=.55+.45*Math.sin(T*4);ctx.fillStyle='#ffb040';ctx.fillRect(mx+m.x*ms-ms/2,my+m.y*ms-ms/2,ms*2,ms*2);ctx.globalAlpha=1;}

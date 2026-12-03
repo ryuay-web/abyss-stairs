@@ -13,7 +13,7 @@ const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}cat
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
 const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
-function gainStone(n,why){if(!P||n<=0)return;const g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
+function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
 function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */
@@ -25,7 +25,7 @@ const SCHK=Object.keys(SCH),HJ=CT.HIDDEN_JOBS||[];
 const tiersArr=()=>{const t=(CT.TIERS||[2,4,7,10]).slice();if(META.perks&&META.perks.master)t[0]=1;return t;};
 const tierOf=n=>{const t=tiersArr();let r=0;for(let i=0;i<t.length;i++)if(n>=t[i])r=i+1;return r;};
 const rc=s=>P&&P.res?(P.res[s]||0):0;
-const rt=s=>{const t=tierOf(rc(s));return t>1&&typeof hasLaw==='function'&&hasLaw('broken')?t-1:t;};
+const rt=s=>{let t=tierOf(rc(s));if(t===0&&typeof hasR==='function'&&hasR('resostone')&&rc(s)>=tiersArr()[0]-1&&rc(s)>0)t=1;return t>1&&typeof hasLaw==='function'&&hasLaw('broken')?t-1:t;};
 const hasM=s=>rt(s)>=4;
 const hj=id=>!!(P&&P.hjob===id);
 const undead=e=>['skel','archer','spear','wraith'].includes(e.type)||e.kind==='king';
@@ -45,7 +45,7 @@ function checkJobs(silent){recalcRes();if(!P.hid)P.hid={};
  if(!P.hjob){for(const h of HJ){if(Object.entries(h.need).every(([k,v])=>rc(k)>=v)){P.hjob=h.id;metaFind('hj_'+h.id);earnPerk('secret');if(!silent){banner('히든 직업',h.n,'#ffb43a');log(`히든 직업 「${h.n}」 — ${h.d}`,'gold');sfx('r3');flash('#ffd36a',.35);}break;}}}}
 function onReact(){P.reacts=(P.reacts||0)+1;if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts===15&&!(P.hid&&P.hid.chaos))checkJobs();if(P.reacts>=20)earnPerk('alchemist');}
 function addShield(n){const cap=shieldCap();if(P.shield>=cap)return 0;const g=Math.min(cap-P.shield,Math.round(n*(1+.1*rt('ward'))));P.shield+=g;if(hj('paladin')&&g>0)healP(Math.round(g*.2),false);return g;}
-function stunE(e,t=1){if(e.dead||e.boss&&Math.random()<.5||hasTr(e,'unstoppable')||e.st.simm>0)return false;e.st.stun=Math.max(e.st.stun,t);e.st.simm=t+4+(hasLaw('immune')?BAL.law.immune:0);ft(e.x,e.y,'기절','#ffe9a0');return true;}
+function stunE(e,t=1){if(e.dead||e.boss&&Math.random()<.5||hasTr(e,'unstoppable')||e.st.simm>0)return false;e.st.stun=Math.max(e.st.stun,t);e.st.simm=t+4+(hasLaw('immune')?BAL.law.immune:0)-(hasR('earth')?1:0);ft(e.x,e.y,'기절','#ffe9a0');return true;}
 function pushE(e,dx,dy,n){let hitWall=false;for(let i=0;i<n;i++){const nx=e.x+dx,ny=e.y+dy;if(!walk(nx,ny)||enemyAt(nx,ny)||(nx===P.x&&ny===P.y)){hitWall=true;break;}e.x=nx;e.y=ny;}return hitWall;}
 const RAND_ST=['burn','poison','chill','bleed','shock'];
 
@@ -81,7 +81,8 @@ const bestOf=d=>(META.best||{})[d]||0,bestAll=()=>Math.max(0,...Object.values(ME
 const DIFF=()=>BAL.diff[(P&&P.diff)||'normal']||BAL.diff.normal;
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
-function S(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
+function S(){const s=S0();return P.relics&&P.relics.length?relicStat(s):s;}
+function S0(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
 const tIdx=()=>P?bandOf(floor).th:0;
 const theme=()=>THEMES[tIdx()];
 const tiles=()=>TILES[tIdx()];

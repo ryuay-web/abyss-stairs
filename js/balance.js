@@ -86,6 +86,13 @@ window.ABYSS_BAL = {
          pack: 3, murky: 0.30, weakheal: 0.20, coldEvery: 10, poisonfog: 0.30, heavyEvade: 0.05, dryspring: 0.5,
          shell: 0.30, mpcost: 0.25, boilblood: 0.5, burnTiles: 6, brittle: 0.15, elitefl: 2.0, immune: 2,
          pressure: 0.15, thirst: 0.40 },
+  /* 유물: 보스 처치 3개 중 1개 선택(등급 가중치 일반·희귀·전설·신화, 구간 시작 층 기준), 정예 처치 elite, 상자 chest 확률로 1개. 중복 없음, 신화 1개 */
+  relic: { boss: [ { from: 5, w: [60, 35, 5, 0] }, { from: 10, w: [40, 40, 17, 3] }, { from: 20, w: [25, 40, 27, 8] } ],
+           elite: 0.05, chest: 0.04, dropW: [70, 27, 3, 0],
+           whet: 2, whetCrit: 0.03, ironHp: 20, ironEvd: 0.05, moss: 0.30, shard: 0.25, boots: 0.5, feather: 0.04,
+           emberjar: 5, rod: 2, weight: 0.20, hone: 0.30, holy: 0.25, hornRate: 1.3, hornXp: 1.5, bloodLeech: 0.04, bloodPot: 0.30,
+           antidote: 0.5, pactHp: 0.15, aegis: 0.20, aegisPot: 0.30, serpentIn: 0.6, serpentOut: 0.3, sandStone: 0.25,
+           crownCap: 0.25, crownHp: 0.20, scaleStone: 0.40, scaleHp: 0.15, earthDmg: 0.10, abyssh: 0.25 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

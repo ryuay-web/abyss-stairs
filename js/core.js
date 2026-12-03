@@ -102,7 +102,7 @@ const urlCache={};
 function cURL(c,key,size=48){if(urlCache[key])return urlCache[key];const o=mkC(size,size),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,size,size);try{return urlCache[key]=o.toDataURL();}catch(e){return urlCache['_'+key]||'';}}
 const wIcon=t=>cURL(WSPR[t],'w'+t);const sIcon=t=>cURL(SPR[t],'s'+t);
 const iIcon=k=>cURL(mkS(ISRC[k],null,9),'i'+k,27);
-[['icHeart','heart'],['icHp','heart'],['icMp','drop'],['icXp','star'],['icEye','eye'],['icBook','book'],['icRes','star'],['icScroll','scroll'],['icSearch','search'],['icExplore','eye'],['icStair','stair'],['miHp','heart'],['miMp','drop']].forEach(([id,k])=>$(id).src=iIcon(k));
+[['icHeart','heart'],['icHp','heart'],['icMp','drop'],['icXp','star'],['icEye','eye'],['icBook','book'],['icRes','star'],['icRel','star'],['icScroll','scroll'],['icSearch','search'],['icExplore','eye'],['icStair','stair'],['miHp','heart'],['miMp','drop']].forEach(([id,k])=>$(id).src=iIcon(k));
 $('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');
 
 /* ================= 테마 ================= */

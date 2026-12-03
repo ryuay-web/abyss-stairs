@@ -18,10 +18,10 @@ const bandTy=()=>P?BAND_TY[bandOf(floor).ty]||BAND_TY.base:BAND_TY.base;
 function bandsLegacy(){if(P.bands)return;P.bands=[];const cur=bandIdx(floor);const OB=['lord','queen','giant','king'];for(let k=0;k<=cur;k++)P.bands.push({th:k%4,ty:'base',bk:OB[k%4],evo:k>=4});}
 
 /* ---------- 층 법칙 ---------- */
-const hasLaw=id=>!!(P&&P.laws&&P.laws.includes(id));
+const hasLaw=id=>!!(P&&P.laws&&P.laws.includes(id))&&!(typeof lawUndone==='function'&&lawUndone(id));
 function lawPick(){const L=BAL.law;if(floor%5===0||floor<L.from)return[];
  const tier=L.tiers.reduce((t,x,i)=>floor>=x.from?i:t,0),cnt=L.count[tier],ty=bandOf(floor).ty;
- let n=Math.floor(cnt)+(Math.random()<cnt%1?1:0);if(ty==='hard')n++;n=Math.min(L.max,n);
+ let n=Math.floor(cnt)+(Math.random()<cnt%1?1:0);if(ty==='hard')n++;if(hasR('sand'))n--;n=Math.max(0,Math.min(L.max,n));
  const out=[];for(let g=0;out.length<n&&g<40;g++){const ws=[],ids=[];L.tiers.forEach((t,i)=>{if(i>tier)return;for(const id of t.ids){if(out.includes(id)||(CT.LAWS[id]||{}).later)continue;ids.push(id);ws.push(i===tier?L.curW:1);}});if(!ids.length)break;out.push(ids[wpick(ws)]);}
  return out;}
 const lawN=id=>(CT.LAWS[id]||{}).n||id,lawD=id=>(CT.LAWS[id]||{}).d||'';
