@@ -226,7 +226,7 @@ const glyph=id=>`<span class="gl r${CARDS[id].r}" style="background:${glyphCol(i
 const META_KEY='abyss_meta_v1';let META={perks:{},found:{},runs:0};try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m)META=Object.assign(META,m);}catch(e){}
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}};
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
-function earnPerk(id){if(META.perks[id])return;const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
+function earnPerk(id){if(META.perks[id])return;const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */
 const CT=window.ABYSS_CONTENT||{},SCH=CT.SCHOOLS||{},CARD_SCH={};
@@ -444,7 +444,7 @@ function kill(e){
  if(hasTr(e,'split')&&!e.isSplit){for(let i=0;i<2;i++){const m=spawnNear(e.type,e.x,e.y,{isSplit:true,summoned:true});if(m){m.hp=m.maxHp=Math.max(4,Math.round(e.maxHp*.35));m.tr=e.tr.filter(t=>t!=='split');m.name=e.name.replace('정예 ','')+' 조각';m.xp=Math.round(e.xp*.25);m.summoned=false;m.noDrop=true;}}log(`${e.name}이(가) 둘로 갈라졌다`,'warn');}
  if(e.stolen.length){for(const k of e.stolen)P.pot[k]++;log(`도둑에게서 물약 ${e.stolen.length}개를 되찾았다`,'good');}
  if(!summoned)gainXP(e.xp);
- if(e.boss){stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,2);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
+ if(e.boss){if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,2);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
  else if(e.ai==='mimic'){items.push({x:e.x,y:e.y,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
  else if(e.elite){items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<.45)dropWeapon(e.x,e.y,1);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
@@ -452,7 +452,7 @@ function kill(e){
 function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
-function gainXP(x){P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;P.xpNext=10+P.lv*9;P.lvHp+=4;P.lvAtk+=1;if(P.lv%3===0)P.lvDef+=1;healP(Math.round(S().maxHp*.25),false);pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
+function gainXP(x){x=Math.round(x*(META.perks.secret?1.1:1));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;P.xpNext=10+P.lv*9;P.lvHp+=4;P.lvAtk+=1;if(P.lv%3===0)P.lvDef+=1;healP(Math.round(S().maxHp*.25),false);pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
 function healP(n,show=true){n=Math.round(n*(1+.1*rt('light')));const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;
@@ -468,7 +468,7 @@ function hurtRaw(d,color,cause){if(dead)return;P.hp-=d;ft(P.x,P.y,'-'+d,color);i
 function addPSt(k,n){if(n<=0||dead)return;if(k==='chill'){if(P.skipImm>0){P.pst.chill=Math.min(2,P.pst.chill+n);return;}P.pst.chill+=n;if(P.pst.chill>=3){P.pst.chill=0;P.skip=Math.min(1,(P.skip||0)+1);ft(P.x,P.y,'빙결!','#8fe0ff',true);addFx({type:'ice',x:P.x,y:P.y,life:.8});}}else P.pst[k]=(P.pst[k]||0)+n;}
 function die(cause){if(dead)return;
  if(u('phoenix')&&!P.phoenixUsed){P.phoenixUsed=true;P.hp=Math.round(S().maxHp*.5);P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};burst(P.x,P.y,'#ffb43a',40,4,1);flash('#ffb43a',.45);ring(P.x,P.y,2.5,'#ffb43a');banner('부활','불사조의 깃털이 타올랐다','#ffb43a');log('불사조의 깃털로 되살아났다','gold');return;}
- dead=true;P.hp=0;deathCause=cause||'';stopTravel();clearSave();burst(P.x,P.y,'#ff5a5a',30,4);log(`쓰러졌다${cause?' — '+cause:''}`,'warn');if(floor>best){best=floor;try{localStorage.setItem('abyss_best',best);}catch(e){}}setTimeout(showDeath,1000);}
+ dead=true;P.hp=0;deathCause=cause||'';stopTravel();clearSave();try{(META.hist=META.hist||[]).unshift({f:floor,lv:P.lv,job:jobName(),k:P.kills,t:turn,c:cause||'',d:Date.now()});META.hist=META.hist.slice(0,12);saveMeta();}catch(e){}burst(P.x,P.y,'#ff5a5a',30,4);log(`쓰러졌다${cause?' — '+cause:''}`,'warn');if(floor>best){best=floor;try{localStorage.setItem('abyss_best',best);}catch(e){}}setTimeout(showDeath,1000);}
 function enemyDmg(e,mul=1){const a=e.atk*mul*(hasTr(e,'berserk')&&e.hp<e.maxHp*.4?1.5:1),def=S().def;return Math.max(1,Math.round(a*rnd(.85,1.15)*22/(22+def)));}
 let lastDodge=false;
 function onEnemyHit(e,dealt){if(dead||lastDodge)return;if(e.poison||hasTr(e,'venomous'))addPSt('poison',e.poison||2);if(e.burn||hasTr(e,'fiery'))addPSt('burn',e.burn||2);if(e.chill||hasTr(e,'frosty'))addPSt('chill',e.chill||1);if(hasTr(e,'vamp')&&dealt){e.hp=Math.min(e.maxHp,e.hp+Math.ceil(dealt*.4));}}
@@ -534,7 +534,7 @@ function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
  if(P.x===stairs.x&&P.y===stairs.y&&!stairHint){stairHint=true;log(stairsLocked?'계단이 봉인되어 있다. 보스를 쓰러뜨려야 한다.':'계단 발견 — Enter 또는 내려가기','floor');}}
 function adjDoor(){return bossDoors.find(d=>Math.abs(d.x-P.x)+Math.abs(d.y-P.y)===1);}
 function openBossDoor(){if(!P||dead||modalOpen)return false;const d=adjDoor();if(!d)return false;if(bossState!=='closed'){log('문이 봉인되어 있다','dim');sfx('deny');return true;}
- bossState='sealed';for(const o of bossDoors)map[idx(o.x,o.y)]=1;addFx({type:'door',x:d.x,y:d.y,life:.55});sfx('door');
+ bossState='sealed';P.bossFight=true;P.bossHit=false;for(const o of bossDoors)map[idx(o.x,o.y)]=1;addFx({type:'door',x:d.x,y:d.y,life:.55});sfx('door');
  P.x=d.ix;P.y=d.iy;for(const o of bossDoors)map[idx(o.x,o.y)]=2;computeFOV();
  const b=enemies.find(e=>e.boss&&!e.dead);if(b)b.alert=true;log('문이 닫히며 봉인됐다. 도망칠 곳은 없다.','warn');updateUI();
  modalOpen=true;setTimeout(()=>{modalOpen=false;if(b)showBossIntro(b);else updateUI();},520);return true;}
@@ -606,8 +606,8 @@ function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;if(vis
 function toggleExplore(){if(travel&&travel.mode==='explore'){stopTravel();return;}startTravel('explore');}
 function waitTurn(){if(!canAct())return;search();endTurn();}
 function usePot(k){if(!canAct())return;const st=S();if(P.pot[k]<=0){log(k==='hp'?'회복약이 없다':'마나약이 없다','dim');sfx('deny');return;}
- if(k==='hp'){if(P.hp>=st.maxHp&&!P.pst.burn&&!P.pst.poison&&!P.pst.bleed){log('HP가 가득 차 있다','dim');return;}P.pot.hp--;healP(Math.round(st.maxHp*.4));P.pst.burn=0;P.pst.bleed=0;P.pst.poison=Math.floor(P.pst.poison/2);burst(P.x,P.y,'#7be36a',12,2,1);}
- else{if(P.mp>=st.maxMp){log('MP가 가득 차 있다','dim');return;}P.pot.mp--;P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.6));ft(P.x,P.y,'MP','#6aa3ff');burst(P.x,P.y,'#6aa3ff',12,2,1);}
+ if(k==='hp'){if(P.hp>=st.maxHp&&!P.pst.burn&&!P.pst.poison&&!P.pst.bleed){log('HP가 가득 차 있다','dim');return;}P.pot.hp--;P.potUsed=true;healP(Math.round(st.maxHp*.4));P.pst.burn=0;P.pst.bleed=0;P.pst.poison=Math.floor(P.pst.poison/2);burst(P.x,P.y,'#7be36a',12,2,1);}
+ else{if(P.mp>=st.maxMp){log('MP가 가득 차 있다','dim');return;}P.pot.mp--;P.potUsed=true;P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.6));ft(P.x,P.y,'MP','#6aa3ff');burst(P.x,P.y,'#6aa3ff',12,2,1);}
  sfx('pick');endTurn();}
 function nearestVisible(){let b=null,bd=1e9;for(const e of enemies){if(e.dead||e.dormant||!vis[idx(e.x,e.y)])continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;b=e;}}return b;}
 const visFoes=()=>enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]);
@@ -689,6 +689,7 @@ function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)
 function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs.y){log('계단 위에서만 내려갈 수 있다','dim');sfx('deny');return;}
  if(stairsLocked){log('봉인된 계단이다. 보스를 쓰러뜨려야 한다.','warn');sfx('deny');return;}
  floor++;const st=S();healP(Math.round(st.maxHp*(hasM('light')?.3:.15)),false);P.cycl=0;P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.4));P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};P.storm=0;P.shield=0;P.regUsed=0;P.mpUsed=0;P.skip=0;
+ if(floor>=10)earnPerk('deep10');if(floor>=20)earnPerk('deep20');if(floor>=10&&!P.potUsed)earnPerk('ascetic');
  genFloor();sfx('stairs');const bf=floor%5===0?bossDef(floor):null;banner(`B${floor}`,theme().name+(bf?' · '+bf.n:''),bf?'#ff6a5a':'#c4b4ff');log(`B${floor} · ${theme().name}${bf?` — ${bf.n}의 기운이 느껴진다`:''}`,'floor');updateUI();}
 
 /* ================= 턴 ================= */
@@ -783,7 +784,7 @@ function openNext(){if(modalOpen||dead||!pending.length)return;const p=pending.s
  if(typeof p==='string')showChoice(p);
  else if(p.t==='combo'){if(P.ups[p.id])openNext();else showCombo(p.id);}
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
-function showChoice(src){const ids=src==='start'?roll(3,true):roll(3);if(!ids.length){openNext();return;}
+function showChoice(src){const ids=src==='start'?roll(META.perks.deep10?4:3,true):roll(3);if(!ids.length){openNext();return;}
  const bst=Math.max(...ids.map(i=>CARDS[i].r));sfx(bst>=1?'r'+bst:'card');
  const title=src==='start'?'시작 스킬을 고르세요':src==='level'?`레벨 ${P.lv} — 강화 선택`:'보물상자 — 강화 선택';
  const sub=src==='start'?'스킬은 6칸까지 배우고, 같은 카드를 다시 고르면 레벨이 오릅니다. 정해진 스킬을 함께 가지면 연계 스킬이 열립니다.':'같은 카드를 다시 고르면 효과가 누적됩니다. 깊이 내려갈수록 희귀·영웅·전설 카드가 자주 나옵니다.';
@@ -809,26 +810,41 @@ function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;
 function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>=1?'r'+nw.r:'pick');
  const card=(w,label,isNew)=>`<div class="wcard r${w.r}${isNew?' new':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${esc(w.name)}</div><div class="k">${RAR[w.r].n} · ${WT[w.type].n}</div></div></div><ul>${wLines(w).map((s,i)=>`<li>${esc(s)}${i===0&&isNew?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}${w.spec?`<li class="sp">★ ${esc(SPEC[w.spec])}</li>`:''}</ul></div>`;
  openModal(`<h2${nw.r===3?' class="gold"':''}>무기 발견</h2><p class="sub">${RAR[nw.r].n} 등급 ${esc(WT[nw.type].n)}을(를) 찾았습니다. 장착하면 지금 무기는 이 자리에 내려놓습니다.</p><div class="cmp">${card(cur,'지금 무기',false)}${card(nw,'발견한 무기',true)}</div><div class="mrow"><button class="btn" id="leaveW">두고 가기 (Esc)</button><button class="btn pri" id="equipW">장착 (Enter)</button></div>`,
-  {enter:()=>{it.w=cur;P.weapon=nw;P.hp=Math.min(P.hp,S().maxHp);log(`${nw.name} 장착`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,RAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
+  {enter:()=>{it.w=cur;P.weapon=nw;if(nw.r===3)earnPerk('smith');P.hp=Math.min(P.hp,S().maxHp);log(`${nw.name} 장착`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,RAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
  $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;}
 
 /* ================= 안내 ================= */
-const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
-<div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 턴 8%씩 줄어듦</div><div>빙결·기절 후 3턴 면역 — 무한 빙결 불가</div></div>
+const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>C</kbd><span>도감 · 특전</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
+<div class="hsec">계열 공명 · 직업</div><div class="legend"><div>카드마다 계열이 있습니다. 같은 계열을 <b>2·4·7·10장</b> 모으면 공명 I~IV단계</div><div>단계마다 계열 효과 2종 + 그 계열 스킬 위력 +12%</div><div>가장 깊은 계열이 직업이 되고, 단계가 오르면 승급 (최대 HP +6)</div><div>IV단계 = 마스터 고유 효과. 특정 계열 조합은 <b>히든 직업</b>, 조건을 채우면 <b>히든 계열</b></div></div><div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 턴 8%씩 줄어듦</div><div>빙결·기절 후 3턴 면역 — 무한 빙결 불가</div></div>
 <div class="hsec">상태이상 · 원소 반응</div><div class="legend">${Object.keys(STC).map(k=>`<div><span class="dot" style="background:${STC[k]}"></span><span><b>${STN[k]}</b> ${{burn:'매 턴 스택만큼 피해',poison:'매 턴 스택만큼, 천천히 감소',chill:'3스택이면 빙결',bleed:'움직일 때마다 피해',shock:'받는 피해 스택당 +8%'}[k]}</span></div>`).join('')}<div><b>증발</b>&nbsp;화상+냉기 → 큰 폭발</div><div><b>점화</b>&nbsp;독 3+에 화상 → 주변 폭발</div><div><b>초전도</b>&nbsp;빙결에 감전 → 빙결 연장</div><div><b>부식</b>&nbsp;독 3+에 감전 → 방어 -2</div><div><b>스킬 연계</b>&nbsp;다른 스킬을 2턴 안에 이어 쓰면 단계당 +15%</div></div>
 <div class="hsec">함정 · 지형</div><div class="legend">${Object.values(TRAPS).map(t=>`<div><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}${['lava','mire','frost'].map(k=>`<div><b>${HAZ[k].n}</b>&nbsp;${HAZ[k].d}</div>`).join('')}</div>
 <div class="hsec">몬스터 특성</div><div class="legend">${Object.values(TR).map(t=>`<div><span class="dot" style="background:${t.c}"></span><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}</div>
 <div class="hsec">만난 몬스터 ${seenFoes.size?'':'<small style="font-size:12px;color:var(--muted)">— 아직 없음</small>'}</div><div class="legend">${[...seenFoes].map(k=>{const b=k.startsWith('B:')?[...BOSSES,...BOSSES2].find(x=>'B:'+x.spr===k):null,d=b||EN[k];return d?`<div><img src="${sIcon(b?b.spr:k)}" alt=""><span><b>${esc(d.n)}</b>&nbsp;${esc(d.d)}</span></div>`:'';}).join('')}</div>`;
-function showTitle(){const SV=loadSave();openModal(`<h2 class="title">심연의 계단</h2><p class="sub">한 층씩 내려가는 턴제 로그라이크. 카드를 겹쳐 빌드를 키우고, 스킬을 엮어 연계를 만들고, 더 강한 무기를 찾으세요. 깊이 내려갈수록 함정과 특성 몬스터가 늘고, 5층마다 보스가 계단을 막습니다.${best?` 최고 기록 B${best}.`:''}</p><div class="mrow">${SV?`<button class="btn" id="startB">새로 시작</button><button class="btn pri" id="contB">이어하기 · B${SV.floor} (Enter)</button>`:'<button class="btn pri" id="startB">시작하기 (Enter)</button>'}</div>${HELP_HTML()}`,{enter:SV?resumeRun:startRun});$('startB').onclick=startRun;if(SV)$('contB').onclick=resumeRun;}
-function showHelp(){if(modalOpen)return;openModal(`<h2>조작 · 규칙 · 도감</h2>${HELP_HTML()}<div class="mrow"><button class="btn pri" id="okB">닫기 (Esc)</button></div>`,{enter:()=>closeModal(),esc:()=>closeModal()});$('okB').onclick=MK.esc;}
+
+function showCodex(back){const TN=CT.TIER_NAME,F=META.found||{},pk=META.perks||{};const done=(CT.PERKS||[]).filter(p=>pk[p.id]).length;
+ const perks=(CT.PERKS||[]).map(p=>`<div class="cx${pk[p.id]?' ok':''}"><b>${pk[p.id]?'✓ ':''}${esc(p.n)}</b><span>${esc(p.cond)}</span><em>${esc(p.d)}</em></div>`).join('');
+ const schs=SCHK.map(k=>{const sc=SCH[k],known=!sc.hidden||F['sch_'+k];return known?`<div class="cx" style="--c:${sc.c}"><b><span class="cg" style="background:${sc.c}">${sc.g}</span>${esc(sc.n)}${sc.hidden?' <small>히든</small>':''}</b><span>${esc(sc.d)} · ${esc(sc.res)}</span><em>IV: ${esc(sc.master)}</em><span class="jobs">${sc.job.map((j,i)=>F['job_'+k+'_'+(i+1)]?`<i class="on">${esc(j)}</i>`:'<i>???</i>').join('→')}</span></div>`:`<div class="cx"><b>??? <small>히든 계열</small></b><span>아직 발견하지 못했습니다.</span></div>`;}).join('');
+ const hjs=HJ.map(h=>F['hj_'+h.id]?`<div class="cx ok"><b>★ ${esc(h.n)}</b><span>${Object.entries(h.need).map(([k,v])=>`${esc(SCH[k].n)} ${v}장`).join(' + ')}</span><em>${esc(h.d)}</em></div>`:`<div class="cx"><b>???</b><span>계열 ${Object.keys(h.need).length}개를 깊게 쌓으면 열립니다.</span></div>`).join('');
+ const hist=(META.hist||[]).map(r=>`<div><b>B${r.f}</b>&nbsp;Lv${r.lv} · ${esc(r.job)} · 처치 ${r.k} · ${r.t}턴${r.c?' · '+esc(r.c):''}</div>`).join('')||'<div>아직 기록이 없습니다.</div>';
+ const close=()=>{closeModal();if(back)setTimeout(back,160);};
+ openModal(`<h2>도감</h2><p class="sub">특전 ${done}/${(CT.PERKS||[]).length} · 도전 ${META.runs||0}회 · 최고 B${best}. 특전은 한 번 달성하면 다음 도전부터 자동으로 적용됩니다.</p>
+ <div class="hsec">특전</div><div class="cxg">${perks}</div><div class="hsec">계열 · 직업 (같은 계열 카드 ${tiersArr().join('/')}장에서 I~IV단계)</div><div class="cxg">${schs}</div><div class="hsec">히든 직업</div><div class="cxg">${hjs}</div><div class="hsec">최근 기록</div><div class="legend">${hist}</div>
+ <div class="mrow"><button class="btn pri" id="cxB">닫기 (Esc)</button></div>`,{enter:close,esc:close});$('cxB').onclick=close;}
+function showTitle(){const SV=loadSave();openModal(`<h2 class="title">심연의 계단</h2><p class="sub">한 층씩 내려가는 턴제 로그라이크. 카드를 겹쳐 빌드를 키우고, 스킬을 엮어 연계를 만들고, 더 강한 무기를 찾으세요. 깊이 내려갈수록 함정과 특성 몬스터가 늘고, 5층마다 보스가 계단을 막습니다.${best?` 최고 기록 B${best}.`:''}</p><div class="mrow">${SV?`<button class="btn" id="startB">새로 시작</button><button class="btn pri" id="contB">이어하기 · B${SV.floor} (Enter)</button>`:'<button class="btn pri" id="startB">시작하기 (Enter)</button>'}<button class="btn" id="codexB">도감</button></div>${HELP_HTML()}`,{enter:SV?resumeRun:startRun});$('startB').onclick=startRun;if(SV)$('contB').onclick=resumeRun;$('codexB').onclick=()=>showCodex(showTitle);}
+function showHelp(){if(modalOpen)return;openModal(`<h2>조작 · 규칙 · 도감</h2>${HELP_HTML()}<div class="mrow"><button class="btn" id="cxH">도감 · 특전 (C)</button><button class="btn pri" id="okB">닫기 (Esc)</button></div>`,{enter:()=>closeModal(),esc:()=>closeModal()});$('okB').onclick=MK.esc;$('cxH').onclick=()=>{closeModal();setTimeout(()=>showCodex(),160);};}
 function showDeath(){if(!dead||!P)return;const ids=Object.keys(P.ups);
- openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}최고 기록 B${best}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>턴</small></div></div><div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:startRun});
- $('againB').onclick=startRun;}
+ openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}최고 기록 B${best}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>턴</small></div></div><div class="hsec">직업 · 공명</div><div class="blist"><span class="bchip r2"><span>${esc(jobName())}</span></span>${SCHK.filter(k=>rc(k)>0).sort((a,b)=>rc(b)-rc(a)).map(k=>`<span class="sch" style="--c:${SCH[k].c}">${esc(SCH[k].n)} ${rt(k)?CT.TIER_NAME[rt(k)]+'단계 · ':''}${rc(k)}장</span>`).join('')}</div>${(P.newPerks||[]).length?`<div class="hsec">이번 도전에서 달성한 특전</div><div class="legend">${P.newPerks.map(id=>{const p=CT.PERKS.find(x=>x.id===id);return p?`<div><b>${esc(p.n)}</b>&nbsp;다음 도전부터 ${esc(p.d)}</div>`:'';}).join('')}</div>`:''}<div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn" id="codexD">도감</button><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:startRun});
+ $('againB').onclick=startRun;$('codexD').onclick=()=>showCodex(showDeath);}
 function startRun(){clearSave();stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
  P={x:0,y:0,dx:0,dy:0,face:1,fdir:[1,0],hp:45,mp:24,lv:1,xp:0,xpNext:19,lvHp:0,lvAtk:0,lvDef:0,shield:0,rage:0,pst:{burn:0,poison:0,bleed:0,chill:0,pT:0},pot:{hp:2,mp:1},skills:[],cds:{},ups:{},kills:0,acc:{hp:0,mp:0,leech:0},hurtT:0,hurtD:0,weapon:null,anim:null,combo:0,lastSkill:null,comboT:9,storm:0,stormLv:1,phoenixUsed:false,notified:{},regUsed:0,mpUsed:0,skip:0,skipImm:0,res:{},hid:{},prim:null,jobMax:0,jobHp:0,hjob:null,reacts:0,lastMove:-9,sbReady:false,cycl:0,turnKills:0};
- P.weapon=makeWeapon('sword',0,true);
+ P.weapon=makeWeapon('sword',META.perks.smith?1:0,true);
+ const pk=META.perks,act=[];META.runs=(META.runs||0)+1;saveMeta();
+ if(pk.boss1){P.pot.hp++;act.push('회복약 +1');}if(pk.slayer){P.permAtk=2;act.push('공격력 +2');}if(pk.ascetic){P.permMp=10;P.mp+=10;act.push('MP +10');}
+ if(pk.deep20){P.lv=2;P.lvHp+=4;P.lvAtk+=1;P.xpNext=28;P.hp+=4;act.push('레벨 2');}
+ if(pk.alchemist){const c=pick(['ember','venom','frost','serrate','static']);P.ups[c]=1;act.push(CARDS[c].n);}
+ if(pk.smith)act.push('희귀 무기');if(pk.deep10)act.push('시작 선택지 4장');if(pk.secret)act.push('경험치 +10%');if(pk.master)act.push('공명 I단계 1장');
  checkJobs(true);
- genFloor();banner('B1','지하 묘지','#c4b4ff');log('B1 · 지하 묘지 — 계단을 찾아 내려가라. 대기(Space)로 주변 함정을 살필 수 있다','floor');pending.push('start');updateUI();openNext();}
+ genFloor();if(pk.flawless){P.shield=15;act.push('보호막 15');}banner('B1','지하 묘지','#c4b4ff');if(act.length)log('특전 적용: '+act.join(' · '),'gold');log('B1 · 지하 묘지 — 계단을 찾아 내려가라. 대기(Space)로 주변 함정을 살필 수 있다','floor');pending.push('start');updateUI();openNext();}
 
 /* ================= UI ================= */
 function stTxt(e){return['burn','poison','chill','bleed','shock'].filter(k=>e.st[k]>0).map(k=>`${STN[k]} ${e.st[k]}`).concat(e.st.frozen?['빙결']:[],e.st.stun?['기절']:[]).join(' · ');}
@@ -1065,6 +1081,7 @@ document.addEventListener('keydown',ev=>{const k=ev.key.toLowerCase();
  if(k==='enter'||k==='>'){ev.preventDefault();if(!openBossDoor())descend();return;}
  if(k==='m'){$('sndBtn').click();return;}
  if(k==='x'){toggleExplore();return;}
+ if(k==='c'){if(!modalOpen)showCodex();return;}
  if(k==='?'||k==='h'){showHelp();}});
 $('skills').addEventListener('click',ev=>{const b=ev.target.closest('.sk[data-i]');if(b)castSkill(+b.dataset.i);});
 $('bHp').onclick=()=>usePot('hp');$('bMp').onclick=()=>usePot('mp');$('bWait').onclick=waitTurn;$('bDown').onclick=()=>{if(!openBossDoor())descend();};$('bossIntro').addEventListener('click',closeBossIntro);for(const k in(window.BOSSIMG||{})){const im=new Image();im.src=BOSSIMG[k];}$('bShoot').onclick=shoot;$('bExplore').onclick=toggleExplore;
@@ -1076,5 +1093,5 @@ document.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdow
 cv.addEventListener('pointerdown',ev=>{if(!P||modalOpen)return;$('side').classList.remove('open');const[tx,ty]=tileAt(ev);{const dd=adjDoor();if(dd&&dd.x===tx&&dd.y===ty&&bossState==='closed'){openBossDoor();return;}}if(travel){stopTravel();return;}const dx=tx-P.x,dy=ty-P.y;if(cheb(tx,ty,P.x,P.y)>1&&tx>=0&&ty>=0&&tx<MW&&ty<MH&&seen[idx(tx,ty)]&&walk(tx,ty)&&!enemyAt(tx,ty)&&!visFoes().length){startTravel('go',tx,ty);return;}if(!dx&&!dy){if(P.x===stairs.x&&P.y===stairs.y)descend();else waitTurn();return;}if(Math.abs(dx)>=Math.abs(dy))tryMove(Math.sign(dx),0);else tryMove(0,Math.sign(dy));});
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(stage);
 resize();requestAnimationFrame(draw);showTitle();renderLog();
-window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},get pending(){return pending},openNext,jobName,rt:k=>rt(k),rc:k=>rc(k),checkJobs,saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
+window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},get pending(){return pending},get META(){return META},showCodex,openNext,jobName,rt:k=>rt(k),rc:k=>rc(k),checkJobs,saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
 }

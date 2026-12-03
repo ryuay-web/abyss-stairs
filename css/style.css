@@ -266,3 +266,16 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .resr .rc{font-size:11px;color:var(--muted);text-align:right}
 .resr.m .rg{box-shadow:0 0 8px var(--c)}
 .rhint{margin-top:6px;font-size:11px;color:#8d859c}
+
+/* ===== 도감 (v7.1) ===== */
+.cxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.cx{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border:1px solid #ffffff14;background:#0003;font-size:12px;line-height:1.45}
+.cx b{font-size:13px;display:flex;align-items:center;gap:6px;color:var(--c,#e9e4f2)}
+.cx b small{font-size:10.5px;color:#ff9ad8;font-weight:400}
+.cx span{color:var(--muted)}
+.cx em{font-style:normal;color:#cfc7de}
+.cx.ok{border-color:#7cf0c055;background:#7cf0c00d}
+.cx.ok b{color:#9ff5cf}
+.cg{display:inline-grid;place-items:center;width:20px;height:20px;font-size:12px;line-height:1;color:#120d18;font-weight:700}
+.cx .jobs{margin-top:2px}.cx .jobs i{font-style:normal;color:#8a8299}
+.cx .jobs i.on{color:#f7d98e}
