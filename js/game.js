@@ -829,10 +829,57 @@ function showCodex(back){const TN=CT.TIER_NAME,F=META.found||{},pk=META.perks||{
  const close=()=>{closeModal();if(back)setTimeout(back,160);};
  openModal(`<h2>도감</h2><p class="sub">특전 ${done}/${(CT.PERKS||[]).length} · 도전 ${META.runs||0}회 · 최고 ${best?'B'+best:'—'}. 특전은 한 번 달성하면 다음 도전부터 자동으로 적용됩니다.</p>
  <div class="hsec">특전</div><div class="cxg">${perks}</div><div class="hsec">계열 · 직업 (같은 계열 카드 ${tiersArr().join('/')}장에서 I~IV단계)</div><div class="cxg">${schs}</div><div class="hsec">히든 직업</div><div class="cxg">${hjs}</div><div class="hsec">최근 기록</div><div class="legend">${hist}</div>
- <div class="mrow"><button class="btn pri" id="cxB">닫기 (Esc)</button></div>`,{enter:close,esc:close});$('cxB').onclick=close;}
+ <div class="mrow"><button class="btn" id="cxEx">기록 내보내기</button><button class="btn" id="cxIm">기록 불러오기</button><button class="btn pri" id="cxB">닫기 (Esc)</button></div>`,{enter:close,esc:close});$('cxB').onclick=close;
+ const re=()=>showCodex(back);$('cxEx').onclick=()=>{closeModal();setTimeout(()=>showExport(re),160);};$('cxIm').onclick=()=>{closeModal();setTimeout(()=>showImport(re,back),160);};}
 const TITLE_ACTS=[['cont','이어하기'],['start','시작하기'],['codex','도감'],['shop','상점'],['help','설명집']];
 let tSel=0,tSV=null,tConfirm=false,tRAF=0;
 const titleOn=()=>$('title').classList.contains('on');
+
+/* ================= 기록 코드 (기기 이전) ================= */
+const XPRE='ABYSS1';
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0');};
+const u8to64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const b64to8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+async function zipU8(data,inflate){if(typeof CompressionStream==='undefined'||typeof DecompressionStream==='undefined')return null;
+ const cs=inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(cs)).arrayBuffer());}
+async function makeCode(withRun){const p={v:1,t:Date.now(),best,meta:META};if(withRun){const sv=loadSave();if(sv)p.save=sv;}
+ const js=JSON.stringify(p),raw=new TextEncoder().encode(js);let z=null;try{z=await zipU8(raw);}catch(e){}
+ return`${XPRE}.${z?'Z'+u8to64(z):'J'+u8to64(raw)}.${fnv(js)}`;}
+async function readCode(code){code=(code||'').replace(/\s+/g,'');if(!code)throw new Error('코드를 붙여 넣어 주세요');
+ const m=code.match(/^ABYSS1\.([ZJ])([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/);if(!m)throw new Error(code.startsWith('ABYSS')?'코드 일부가 빠졌거나 잘렸습니다':'심연의 계단 기록 코드가 아닙니다');
+ let u;try{u=b64to8(m[2]);}catch(e){throw new Error('코드가 손상되었습니다');}
+ if(m[1]==='Z'){let r=null;try{r=await zipU8(u,true);}catch(e){throw new Error('코드가 손상되었습니다');}if(!r)throw new Error('이 브라우저는 압축 코드를 읽지 못합니다. 최신 크롬·사파리에서 열어 주세요');u=r;}
+ const js=new TextDecoder().decode(u);if(fnv(js)!==m[3])throw new Error('코드가 손상되었습니다 (검증값 불일치)');
+ const p=JSON.parse(js);if(!p||p.v!==1||!p.meta)throw new Error('지원하지 않는 코드 버전입니다');return p;}
+function mergeMeta(p){const m=p.meta||{};let add=0;META.perks=META.perks||{};META.found=META.found||{};
+ for(const k in m.perks||{})if(!META.perks[k]){META.perks[k]=m.perks[k];add++;}
+ for(const k in m.found||{})META.found[k]=1;META.runs=Math.max(META.runs||0,m.runs||0);
+ const seenH=new Set();META.hist=[...(META.hist||[]),...(m.hist||[])].filter(r=>{const k=r.d+'_'+r.f+'_'+r.t;if(seenH.has(k))return false;seenH.add(k);return true;}).sort((a,b)=>b.d-a.d).slice(0,12);saveMeta();
+ if((p.best||0)>best){best=p.best;try{localStorage.setItem('abyss_best',best);}catch(e){}}return add;}
+const codeInfo=p=>{const n=Object.keys((p.meta||{}).perks||{}).length;return`특전 ${n}개 · 최고 ${p.best?'B'+p.best:'—'} · 도전 ${(p.meta||{}).runs||0}회${p.save?` · 진행 중인 판 B${p.save.floor}${p.save.job?' '+p.save.job:''}`:''} · ${new Date(p.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 생성`;};
+function dlText(name,text){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){}}
+async function copyText(t,ta){try{await navigator.clipboard.writeText(t);return true;}catch(e){}try{ta.focus();ta.select();return document.execCommand('copy');}catch(e){return false;}}
+function showExport(back){const SV=loadSave();const close=()=>{closeModal();if(back)setTimeout(back,160);};
+ openModal(`<h2>기록 내보내기</h2><p class="sub">아래 코드를 복사해 메모장·카톡 나에게 보내기 등에 보관하세요. 새 기기에서 <b>도감 → 기록 불러오기</b>에 붙여 넣으면 특전·도감·최고 기록이 옮겨집니다.</p>
+ <label class="xchk${SV?'':' dis'}"><input type="checkbox" id="xRun"${SV?'':' disabled'}><span>진행 중인 판도 함께 옮기기${SV?` <small>(B${SV.floor}${SV.job?' · '+esc(SV.job):''} — 코드가 수천 자로 길어집니다)</small>`:' <small>(저장된 판 없음)</small>'}</span></label>
+ <textarea class="xcode" id="xCode" readonly spellcheck="false">코드를 만드는 중…</textarea><div class="xmeta" id="xMeta"></div>
+ <div class="mrow"><button class="btn" id="xFile">파일로 저장</button><button class="btn" id="xBack">뒤로 (Esc)</button><button class="btn pri" id="xCopy">코드 복사</button></div>`,{esc:close});
+ let cur='';const gen=async()=>{$('xCode').value='코드를 만드는 중…';cur=await makeCode($('xRun').checked);$('xCode').value=cur;$('xMeta').textContent=`${cur.length.toLocaleString()}자 · ${codeInfo(await readCode(cur))}`;};
+ gen();$('xRun').onchange=gen;$('xBack').onclick=close;
+ $('xCopy').onclick=async()=>{if(!cur)return;const ok=await copyText(cur,$('xCode'));$('xMeta').textContent=ok?'복사했습니다. 안전한 곳에 붙여 넣어 보관하세요.':'자동 복사가 막혀 있습니다. 코드 칸을 길게 눌러 전체 선택 후 복사해 주세요.';if(ok)sfx('pick');};
+ $('xFile').onclick=()=>{if(cur)dlText(`심연의계단_기록_${new Date().toISOString().slice(0,10)}.txt`,cur);};}
+function showImport(back,codexBack){const close=()=>{closeModal();if(back)setTimeout(back,160);};
+ openModal(`<h2>기록 불러오기</h2><p class="sub">다른 기기에서 내보낸 기록 코드를 붙여 넣으세요. 특전·도감은 <b>지금 기록과 합쳐지고</b>(사라지지 않음), 최고 기록은 더 높은 쪽이 남습니다.</p>
+ <textarea class="xcode" id="iCode" spellcheck="false" placeholder="ABYSS1.로 시작하는 코드"></textarea><div class="xmeta" id="iMeta"></div>
+ <div class="mrow"><label class="btn xfile">파일에서 열기<input type="file" id="iFile" accept=".txt,text/plain" hidden></label><button class="btn" id="iBack">뒤로 (Esc)</button><button class="btn pri" id="iGo">확인</button></div>`,{esc:close});
+ let parsed=null,step=0;const chk=async()=>{parsed=null;step=0;$('iGo').textContent='확인';const v=$('iCode').value;if(!v.trim()){$('iMeta').textContent='';return;}
+  try{parsed=await readCode(v);const SV=loadSave();$('iMeta').innerHTML=`<span class="ok">✓ 올바른 코드</span> ${esc(codeInfo(parsed))}${parsed.save&&SV?`<br><span class="warn">이 기기의 진행 중인 판(B${SV.floor})은 코드의 판으로 바뀝니다.</span>`:''}`;$('iGo').textContent='적용하기';step=1;}
+  catch(e){$('iMeta').innerHTML=`<span class="warn">✕ ${esc(e.message||'코드를 읽을 수 없습니다')}</span>`;}};
+ $('iCode').addEventListener('input',chk);$('iBack').onclick=close;
+ $('iFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;$('iCode').value=(await f.text()).trim();chk();};
+ $('iGo').onclick=async()=>{if(step!==1){await chk();return;}const p=parsed;const add=mergeMeta(p);let msg=`불러오기 완료 — 새 특전 ${add}개`;
+  if(p.save){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p.save));}catch(e){}msg+=` · B${p.save.floor} 판은 메인 화면 '이어하기'로 시작하세요`;}
+  sfx('level');closeModal();if(p.save){setTimeout(()=>{showTitle();titleToast(msg);},160);}else setTimeout(()=>{if(back)back();log(msg,'gold');const t=$('toast');if(t)t.innerHTML=`<div>${esc(msg)}</div>`;},160);};}
 function showTitle(){stopTravel();hideTip();$('modal').classList.remove('on');$('side').classList.remove('open');modalOpen=true;MK={};tSV=loadSave();tConfirm=false;
  const seen=['lord','queen','giant','king','lord2','queen2','giant2','king2'].filter(k=>META.found['boss_'+k]);const k=seen.length?pick(seen):'lord',m=INTRO[k]||INTRO.lord;
  $('tBoss').src=(window.BOSSIMG||{})[k]||'';const t=$('title');t.style.setProperty('--c1',m.c1);t.style.setProperty('--c2',m.c2);
@@ -841,7 +888,7 @@ function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF
 function renderTitle(){const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
  const sub={cont:SV?`B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}턴`:'저장된 도전 없음',start:SV?'진행 중인 도전은 사라집니다':'새로운 도전',codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명'};
  $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${a==='cont'&&!SV?' dis':''}${a==='shop'?' off':''}" data-i="${i}"><b>${n}</b>${a==='shop'?'<span class="tag">추후 업데이트</span>':`<small>${esc(sub[a])}</small>`}</button>`).join('');
- $('tFoot').innerHTML=`최고 기록 <b>${best?'B'+best:'—'}</b> · 도전 ${META.runs||0}회 · v7.2`;
+ $('tFoot').innerHTML=`최고 기록 <b>${best?'B'+best:'—'}</b> · 도전 ${META.runs||0}회 · v7.3`;
  $('tConfirm').classList.toggle('on',tConfirm);}
 function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
  if(a==='cont'){if(!tSV){titleToast('저장된 도전이 없습니다');sfx('deny');renderTitle();return;}hideTitle();resumeRun();}
@@ -1127,5 +1174,5 @@ document.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdow
 cv.addEventListener('pointerdown',ev=>{if(!P||modalOpen)return;$('side').classList.remove('open');const[tx,ty]=tileAt(ev);{const dd=adjDoor();if(dd&&dd.x===tx&&dd.y===ty&&bossState==='closed'){openBossDoor();return;}}if(travel){stopTravel();return;}const dx=tx-P.x,dy=ty-P.y;if(cheb(tx,ty,P.x,P.y)>1&&tx>=0&&ty>=0&&tx<MW&&ty<MH&&seen[idx(tx,ty)]&&walk(tx,ty)&&!enemyAt(tx,ty)&&!visFoes().length){startTravel('go',tx,ty);return;}if(!dx&&!dy){if(P.x===stairs.x&&P.y===stairs.y)descend();else waitTurn();return;}if(Math.abs(dx)>=Math.abs(dy))tryMove(Math.sign(dx),0);else tryMove(0,Math.sign(dy));});
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(stage);
 resize();requestAnimationFrame(draw);showTitle();renderLog();
-window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},get pending(){return pending},get META(){return META},showCodex,showTitle,titleAct,titleOn,nextStep,visFoes,skCost,adjDoor,usePot,isFront,get SK(){return SK},get CARD_SCH(){return CARD_SCH},get turn(){return turn},openNext,jobName,rt:k=>rt(k),rc:k=>rc(k),checkJobs,saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
+window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},get pending(){return pending},get META(){return META},makeCode,readCode,mergeMeta,showExport,showImport,showCodex,showTitle,titleAct,titleOn,nextStep,visFoes,skCost,adjDoor,usePot,isFront,get SK(){return SK},get CARD_SCH(){return CARD_SCH},get turn(){return turn},openNext,jobName,rt:k=>rt(k),rc:k=>rc(k),checkJobs,saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
 }

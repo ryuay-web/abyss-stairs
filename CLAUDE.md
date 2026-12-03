@@ -21,3 +21,4 @@
 ## 저장 데이터 (localStorage)
 - `abyss_best` 최고 층, `abyss_save_v1` 진행 중 런, `abyss_meta_v1` 특전·도감 발견 기록.
 - 저장 구조를 바꾸면 키 버전을 올리고 이전 키는 무시한다.
+- 기록 코드(`ABYSS1.`)는 다른 기기에서 만든 것도 읽혀야 한다. 코드 구조를 바꾸면 `ABYSS2.`로 올리고 `ABYSS1.` 읽기는 유지한다. 검증: `python3 tools/test_transfer.py`.
