@@ -9,7 +9,7 @@ async def main():
         A=await (await b.new_context(viewport={'width':1600,'height':900})).new_page();A.on('pageerror',lambda e:errs.append(str(e)))
         await A.goto(URL);await A.wait_for_timeout(600)
         await A.evaluate("performance.now=(()=>{let t=0;return()=>(t+=1000)})()")
-        await A.keyboard.press('Enter');await A.wait_for_timeout(200);await A.keyboard.press('1');await A.wait_for_timeout(200)
+        await A.keyboard.press('Enter');await A.wait_for_timeout(300);await A.keyboard.press('Escape');await A.wait_for_timeout(500);await A.keyboard.press('1');await A.wait_for_timeout(200)
         await A.evaluate("""()=>{const G=window.__abyss;G.META.perks.boss1=1;G.META.perks.deep10=2;G.META.found.job_fire_2=1;G.META.runs=7;G.setFloor(12);for(let i=0;i<5;i++)G.waitTurn();G.saveGame();}""")
         src=await A.evaluate("()=>{const G=window.__abyss;return {f:G.floor,x:G.P.x,y:G.P.y,ups:JSON.stringify(G.P.ups),hp:G.P.hp}}")
         # 도감 → 내보내기 UI
