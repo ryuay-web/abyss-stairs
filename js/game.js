@@ -960,10 +960,10 @@ async function readCode(code){code=(code||'').replace(/\s+/g,'');if(!code)throw 
  const p=JSON.parse(js);if(!p||p.v!==1||!p.meta)throw new Error('지원하지 않는 코드 버전입니다');return p;}
 function mergeMeta(p){const m=p.meta||{};let add=0;META.perks=META.perks||{};META.found=META.found||{};
  for(const k in m.perks||{})if(!META.perks[k]){META.perks[k]=m.perks[k];add++;}
- for(const k in m.found||{})META.found[k]=1;META.runs=Math.max(META.runs||0,m.runs||0);
+ for(const k in m.found||{})META.found[k]=1;fixMeta();META.stone=Math.max(META.stone||0,m.stone||0);for(const k in m.shop||{})META.shop[k]=Math.max(META.shop[k]||0,m.shop[k]);for(const k in m.once||{})META.once[k]=Math.max(META.once[k]||0,m.once[k]);META.runs=Math.max(META.runs||0,m.runs||0);
  const seenH=new Set();META.hist=[...(META.hist||[]),...(m.hist||[])].filter(r=>{const k=r.d+'_'+r.f+'_'+r.t;if(seenH.has(k))return false;seenH.add(k);return true;}).sort((a,b)=>b.d-a.d).slice(0,12);saveMeta();
  if((p.best||0)>best){best=p.best;try{localStorage.setItem('abyss_best',best);}catch(e){}}return add;}
-const codeInfo=p=>{const n=Object.keys((p.meta||{}).perks||{}).length;return`특전 ${n}개 · 최고 ${p.best?'B'+p.best:'—'} · 도전 ${(p.meta||{}).runs||0}회${p.save?` · 진행 중인 판 B${p.save.floor}${p.save.job?' '+p.save.job:''}`:''} · ${new Date(p.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 생성`;};
+const codeInfo=p=>{const n=Object.keys((p.meta||{}).perks||{}).length;return`특전 ${n}개 · 심연석 ${((p.meta||{}).stone||0).toLocaleString()} · 최고 ${p.best?'B'+p.best:'—'} · 도전 ${(p.meta||{}).runs||0}회${p.save?` · 진행 중인 판 B${p.save.floor}${p.save.job?' '+p.save.job:''}`:''} · ${new Date(p.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 생성`;};
 function dlText(name,text){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){}}
 async function copyText(t,ta){try{await navigator.clipboard.writeText(t);return true;}catch(e){}try{ta.focus();ta.select();return document.execCommand('copy');}catch(e){return false;}}
 function showExport(back){const SV=loadSave();const close=()=>{closeModal();if(back)setTimeout(back,160);};
@@ -976,7 +976,7 @@ function showExport(back){const SV=loadSave();const close=()=>{closeModal();if(b
  $('xCopy').onclick=async()=>{if(!cur)return;const ok=await copyText(cur,$('xCode'));$('xMeta').textContent=ok?'복사했습니다. 안전한 곳에 붙여 넣어 보관하세요.':'자동 복사가 막혀 있습니다. 코드 칸을 길게 눌러 전체 선택 후 복사해 주세요.';if(ok)sfx('pick');};
  $('xFile').onclick=()=>{if(cur)dlText(`심연의계단_기록_${new Date().toISOString().slice(0,10)}.txt`,cur);};}
 function showImport(back,codexBack){const close=()=>{closeModal();if(back)setTimeout(back,160);};
- openModal(`<h2>기록 불러오기</h2><p class="sub">다른 기기에서 내보낸 기록 코드를 붙여 넣으세요. 특전·도감은 <b>지금 기록과 합쳐지고</b>(사라지지 않음), 최고 기록은 더 높은 쪽이 남습니다.</p>
+ openModal(`<h2>기록 불러오기</h2><p class="sub">다른 기기에서 내보낸 기록 코드를 붙여 넣으세요. 특전·도감은 <b>지금 기록과 합쳐지고</b>(사라지지 않음), 최고 기록·심연석·상점 강화는 더 높은 쪽이 남습니다.</p>
  <textarea class="xcode" id="iCode" spellcheck="false" placeholder="ABYSS1.로 시작하는 코드"></textarea><div class="xmeta" id="iMeta"></div>
  <div class="mrow"><label class="btn xfile">파일에서 열기<input type="file" id="iFile" accept=".txt,text/plain" hidden></label><button class="btn" id="iBack">뒤로 (Esc)</button><button class="btn pri" id="iGo">확인</button></div>`,{esc:close});
  let parsed=null,step=0;const chk=async()=>{parsed=null;step=0;$('iGo').textContent='확인';const v=$('iCode').value;if(!v.trim()){$('iMeta').textContent='';return;}
