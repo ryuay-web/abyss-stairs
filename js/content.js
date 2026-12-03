@@ -96,7 +96,7 @@ window.ABYSS_CONTENT = {
   ],
 
   /* 직업 일러스트가 있는 직업: '계열_단계' (assets/job/계열_단계.webp) */
-  JOB_ART: ['fire_4', 'frost_4', 'storm_4', 'venom_4'],
+  JOB_ART: ['fire_4', 'frost_4', 'storm_4', 'venom_4', 'blood_4'],
 
   /* 직업 승급 보상 (해당 단계에 처음 도달할 때 1회) */
   PROMOTE: { hp: 6, heal: 0.25 },
