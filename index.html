@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c0a11">
+<title>심연의 계단 | 픽셀 로그라이크</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Hahmlet:wght@500;900&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+ <header id="top">
+  <div class="brand"><small>ORIGINAL PIXEL ROGUELIKE</small><b>심연의 계단</b></div>
+  <div class="floorbox"><b id="hFloor">B1</b><span id="hTheme">지하 묘지</span><span id="hTurn">TURN 000</span></div>
+  <div class="combo" id="comboTxt"></div>
+  <div class="hb"><button id="drawerBtn">빌드·정보</button><button id="sndBtn">소리 켬</button><button id="helpBtn" aria-label="도움말">?</button></div>
+  <div class="mbars"><div class="mb"><img id="miHp" alt=""><div class="meter"><div class="fill hp" id="mHpF"></div><div class="fill sh" id="mShF"></div><span id="mHpT"></span></div></div><div class="mb"><img id="miMp" alt=""><div class="meter"><div class="fill mp" id="mMpF"></div><span id="mMpT"></span></div></div></div>
+ </header>
+ <section id="stageWrap"><div class="frame"><i></i><i></i><i></i><i></i><div id="stage"><canvas id="cv" aria-label="심연의 계단 게임 화면"></canvas><div class="scan"></div><div id="toast"></div><div class="overlay" id="modal"><div class="sheet" id="mbox"></div></div></div></div></section>
+ <aside id="side">
+  <button class="closeD" id="closeD">닫기</button>
+  <div class="card"><h3><img id="icHeart" alt="">상태<span id="lvT">레벨 1</span></h3><div class="cb">
+   <div class="bar"><img id="icHp" alt=""><div><div class="lab"><span>생명력</span><b id="hpT"></b></div><div class="meter"><div class="fill hp" id="hpF"></div><div class="fill sh" id="shF"></div></div></div></div>
+   <div class="bar"><img id="icMp" alt=""><div><div class="lab"><span>마나</span><b id="mpT"></b></div><div class="meter"><div class="fill mp" id="mpF"></div></div></div></div>
+   <div class="bar"><img id="icXp" alt=""><div><div class="lab"><span>경험치</span><b id="xpT"></b></div><div class="meter"><div class="fill xp" id="xpF"></div></div></div></div>
+   <div class="chips" id="chips"></div>
+  </div></div>
+  <div class="card"><h3><img id="icSword" alt="">장비</h3><div class="cb"><button class="weap" id="weap"></button><div class="pots" id="pots"></div></div></div>
+  <div class="card"><h3><img id="icEye" alt="">시야 안의 적<span id="foeN"></span></h3><div class="cb" id="foes"></div></div>
+  <div class="card"><h3><img id="icBook" alt="">빌드<span id="bCount"></span></h3><div class="cb"><div id="stats"></div><div id="build"></div><div class="combos" id="combos"></div></div></div>
+  <div class="card logc"><h3><img id="icScroll" alt="">기록</h3><div class="cb"><div id="log"></div></div></div>
+ </aside>
+ <footer id="bar">
+  <div id="skills"></div>
+  <div class="ctrl">
+   <div id="dpad"><button class="u" data-d="u" aria-label="위">▲</button><button class="l" data-d="l" aria-label="왼쪽">◀</button><button class="w" data-d="w" aria-label="대기·탐색">탐색</button><button class="r" data-d="r" aria-label="오른쪽">▶</button><button class="d" data-d="d" aria-label="아래">▼</button></div>
+   <div id="acts">
+    <button class="act" id="bHp"><img id="icPotR" alt=""><span>회복약 <b id="nHp">0</b></span><small>Q</small></button>
+    <button class="act" id="bMp"><img id="icPotB" alt=""><span>마나약 <b id="nMp">0</b></span><small>E</small></button>
+    <button class="act" id="bShoot" disabled><img id="icBow" alt=""><span>사격</span><small>F</small></button>
+    <button class="act" id="bWait"><img id="icSearch" alt=""><span>대기·탐색</span><small>Space</small></button>
+    <button class="act" id="bDown" disabled><img id="icStair" alt=""><span id="bDownT">내려가기</span><small>Enter</small></button>
+   </div>
+  </div>
+ </footer>
+</div>
+<div id="tip"></div>
+<div id="bossIntro" role="dialog" aria-label="보스 등장"><canvas id="biFx"></canvas><div class="bi-rays"></div><div class="bi-bar top"></div><div class="bi-bar bot"></div>
+ <div class="bi-stage"><div class="bi-frame"><div class="bi-arch"><i class="o1"></i><i class="o2"></i><span class="gem"></span></div><img id="biImg" alt=""></div>
+ <div class="bi-text"><div class="bi-floor" id="biFloor"></div><div class="bi-en" id="biEn"></div><h1 class="bi-name" id="biName"></h1><div class="bi-rule"><span></span></div><p class="bi-tag" id="biTag"></p><p class="bi-hint" id="biHint"></p><div class="bi-go">ENTER · 탭하여 전투 시작</div></div></div></div>
+<script>window.BOSSIMG={"lord": "assets/boss/lord.webp", "lord2": "assets/boss/lord2.webp", "queen": "assets/boss/queen.webp", "queen2": "assets/boss/queen2.webp", "giant": "assets/boss/giant.webp", "giant2": "assets/boss/giant2.webp", "king": "assets/boss/king.webp", "king2": "assets/boss/king2.webp"};</script>
+<script src="js/content.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
