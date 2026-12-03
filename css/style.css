@@ -245,3 +245,24 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 }
 @media (prefers-reduced-motion:reduce){#bossIntro *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 @media (prefers-reduced-motion:reduce){.pick,.sheet{animation:none}.pick.r3:after{animation:none}.fill{transition:none}#side{transition:none}}
+
+/* ===== 계열 공명 · 직업 (v7.1) ===== */
+.schs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
+.sch{font-size:11px;padding:1px 6px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:3px;white-space:nowrap}
+.sch.up{font-weight:700;box-shadow:0 0 8px color-mix(in srgb,var(--c) 45%,transparent);animation:schPulse 1.4s ease-in-out infinite}
+@keyframes schPulse{50%{background:color-mix(in srgb,var(--c) 26%,transparent)}}
+.jobl{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:2px 0 6px;border-bottom:1px dashed #ffffff1a;margin-bottom:6px}
+.jobl small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.jobl b{font-family:'Do Hyeon',sans-serif;font-size:19px;color:#f7d98e;font-weight:400}
+.jobl span{font-size:11.5px;color:var(--muted)}
+.hjob{font-size:11.5px;color:#ffcf73;margin:-2px 0 6px;line-height:1.4}
+.resr{display:grid;grid-template-columns:20px 44px 1fr 22px 38px;align-items:center;gap:6px;padding:3px 0;font-size:12px}
+.resr .rg{width:20px;height:20px;display:grid;place-items:center;font-size:12px;color:#120d18;background:var(--c);border:1px solid #0008;box-shadow:inset 0 -2px 0 #0003}
+.resr .rn{color:var(--c);font-weight:700}
+.resr .rp{position:relative;height:7px;background:#0007;border:1px solid #ffffff1a}
+.resr .rp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),var(--c));transition:width .3s}
+.resr .rp em{position:absolute;top:-2px;bottom:-2px;width:1px;background:#ffffff40}
+.resr .rt{font-family:'Cinzel',serif;font-size:11px;color:var(--c);text-align:center}
+.resr .rc{font-size:11px;color:var(--muted);text-align:right}
+.resr.m .rg{box-shadow:0 0 8px var(--c)}
+.rhint{margin-top:6px;font-size:11px;color:#8d859c}

@@ -1,1 +1,112 @@
-window.ABYSS_CONTENT={};
+/* 심연의 계단 — 기획 데이터
+ * 계열(공명) · 직업 · 히든 직업 · 히든 계열 · 특전
+ * 수치 효과의 실제 계산은 js/game.js의 RES()·hasMaster()·hjob()에서 이 표의 id를 기준으로 처리한다.
+ * 문구(d, res, master)는 화면 표시용이므로 수치를 바꿀 때 두 곳을 함께 고친다.
+ */
+window.ABYSS_CONTENT = {
+  /* 공명 단계 임계치: 계열 카드 누적 장수(스킬 레벨 포함)가 이 값 이상이면 I·II·III·IV 단계 */
+  TIERS: [2, 4, 7, 10],
+  TIER_NAME: ['—', 'I', 'II', 'III', 'IV'],
+  /* 계열 스킬 위력: 단계당 +12% (해당 계열 스킬에만) */
+  SKILL_POW: 0.12,
+
+  SCHOOLS: {
+    fire:   { n: '화염', c: '#ff7a2f', g: '炎', d: '화상을 쌓아 태워 없앤다',
+              res: '화상 피해 +20%/단계 · 근접 화상 부여 +1 (II·IV단계)',
+              job: ['불씨술사', '화염술사', '업화술사', '염제'], master: '화상 피해 ×1.5' },
+    frost:  { n: '서리', c: '#8fe0ff', g: '氷', d: '얼려서 멈추고 깨뜨린다',
+              res: '냉기·빙결 상태 적에게 피해 +8%/단계 · III단계부터 빙결 +1턴',
+              job: ['냉기술사', '서리술사', '빙결술사', '빙제'], master: '빙결 지속 +1턴 추가' },
+    storm:  { n: '뇌전', c: '#ffe14d', g: '雷', d: '감전으로 받는 피해를 키운다',
+              res: '감전 스택당 피해 증가 +1%p/단계 · 감전 최대 스택 +2/단계',
+              job: ['전기술사', '뇌전술사', '폭풍술사', '뇌제'], master: '감전 피해 증가 효과 ×1.5' },
+    venom:  { n: '맹독', c: '#7be36a', g: '毒', d: '오래 남는 독으로 갉아먹는다',
+              res: '독 피해 +20%/단계 · II단계부터 독 감소 속도 3턴 → 5턴',
+              job: ['독술사', '맹독술사', '역병술사', '독왕'], master: '독이 줄어들지 않음' },
+    blood:  { n: '선혈', c: '#ff4d6a', g: '血', d: '출혈을 내고 피를 빨아들인다',
+              res: '출혈 피해 +20%/단계 · 흡혈 +1%p/단계',
+              job: ['혈투사', '선혈검사', '혈마검사', '혈제'], master: '출혈 중인 적 처치 시 HP +5' },
+    steel:  { n: '강철', c: '#d8d2e6', g: '鋼', d: '무기를 단련해 정직하게 벤다',
+              res: '공격력 +2/단계 · 근접 피해 +4%/단계',
+              job: ['검사', '검객', '검호', '검성'], master: '근접 공격 20% 확률로 한 번 더 타격(60%)' },
+    shadow: { n: '그림자', c: '#c9a0ff', g: '影', d: '급소를 노리고 단번에 끝낸다',
+              res: '치명타 확률 +3%p/단계 · 치명타 피해 +0.1배/단계',
+              job: ['도적', '암살자', '그림자 사냥꾼', '그림자 군주'], master: '치명타 피해 +0.7배 추가' },
+    ward:   { n: '수호', c: '#7cc7ff', g: '護', d: '막고 버티며 되돌려준다',
+              res: '방어력 +1/단계 · 보호막 획득 +10%/단계, 보호막 상한 +5%p/단계',
+              job: ['방패병', '수호기사', '철벽기사', '불괴의 수호자'], master: '받는 피해 -15%' },
+    arcane: { n: '비전', c: '#b8a0ff', g: '秘', d: '마나를 다뤄 스킬을 자주 쓴다',
+              res: '최대 MP +6/단계 · 스킬 MP 소모 -8%/단계',
+              job: ['견습 마도사', '마도사', '대마도사', '현자'], master: '모든 스킬 재사용 대기 -1' },
+    light:  { n: '성광', c: '#ffe9a8', g: '聖', d: '치유하고 언데드를 정화한다',
+              res: '최대 HP +8/단계 · 받는 회복량 +10%/단계',
+              job: ['수련사제', '사제', '대사제', '성자'], master: '층을 내려갈 때 HP 30% 회복 (기본 15%)' },
+    earth:  { n: '대지', c: '#c8a46a', g: '岩', d: '기절시키고 짓누른다',
+              res: '근접 기절 확률 +4%p/단계 · 기절한 적에게 피해 +10%/단계',
+              job: ['돌주먹', '대지술사', '지진술사', '대지의 화신'], master: '기절한 적에게 피해 +50% 추가' },
+    wind:   { n: '바람', c: '#9ff0d0', g: '風', d: '피하고 밀어내며 흐름을 잡는다',
+              res: '회피 +3%p/단계 · 이동 직후 근접 피해 +8%/단계',
+              job: ['바람잡이', '바람술사', '질풍술사', '풍신'], master: '회피 성공 시 반격 (공격력 100%)' },
+    /* 히든 계열: 조건을 만족해야 카드가 등장 */
+    void:   { n: '공허', c: '#7a5cff', g: '虛', hidden: true, d: '존재를 지워 버린다',
+              unlock: '비전 II단계 + 그림자 II단계',
+              res: '스킬 피해 +6%/단계 · 처치 시 MP +1/단계',
+              job: ['공허 견습', '공허술사', '공허 보행자', '공허의 군주'], master: '스킬 사용 시 25% 확률로 MP 소모 없음' },
+    chaos:  { n: '혼돈', c: '#ff5ac8', g: '混', hidden: true, d: '원소를 뒤섞어 폭주시킨다',
+              unlock: '한 번의 도전에서 원소 반응 15회',
+              res: '원소 반응 피해 +25%/단계 · 근접 시 무작위 상태이상 +1 (II·IV단계)',
+              job: ['혼돈 견습', '혼돈술사', '혼돈 마도사', '혼돈의 화신'], master: '원소 반응 피해 ×2' }
+  },
+
+  /* 카드 → 계열. 연계 스킬은 재료 계열 모두에 1장씩 더해진다 */
+  CARD_SCHOOL: {
+    ember: 'fire', combust: 'fire', fireball: 'fire', meteor: 'fire',
+    frost: 'frost', shatter: 'frost', nova: 'frost',
+    static: 'storm', conduct: 'storm', chain: 'storm',
+    venom: 'venom', plague: 'venom', toxic: 'venom', neuro: 'venom',
+    serrate: 'blood', hemo: 'blood', leech: 'blood', bloodrite: 'blood',
+    atk: 'steel', rage: 'steel', whirl: 'steel', mastery: 'steel',
+    crit: 'shadow', luck: 'shadow', execute: 'shadow', dash: 'shadow',
+    def: 'ward', thorns: 'ward', titan: 'ward', guard: 'ward',
+    mind: 'arcane', manaflow: 'arcane', focus: 'arcane', echo: 'arcane', reso: 'arcane',
+    vit: 'light', regen: 'light', phoenix: 'light', holy: 'light', prayer: 'light', smite: 'light',
+    stone: 'earth', tremor: 'earth', aftershock: 'earth', quake: 'earth',
+    evade: 'wind', tailwind: 'wind', gust: 'wind', cyclone: 'wind',
+    voidtouch: 'void', voidshell: 'void', voidrift: 'void',
+    entropy: 'chaos', chaosheart: 'chaos', chaosbolt: 'chaos',
+    steam: ['fire', 'frost'], plasma: ['fire', 'storm'], thunderspin: ['steel', 'storm'],
+    toxicfire: ['venom', 'fire'], icecage: ['frost', 'ward'], bladestorm: ['steel', 'shadow'],
+    cataclysm: ['fire', 'frost', 'storm']
+  },
+
+  /* 히든 직업: need = {계열: 최소 장수}. 한 도전에서 처음 달성한 하나만 적용 */
+  HIDDEN_JOBS: [
+    { id: 'elemlord', n: '원소 군주', need: { fire: 4, frost: 4, storm: 4 }, d: '원소 반응 피해 ×2, 반응 시 MP +3' },
+    { id: 'plaguedoc', n: '역병 의사', need: { venom: 7, light: 2 }, d: '독에 걸린 적 처치 시 HP +3' },
+    { id: 'bloodknight', n: '혈기사', need: { blood: 7, steel: 4 }, d: '출혈 중인 적에게 피해 +25%, 흡혈 +4%p' },
+    { id: 'paladin', n: '성기사', need: { light: 7, ward: 4 }, d: '언데드에게 피해 +50%, 보호막을 얻으면 그 20%만큼 HP 회복' },
+    { id: 'poisoner', n: '독살자', need: { shadow: 4, venom: 4 }, d: '치명타 시 독 +4' },
+    { id: 'stormblade', n: '폭풍검사', need: { storm: 4, wind: 4 }, d: '이동할 때 30% 확률로 인접한 적에게 낙뢰 (공격력 50%, 감전 +2)' },
+    { id: 'fortress', n: '대지의 요새', need: { earth: 7, ward: 4 }, d: '받는 피해 -12%, 가시 반사 피해 ×2' },
+    { id: 'spellblade', n: '마검사', need: { arcane: 4, steel: 4 }, d: '스킬을 쓴 다음 근접 공격 피해 +40%' },
+    { id: 'voidwalker', n: '공허 보행자', need: { void: 7, shadow: 4 }, d: '적 처치 시 모든 스킬 재사용 대기 -1' },
+    { id: 'chaoslord', n: '혼돈의 군주', need: { chaos: 7, fire: 2, frost: 2, storm: 2, venom: 2 }, d: '모든 상태이상 부여량 +1' }
+  ],
+
+  /* 직업 승급 보상 (해당 단계에 처음 도달할 때 1회) */
+  PROMOTE: { hp: 6, heal: 0.25 },
+
+  /* 특전: 영구 기록. 달성하면 다음 도전부터 시작 보너스가 자동 적용 */
+  PERKS: [
+    { id: 'boss1', n: '첫 봉인 해제', cond: 'B5 보스 처치', d: '시작 회복약 +1' },
+    { id: 'deep10', n: '심연 탐험가', cond: 'B10 도달', d: '시작 스킬 선택지 4장' },
+    { id: 'flawless', n: '불가침', cond: '보스에게 한 번도 맞지 않고 처치', d: '시작 보호막 15' },
+    { id: 'slayer', n: '학살자', cond: '한 턴에 적 4마리 처치', d: '시작 공격력 +2' },
+    { id: 'alchemist', n: '원소학자', cond: '한 번의 도전에서 원소 반응 20회', d: '시작 시 상태이상 카드 1장 무작위 획득' },
+    { id: 'smith', n: '전설의 대장장이', cond: '전설 무기 획득', d: '시작 무기 희귀 등급' },
+    { id: 'master', n: '마스터', cond: '아무 계열 IV단계 달성', d: '공명 I단계가 1장부터 활성' },
+    { id: 'secret', n: '비밀의 발견자', cond: '히든 직업 달성', d: '획득 경험치 +10%' },
+    { id: 'ascetic', n: '금욕', cond: '물약을 쓰지 않고 B10 도달', d: '시작 최대 MP +10' },
+    { id: 'deep20', n: '심연의 주민', cond: 'B20 도달', d: '시작 레벨 2' }
+  ]
+};
