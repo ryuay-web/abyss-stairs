@@ -37,7 +37,7 @@ async def main():
             await pg.click('#tCfg'); await pg.wait_for_timeout(300)
             await pg.screenshot(path=f'/tmp/cfg_{t}.png')
             n = await pg.evaluate("document.querySelectorAll('#mbox .cfr').length")
-            ok &= n == 4
+            ok &= n >= 5
             await pg.evaluate("()=>{const r=document.querySelector('#mbox input[data-k=bgm]');r.value=30;r.dispatchEvent(new Event('input'))}")
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400)
             back = await pg.evaluate("window.__abyss.titleOn()")
@@ -59,9 +59,11 @@ async def main():
             await pg.evaluate("()=>window.__abyss.closeBossIntro&&window.__abyss.closeBossIntro()"); await pg.evaluate(CLOSE)
             # 게임 안 설정 버튼 + 음소거
             await pg.wait_for_timeout(800); await pg.evaluate(CLOSE)
-            await pg.click('#sndBtn'); await pg.wait_for_timeout(250)
+            await pg.click('#menuBtn' if vp['width']<600 else '#sndBtn');await pg.wait_for_timeout(250)
+            if vp['width']<600: await pg.click('.mlist [data-a="cfg"]'); await pg.wait_for_timeout(250)
             ok &= await pg.evaluate("!!document.getElementById('mBack')")
-            await pg.click('#mBack'); await pg.wait_for_timeout(250)
+            await pg.click('#mBack'); await pg.wait_for_timeout(350)
+            if vp['width']<600: await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
             ok &= not await pg.evaluate("window.__abyss.modalOpen")
             await pg.keyboard.press('m'); await pg.wait_for_timeout(1500)
             st = await pg.evaluate("window.__abyss.bgmState()")

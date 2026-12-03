@@ -13,7 +13,7 @@ async def main():
         await A.evaluate("""()=>{const G=window.__abyss;G.META.perks.boss1=1;G.META.perks.deep10=2;G.META.found.job_fire_2=1;G.META.runs=7;G.setFloor(12);for(let i=0;i<5;i++)G.waitTurn();G.saveGame();}""")
         src=await A.evaluate("()=>{const G=window.__abyss;return {f:G.floor,x:G.P.x,y:G.P.y,ups:JSON.stringify(G.P.ups),hp:G.P.hp}}")
         # 도감 → 내보내기 UI
-        await A.keyboard.press('c');await A.wait_for_timeout(300);await A.click('#cxTabs [data-t="rec"]');await A.wait_for_timeout(200);await A.click('#cxEx');await A.wait_for_timeout(500)
+        await A.click('#sndBtn');await A.wait_for_timeout(300);await A.click('#cfEx');await A.wait_for_timeout(500)
         await A.click('#xRun');await A.wait_for_timeout(500)
         code=await A.input_value('#xCode');meta=await A.inner_text('#xMeta')
         await A.screenshot(path='/tmp/x_export_pc.png')
@@ -23,7 +23,7 @@ async def main():
         B=await (await b.new_context(viewport={'width':390,'height':760},device_scale_factor=2)).new_page();B.on('pageerror',lambda e:errs.append(str(e)))
         await B.goto(URL);await B.wait_for_timeout(600)
         await B.evaluate("()=>{const G=window.__abyss;G.META.perks.slayer=5;}")  # B 고유 특전 (합쳐져야 함)
-        await B.click('.t-mi[data-i="2"]');await B.wait_for_timeout(400);await B.click('#cxTabs [data-t="rec"]');await B.wait_for_timeout(200);await B.click('#cxIm');await B.wait_for_timeout(300)
+        await B.click('#tCfg');await B.wait_for_timeout(400);await B.click('#cfIm');await B.wait_for_timeout(300)
         # 손상 코드
         for bad,name in [(code[:-30],'잘림'),(code[:60]+('A' if code[60]!='A' else 'B')+code[61:],'변조'),('hello','엉뚱')]:
             await B.fill('#iCode',bad);await B.wait_for_timeout(300);print(name,'→',await B.inner_text('#iMeta'))

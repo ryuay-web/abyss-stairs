@@ -18,7 +18,7 @@ async def main():
             await pg.click('.t-mi[data-i="2"]');await pg.wait_for_timeout(500)
             await pg.click('.cxn[data-k="frost"]');await pg.wait_for_timeout(900);await pg.screenshot(path=f'/tmp/z_{t}_cx.png')
             await pg.click('.cxj[data-tier="4"]');await pg.wait_for_timeout(700);await pg.screenshot(path=f'/tmp/z_{t}_cx4.png')
-            await pg.keyboard.press('Escape');await pg.wait_for_timeout(300);await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
+            for _ in range(3):await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
             print(t,'title',await pg.evaluate("window.__abyss.titleOn()"))
         print('ERR',errs);await b.close()
 asyncio.run(main())

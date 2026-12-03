@@ -647,3 +647,117 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 .t-cfg:hover{color:#ffe7b0;border-color:#d9b46a}
 #sndBtn.mute{color:#7d6a55;text-decoration:line-through}
 @media(max-width:560px){.cfr{grid-template-columns:78px 50px 1fr 30px;column-gap:10px;padding:10px 12px}.cfr.cfr2{grid-template-columns:78px 50px 1fr}.cfr .cfl{font-size:14px}}
+
+/* ================= 모바일 세로 개선 (v9.1) ================= */
+#menuBtn{display:none}
+#tip{z-index:95}
+.shd,.s2dim{display:none}
+/* 메뉴 · 설정 추가 줄 */
+.mlist{display:grid;gap:8px;margin-top:8px;min-width:min(440px,78vw)}
+.mlist button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 16px;text-align:left;background:linear-gradient(90deg,#1c0f10,#120a0bcc);border:1px solid #4a3220;box-shadow:inset 0 0 0 2px #0a0506}
+.mlist button b{font-family:'Hahmlet',serif;font-weight:700;font-size:17px;color:#eedcb4}
+.mlist button small{font-size:12.5px;color:#a8957a}
+.mlist button:active,.mlist button:hover{border-color:#d9b46a;background:linear-gradient(90deg,#5a1218,#2a0c0e)}
+.cfr.cfx{grid-template-columns:96px 1fr}
+.cfr.cfx .cfb{display:flex;gap:8px}.cfr.cfx .cfb .btn{flex:1;min-height:38px;padding:6px 10px;font-size:14px}
+.cfr.cfx small{grid-column:1/-1;grid-row:2;margin-top:8px;line-height:1.5}
+/* 도감: 특전 · 기록 탭 단일 열 */
+#codexScr.nodet .s2body{grid-template-columns:minmax(0,1fr)}
+#codexScr.nodet .s2det{display:none}
+#codexScr.nodet .cxbody{max-width:980px;width:100%;margin:0 auto}
+.cxsum{display:flex;align-items:baseline;gap:14px;margin:4px 0 10px}.cxsum .cbig{margin:0}
+.cxms2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cxrec .rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cxrec .rs span{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #4a3220;background:#120909;font-size:12.5px;color:#a8957a}
+.cxrec .rs b{font-family:'Cinzel','Hahmlet',serif;font-size:22px;color:#ecd29a}
+.cxhist>div{padding:8px 0;border-bottom:1px solid #2a1a12;font-size:13.5px}
+/* 설명집 접기 */
+.hacc{border:1px solid #3e2a1c;background:#120a0a;margin-top:8px}
+.hacc summary{list-style:none;cursor:pointer;padding:12px 14px;font-family:'Hahmlet',serif;font-weight:700;font-size:15px;color:#ecd29a;display:flex;justify-content:space-between}
+.hacc summary::-webkit-details-marker{display:none}
+.hacc summary:after{content:'+';color:#c9a25c}.hacc[open] summary:after{content:'−'}
+.hacc>:not(summary){margin:0 14px 12px}
+.tkeys{display:grid;gap:8px}
+.tkeys>div{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:13.5px;line-height:1.5}
+.tkeys b{font-family:'Hahmlet',serif;color:#eedcb4}
+#tip.touch{max-width:min(320px,86vw);font-size:13.5px}
+
+@media (max-width:860px),(max-aspect-ratio:5/6){
+ /* 상단: 층 정보 + 빌드·정보 + ≡ */
+ #sndBtn,#helpBtn{display:none}
+ #menuBtn{display:inline-block;min-width:38px;font-size:18px;line-height:1}
+ .hb button{height:34px;font-size:13px}
+ .floorbox span{font-size:12px}
+ .mbars{gap:10px}
+ .mb{grid-template-columns:auto minmax(0,1fr) auto;gap:6px;font-size:12px}
+ .mb .meter{height:14px}
+ .mb>span{font-family:'Cinzel','Hahmlet',serif;font-weight:700;font-size:12.5px;color:#ecdfc6;min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+ /* 스킬: 배운 것 위주 한 줄 */
+ #skills{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ #skills:has(.awk){grid-template-columns:repeat(7,minmax(0,1fr))}
+ #skills .sk.awk{grid-column:auto;min-height:0}
+ .sk{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:5px 2px 4px;text-align:center}
+ .sk .gl,.sk .awi{width:26px;height:26px;font-size:14px}
+ .sk .t{align-items:center;width:100%}
+ .sk .t b{font-size:12px;max-width:100%}
+ .sk .t small{font-size:11px}.sk .t small .lvp{display:none}
+ .sk .cd{font-size:20px}
+ .sk.empty{font-size:0;opacity:.4;min-height:56px}
+ /* 조작부 */
+ .act{font-size:12px}
+ body.nodpad #dpad{display:none}
+ body.nodpad #acts{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none}
+ body.nodpad .act{min-height:50px}
+ /* 메뉴 */
+ .mlist{min-width:0}
+ /* 상위 화면 공통: 2줄 헤더 */
+ .s2top{height:auto;min-height:56px;flex-wrap:wrap;row-gap:8px;padding:8px 10px}
+ #codexScr .cxtabs{order:9;flex:1 1 100%;margin-left:0;gap:4px}
+ #codexScr .cxtabs button{flex:1;padding:9px 2px;font-size:14px;text-align:center}
+ /* 상세 = 아래 시트 */
+ .s2body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:8px 8px calc(66px + env(safe-area-inset-bottom))}
+ #codexScr.nodet .s2body,#shopScr.list .s2body{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .s2det{position:fixed;left:0;right:0;bottom:0;z-index:7;max-height:80svh;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom));border-width:1px 0 0;border-top-color:#8a6a3a;background:linear-gradient(#1c0f0f,#0f0808);box-shadow:0 -16px 40px #000d;transform:translateY(calc(100% - 60px - env(safe-area-inset-bottom)));transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+ .s2det.open{transform:none}
+ .shd{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;width:calc(100% + 32px);height:60px;margin:0 -16px 10px;padding:12px 18px 0;background:linear-gradient(#1c0f0f,#1c0f0fee);border-bottom:1px solid #3e2a1c;text-align:left}
+ .shd .grip{position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;background:#6b4a2a;border-radius:2px}
+ .shd b{font-family:'Hahmlet',serif;font-weight:700;font-size:17px;color:#ffe7b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .shd span{font-size:12.5px;color:#c9a25c;white-space:nowrap}
+ .shd em{width:10px;height:10px;border-left:2px solid #c9a25c;border-top:2px solid #c9a25c;transform:rotate(45deg) translateY(3px);transition:transform .2s}
+ .s2det.open .shd em{transform:rotate(225deg) translate(3px,0)}
+ .s2dim{display:block;position:fixed;inset:0;z-index:6;background:#000b;opacity:0;pointer-events:none;transition:opacity .22s}
+ .scr2:has(.s2det.open) .s2dim{opacity:1;pointer-events:auto}
+ #shopScr.list .s2det{display:none}
+ /* 도감 지도: 노드·글자 확대 */
+ #codexScr .cxn{transform:scale(1.18);transform-origin:50% 40%}
+ #codexScr .cxn b{font-size:21px;margin-top:2px;text-shadow:0 1px 3px #000}
+ #codexScr .cxn .pips i{width:18px;height:6px}
+ #codexScr .cxc b{font-size:28px;top:170px}#codexScr .cxc span{font-size:20px;top:206px}
+ #codexScr .cxj b{font-size:17px}
+ #codexScr .zoomw.foc .cxn b{font-size:17px}
+ .cxms2,.cxrec .rs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shopZoom.foc .shn.off b,#shopZoom.foc .shn.off i{opacity:0}
+ .cxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cxgrid.mon{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cxgrid.perks{grid-template-columns:minmax(0,1fr)}
+ /* 상점 지도: 확대 전에는 갈래 이름만 */
+ #shopZoom:not(.foc) .shn b,#shopZoom:not(.foc) .shn i{opacity:0}
+ #shopZoom .shhub b{font-size:22px}
+ #shopZoom.foc .shn b{font-size:15px}#shopZoom.foc .shn i{font-size:13px}
+ .zoomhint{display:none}
+ /* 카드 압축 */
+ .cards.cmp .pick{animation:none}
+ .cards.cmp .pick .ds,.cards.cmp .pick .req{display:none}
+ .cards.cmp .pick.ex .ds,.cards.cmp .pick.ex .req{display:block}
+ .cards.cmp .pick.ex{border-color:#d9b46a;box-shadow:inset 0 3px 0 var(--rc),0 0 0 1px #d9b46a,0 0 20px #d9b46a44}
+ .cards.cmp .pick.ex:before{content:'한 번 더 누르면 선택';position:absolute;right:10px;bottom:9px;font-size:12px;color:#ffe7b0}
+ .cards.cmp .pick kbd{display:none}
+ .cards.cmp .pick.ex{padding-bottom:30px}
+ /* 설명집 */
+ .sheet h2+.hacc{margin-top:4px}
+}
+@media (max-width:420px){.cfr.cfx{grid-template-columns:78px 1fr}}
+
+.ctree.cxms2{padding-left:0}.ctree.cxms2:before,.cxms2 .ctn:before{display:none}.cxms2 .ctn{margin:0}
+.cxms2 .ctn .h{display:flex;justify-content:space-between;gap:8px}
+@media (max-height:700px) and (max-width:860px){.promo .pa{height:150px}.promo .pj{max-height:150px}}
