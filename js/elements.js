@@ -9,14 +9,14 @@ const ELEM=['fire','frost','storm','earth','wind','steel'],ATTR=['venom','blood'
 const ERO=['venom','blood','shadow'];/* 침식 그룹 (나머지는 질서) */
 const schKind=s=>ELEM.includes(s)?'el':ATTR.includes(s)?'at':null;
 /* 카드가 고정 규칙에 맞는지: 원소·속성이 둘 이상 섞인 카드는 히든(혼돈) 전에는 안 나옴 */
-function cardLockOK(id){const ss=(CARD_SCH[id]||[]).filter(s=>schKind(s));if(!ss.length)return true;
+function cardLockOK(id){const hs=(CARDS[id]||{}).hs;if(hs&&P.hs&&hs!==P.hs)return false;const ss=(CARD_SCH[id]||[]).filter(s=>schKind(s));if(!ss.length)return true;
  const els=ss.filter(s=>schKind(s)==='el'),ats=ss.filter(s=>schKind(s)==='at');
  if(els.length>1&&!(P.hid&&P.hid.chaos))return false;if(ats.length>1)return false;
  if(P.el&&els.some(s=>s!==P.el))return false;if(P.at&&ats.some(s=>s!==P.at))return false;return true;}
 /* 카드를 가지면 고정 */
-function lockOn(id){const ss=CARD_SCH[id]||[];let msg='';
+function lockOn(id){const ss=CARD_SCH[id]||[];let msg='';const hs=(CARDS[id]||{}).hs;if(hs&&!P.hs){P.hs=hs;msg+=`히든 ${SCH[hs].n}`;}
  for(const s of ss){const k=schKind(s);if(k==='el'&&!P.el){P.el=s;msg+=`원소 ${SCH[s].n}`;}if(k==='at'&&!P.at){P.at=s;msg+=(msg?' · ':'')+`속성 ${SCH[s].n}`;}}
- if(msg){banner('빌드 고정',msg+' — 다른 '+(P.el&&P.at?'원소·속성':P.el?'원소':'속성')+' 카드는 더 나오지 않습니다','#d9b46a');log(`빌드 고정: ${msg}`,'gold');}}
+ if(msg){banner('빌드 고정',msg+' — 다른 '+(msg.startsWith('히든')?'히든':P.el&&P.at?'원소·속성':P.el?'원소':'속성')+' 카드는 더 나오지 않습니다','#d9b46a');log(`빌드 고정: ${msg}`,'gold');}}
 /* 부가효과 단계 0~3 */
 const riderLv=()=>{if(!P.el||!P.at)return 0;const m=Math.min(rt(P.el),rt(P.at));return m>=2?m-1:0;};
 const comboName=()=>P.el&&P.at?(((CT.COMBO_NAMES||{})[P.el]||{})[P.at]||''):'';

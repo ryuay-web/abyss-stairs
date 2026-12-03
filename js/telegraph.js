@@ -45,11 +45,11 @@ function tgAct(e,d,c){
  const g=D.make(e);if(!g||!g.tiles.length)return false;
  /* 안전 경로 보장: 다음 걸음에 터질 칸 + 이 예고가 지금 칸과 상하좌우를 모두 덮으면 1걸음 늦춤 */
  if(g.t===1){const soon=tgSoon(e);for(const[x,y]of tgHitTiles(g))soon.add(x+','+y);const outs=[[P.x,P.y],...DIR4.map(([a,b])=>[P.x+a,P.y+b])].filter(([x,y])=>walk(x,y)&&!(enemyAt(x,y)&&!(x===P.x&&y===P.y)));if(outs.every(([x,y])=>soon.has(x+','+y)))g.t=2;}
- g.max=g.t;g.step=0;e.tg=g;e.tgLast=e.tc;
+ g.max=g.t;g.step=0;g.aim=tgHitTiles(g).some(([x,y])=>x===P.x&&y===P.y);e.tg=g;e.tgLast=e.tc;
  ft(e.x,e.y,g.label,'#ffb070');sfx('trap');if(!e.alertT||e.alertT<=0)e.alertT=1.2;
  return true;}
 function tgResolve(e){const g=e.tg;const B=BAL.tg,mul=(B.mul||{})[g.mul]||1;
- const tiles=tgHitTiles(g),onMe=tiles.some(([x,y])=>x===P.x&&y===P.y);
+ const tiles=tgHitTiles(g),onMe=tiles.some(([x,y])=>x===P.x&&y===P.y);if(g.aim&&!onMe)hidOnDodge();
  const lunge=()=>{e.lunge={dx:Math.sign(P.x-e.x),dy:Math.sign(P.y-e.y),t:0};};
  const dmgP=(m=mul)=>{fxDelay=.08;const dl=hurtPlayer(enemyDmg(e,m),e);onEnemyHit(e,dl);fxDelay=0;return dl;};
  const hitFoes=m=>{if(!g.ff)return;for(const[x,y]of tiles){const t=enemyAt(x,y);if(t&&t!==e&&!t.dead){const dd=Math.max(1,Math.round(enemyDmg(e,m)*B.ffMul));dmgEnemy(t,dd,'#ffb070');}}};

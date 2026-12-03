@@ -111,6 +111,14 @@ const CARDS={
  voidshell:{n:'공허의 껍질',g:'殼',c:'stat',r:2,max:3,hs:'void',d:n=>`받은 피해의 ${10*n}%를 MP로 전환`},
  entropy:{n:'엔트로피',g:'亂',c:'effect',r:2,max:4,hs:'chaos',d:n=>`근접 공격 시 무작위 상태이상 +${n}`},
  chaosheart:{n:'혼돈의 심장',g:'心',c:'stat',r:3,max:2,hs:'chaos',d:n=>`원소 반응이 일어날 때마다 MP +${2*n}`},
+ decay:{n:'부식',g:'蝕',c:'stat',r:2,max:4,hs:'plague',d:n=>`화상·독·출혈 중인 적의 방어 -${n}`},
+ miasma:{n:'독기',g:'氣',c:'effect',r:2,max:3,hs:'plague',d:n=>`적 처치 시 주변 1칸 적에게\n원소 상태(없으면 독) +${n}`},
+ sentence:{n:'죄의 낙인',g:'罪',c:'effect',r:2,max:4,hs:'judge',d:n=>`정예·보스를 칠 때마다 죄 1 (최대 5)\n죄 1당 받는 피해 +${3*n}%`},
+ penance:{n:'참회',g:'悔',c:'stat',r:2,max:3,hs:'judge',d:n=>`체력 30% 이하 적에게 피해 +${10*n}%`},
+ moltenstep:{n:'녹은 발자국',g:'跡',c:'effect',r:2,max:3,hs:'magma',d:n=>`이동할 때 ${25*n}% 확률로 떠난 칸에 불길\n(적만 화상 +2/걸음, 2걸음)`},
+ eruptcore:{n:'분화핵',g:'核',c:'effect',r:2,max:4,hs:'magma',d:n=>`화상 걸린 적 처치 시 주변 1칸에\n화상 +${n}, 피해 ${3*n}`},
+ galestep:{n:'돌풍 걸음',g:'疾',c:'effect',r:2,max:4,hs:'tempest',d:n=>`이동 직후 첫 근접 공격에\n원소 상태 +${n}`},
+ stormeye:{n:'폭풍의 눈',g:'眼',c:'effect',r:2,max:3,hs:'tempest',d:n=>`회피 성공 시 주변 1칸 적에게\n공격력 ${40*n}% 피해`},
  reso:{n:'원소 공명',g:'공',c:'synergy',r:3,max:4,req:()=>['ember','venom','frost','serrate','static'].filter(has).length>=2,d:n=>`적에게 걸린 상태이상 종류마다\n주는 피해 +${12*n}%`}
 };
 const SK={
@@ -130,6 +138,10 @@ const SK={
  bloodrite:{n:'피의 의식',g:'儀',col:'#ff4d6a',r:1,mp:4,cd:5,d:l=>`MP 4 · HP 8% 소모 · 대기 5걸음\n주변 2칸 적에게 공격력×${(.8+.2*l).toFixed(1)} 피해\n내 원소 상태 +${2+l} (주문 — 흡혈 없음)`},
  voidrift:{n:'공허 균열',g:'裂',col:'#7a5cff',r:3,mp:12,cd:6,hs:'void',d:l=>`MP 12 · 대기 6걸음\n적이 가장 많이 모인 곳 반경 2의 적을 중심으로 끌어당기고\n${18+7*l}+공격력 피해`},
  chaosbolt:{n:'혼돈의 화살',g:'混',col:'#ff5ac8',r:2,mp:8,cd:3,hs:'chaos',d:l=>`MP 8 · 대기 3걸음\n보이는 적 ${3+(l>>1)}명에게 무작위 원소 탄\n${8+3*l}+공격력×0.5 피해, 무작위 상태이상 +3`},
+ rotfield:{n:'부패 영역',g:'腐',col:'#9ad04a',r:3,mp:10,cd:7,hs:'plague',d:l=>`MP 10 · 대기 7걸음\n적이 가장 많은 곳에 ${l>=3?'5×5':'3×3'} 부패 영역 4걸음\n걸음마다 원소 상태 +2, 지속 피해 ${4+2*l}`},
+ verdict:{n:'최후 선고',g:'判',col:'#ffd86a',r:3,mp:10,cd:8,hs:'judge',d:l=>`MP 10 · 대기 8걸음\n체력 비율이 가장 낮은 적에게 공격력×${(1.8+.3*l).toFixed(1)} (죄 1당 +15%)\n일반 적은 체력 25% 이하면 즉사`},
+ eruption:{n:'분출',g:'噴',col:'#ff7a2a',r:3,mp:11,cd:7,hs:'magma',d:l=>`MP 11 · 대기 7걸음\n적이 가장 많은 곳 3×3에 공격력×${(1.2+.2*(l-1)).toFixed(1)}, 화상 +4\n그 칸에 불길 2걸음`},
+ stormlane:{n:'폭풍 회랑',g:'颶',col:'#8ad8ff',r:3,mp:9,cd:6,hs:'tempest',d:l=>`MP 9 · 대기 6걸음\n바라보는 방향으로 최대 4칸 돌진\n지나친 적에게 공격력×${(1+.25*l).toFixed(2)}, 원소 상태 +2`},
  steam:{n:'증기 폭발',g:'蒸',col:'#e8f4ff',r:2,mp:10,cd:4,combo:true,req:['fireball','nova'],d:l=>`MP 10 · 대기 4걸음\n가장 가까운 적 주변 반경 2에 ${12+5*l} 피해\n화상과 냉기가 함께 걸린 적은 2배, 화상·냉기 +2`},
  plasma:{n:'플라스마 창',g:'槍',col:'#ff9ae8',r:2,mp:10,cd:4,combo:true,req:['fireball','chain'],d:l=>`MP 10 · 대기 4걸음\n적 방향 일직선 관통 광선\n${14+6*l}+공격력×0.8 피해, 화상·감전 +${2+l}`},
  thunderspin:{n:'뇌전 회오리',g:'嵐',col:'#fff09a',r:2,mp:9,cd:4,combo:true,req:['whirl','chain'],d:l=>`MP 9 · 대기 4걸음\n주변 2칸 모든 적에게 공격력×${(1.2+.3*l).toFixed(1)} 피해\n감전 +3`},

@@ -93,6 +93,10 @@ window.ABYSS_BAL = {
            emberjar: 5, rod: 2, weight: 0.20, hone: 0.30, holy: 0.25, hornRate: 1.3, hornXp: 1.5, bloodLeech: 0.04, bloodPot: 0.30,
            antidote: 0.5, pactHp: 0.15, aegis: 0.20, aegisPot: 0.30, serpentIn: 0.6, serpentOut: 0.3, sandStone: 0.25,
            crownCap: 0.25, crownHp: 0.20, scaleStone: 0.40, scaleHp: 0.15, earthDmg: 0.10, abyssh: 0.25 },
+  /* 히든 6 (7단계): 해금 실적(한 도전), 히든은 하나만 (첫 히든 카드로 고정) */
+  hid: { unlock: { void: 25, chaos: 5, plague: 20, judge: 4, magma: 20, tempest: 20 },
+         dot: 0.08, judgeDmg: 0.08, magmaBurn: 0.10, magmaFire: 0.08, tempMove: 0.08, tempEvd: 0.02,
+         sinMax: 5, sinTake: 0.03, rotT: 4, rotDmg: [4, 2], fireT: 2, lane: 4, weaponMul: 0.30 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

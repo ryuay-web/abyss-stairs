@@ -51,13 +51,29 @@ window.ABYSS_CONTENT = {
               job: ['바람잡이', '바람술사', '질풍술사', '풍신'], master: '회피 성공 시 반격 (공격력 100%)' },
     /* 히든 계열: 조건을 만족해야 카드가 등장 */
     void:   { n: '공허', c: '#7a5cff', g: '虛', hidden: true, d: '존재를 지워 버린다',
-              unlock: '비전 II단계 + 그림자 II단계',
+              unlock: '한 번의 도전에서 스킬로 적 25마리 처치',
               res: '스킬 피해 +6%/단계 · 처치 시 MP +1/단계',
               job: ['공허 견습', '공허술사', '공허 보행자', '공허의 군주'], master: '스킬 사용 시 25% 확률로 MP 소모 없음' },
     chaos:  { n: '혼돈', c: '#ff5ac8', g: '混', hidden: true, d: '원소를 뒤섞어 폭주시킨다',
-              unlock: '한 번의 도전에서 원소 반응 15회',
+              unlock: '한 번의 도전에서 층 법칙이 있는 층 5곳 돌파',
               res: '원소 반응 피해 +25%/단계 · 근접 시 무작위 상태이상 +1 (II·IV단계)',
-              job: ['혼돈 견습', '혼돈술사', '혼돈 마도사', '혼돈의 화신'], master: '원소 반응 피해 ×2' }
+              job: ['혼돈 견습', '혼돈술사', '혼돈 마도사', '혼돈의 화신'], master: '원소 반응 피해 ×2' },
+    plague: { n: '역병', c: '#9ad04a', g: '腐', hidden: true, d: '썩게 하고 번지게 한다',
+              unlock: '한 번의 도전에서 지속 피해(화상·독·출혈)로 적 20마리 처치',
+              res: '지속 피해 +8%/단계 · 처치 시 주변 1칸 적에게 내 원소 상태 +1 (II·IV단계)',
+              job: ['부패 견습', '역병술사', '역병 사도', '역병의 화신'], master: '지속 피해가 적 방어를 무시하고, 부패 영역 안 적의 상태 +1' },
+    judge:  { n: '심판', c: '#ffd86a', g: '判', hidden: true, d: '강한 자에게 죄를 묻는다',
+              unlock: '한 번의 도전에서 정예·보스 4마리 처치',
+              res: '정예·보스에게 피해 +8%/단계 · 체력 낮은 적(30% 이하) 처치 시 MP +1',
+              job: ['집행 견습', '심문관', '집행관', '심판자'], master: '최후 선고가 보스에게도 남은 체력 10% 이하면 즉사 (1층 1회)' },
+    magma:  { n: '용암', c: '#ff7a2a', g: '熔', hidden: true, d: '땅을 녹여 전장을 차지한다',
+              unlock: '한 번의 도전에서 화상 걸린 적 20마리 처치',
+              res: '화상 피해 +10%/단계 · 불길 칸 위 적에게 피해 +8%/단계',
+              job: ['불씨 견습', '용암술사', '분화술사', '용암의 화신'], master: '내가 만든 불길이 1걸음 더 남고, 화상 최대치 +5' },
+    tempest:{ n: '폭풍', c: '#8ad8ff', g: '颶', hidden: true, d: '빗겨 가고 몰아친다',
+              unlock: '한 번의 도전에서 적의 예고 공격 20번 피하기',
+              res: '이동 직후 공격 +8%/단계 · 회피 +2%p/단계 (상한 안)',
+              job: ['바람눈 견습', '폭풍술사', '폭풍 기수', '폭풍의 화신'], master: '예고 공격을 피하면 다음 공격 피해 +50%' }
   },
 
   /* 원소 × 속성 조합 이름 (명세 v1.0) */
@@ -85,6 +101,10 @@ window.ABYSS_CONTENT = {
     evade: 'wind', tailwind: 'wind', gust: 'wind', cyclone: 'wind',
     voidtouch: 'void', voidshell: 'void', voidrift: 'void',
     entropy: 'chaos', chaosheart: 'chaos', chaosbolt: 'chaos',
+    decay: 'plague', miasma: 'plague', rotfield: 'plague',
+    sentence: 'judge', penance: 'judge', verdict: 'judge',
+    moltenstep: 'magma', eruptcore: 'magma', eruption: 'magma',
+    galestep: 'tempest', stormeye: 'tempest', stormlane: 'tempest',
     steam: ['fire', 'frost'], plasma: ['fire', 'storm'], thunderspin: ['steel', 'storm'],
     toxicfire: ['venom', 'fire'], icecage: ['frost', 'ward'], bladestorm: ['steel', 'shadow'],
     cataclysm: ['fire', 'frost', 'storm']
@@ -92,16 +112,18 @@ window.ABYSS_CONTENT = {
 
   /* 히든 직업: need = {계열: 최소 장수}. 한 도전에서 처음 달성한 하나만 적용 */
   HIDDEN_JOBS: [
-    { id: 'elemlord', n: '원소 군주', need: { fire: 4, frost: 4, storm: 4 }, d: '원소 반응 피해 ×2, 반응 시 MP +3' },
-    { id: 'plaguedoc', n: '역병 의사', need: { venom: 7, light: 2 }, d: '독에 걸린 적 처치 시 HP +3' },
-    { id: 'bloodknight', n: '혈기사', need: { blood: 7, steel: 4 }, d: '출혈 중인 적에게 피해 +25%, 흡혈 +4%p' },
-    { id: 'paladin', n: '성기사', need: { light: 7, ward: 4 }, d: '언데드에게 피해 +50%, 보호막을 얻으면 그 20%만큼 HP 회복' },
-    { id: 'poisoner', n: '독살자', need: { shadow: 4, venom: 4 }, d: '치명타 시 독 +4' },
-    { id: 'stormblade', n: '폭풍검사', need: { storm: 4, wind: 4 }, d: '이동할 때 30% 확률로 인접한 적에게 낙뢰 (공격력 50%, 감전 +2)' },
+    { id: 'elemlord', n: '원소 군주', need: { chaos: 4, fire: 4, frost: 4, storm: 4 }, d: '원소 반응 피해 ×2, 반응 시 MP +3' },
+    { id: 'plaguedoc', n: '역병 의사', need: { plague: 7, venom: 4 }, d: '독에 걸린 적 처치 시 HP +3 (층 한도 안)' },
+    { id: 'bloodknight', n: '혈기사', need: { blood: 7, steel: 4 }, d: '출혈 중인 적에게 피해 +25%, 흡혈 +4%p (상한 안)' },
+    { id: 'paladin', n: '성기사', need: { light: 7, steel: 4 }, d: '언데드에게 피해 +50%, 보호막을 얻으면 그 20%만큼 HP 회복' },
+    { id: 'poisoner', n: '독살자', need: { venom: 7, fire: 4 }, d: '치명타 시 독 +4' },
+    { id: 'stormblade', n: '폭풍검사', need: { tempest: 7, storm: 4 }, d: '이동할 때 30% 확률로 인접한 적에게 낙뢰 (공격력 50%, 감전 +2)' },
     { id: 'fortress', n: '대지의 요새', need: { earth: 7, ward: 4 }, d: '받는 피해 -12%, 가시 반사 피해 ×2' },
     { id: 'spellblade', n: '마검사', need: { arcane: 4, steel: 4 }, d: '스킬을 쓴 다음 근접 공격 피해 +40%' },
     { id: 'voidwalker', n: '공허 보행자', need: { void: 7, shadow: 4 }, d: '적 처치 시 모든 스킬 재사용 대기 -1' },
-    { id: 'chaoslord', n: '혼돈의 군주', need: { chaos: 7, fire: 2, frost: 2, storm: 2, venom: 2 }, d: '모든 상태이상 부여량 +1' }
+    { id: 'chaoslord', n: '혼돈의 군주', need: { chaos: 7, fire: 2, frost: 2, storm: 2 }, d: '모든 상태이상 부여량 +1' },
+    { id: 'inquisitor', n: '이단심문관', need: { judge: 7, light: 4 }, d: '정예·보스에게 치명 +10%p, 최후 선고 대기 -2' },
+    { id: 'magmalord', n: '용암 군주', need: { magma: 7, fire: 4 }, d: '분출 범위 +1, 불길 위 적 처치 시 MP +2' }
   ],
 
   /* 직업 일러스트가 있는 직업: '계열_단계' (assets/job/계열_단계.webp) */

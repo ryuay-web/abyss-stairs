@@ -953,3 +953,9 @@ body.bossfight #lawBar{display:none}
 .rel{display:flex;gap:8px;align-items:center}.rel i{width:26px;height:26px;font-size:14px}
 .rel b{display:block;font-size:13px;color:var(--rc)}.rel small{display:block;font-size:11.5px;color:#b8a898}
 #lawBar .law.off{opacity:.45;text-decoration:line-through}
+
+.hprog{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px}
+.hprog span{width:44px;flex:none;color:#cdb8e8}.hprog small{width:40px;text-align:right;color:#9a8aa8}
+.hprog i{flex:1;height:4px;background:linear-gradient(90deg,#9a7aff var(--p),#2a2033 var(--p));border-radius:2px}
+
+.embg{display:inline-grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2a1a1a,#0e0809 70%);border:2px solid var(--c);color:var(--c);font:900 28px 'Hahmlet',serif;text-shadow:0 0 10px var(--c)}

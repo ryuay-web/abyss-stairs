@@ -18,7 +18,9 @@ function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STON
 
 /* ================= 계열 공명 · 직업 ================= */
 const AS=p=>(window.ASSET&&window.ASSET[p])||p;
-const emb=(k,c='emb')=>`<img class="${c}" src="${AS('assets/emblem/'+k+'.webp')}" alt="">`;
+/* 문장 그림이 없는 계열(신규 히든 4)은 글자 문장으로 대신 */
+const EMB_HAVE=new Set(['arcane','blood','chaos','earth','fire','frost','light','shadow','steel','storm','venom','void','ward','wind']);
+const emb=(k,c='emb')=>EMB_HAVE.has(k)?`<img class="${c}" src="${AS('assets/emblem/'+k+'.webp')}" alt="">`:`<span class="${c} embg" style="--c:${(SCH[k]||{}).c||'#c9a25c'}">${esc((SCH[k]||{}).g||'?')}</span>`;
 const CT=window.ABYSS_CONTENT||{},SCH=CT.SCHOOLS||{},CARD_SCH={};
 for(const id in (CT.CARD_SCHOOL||{})){const v=CT.CARD_SCHOOL[id];CARD_SCH[id]=Array.isArray(v)?v:[v];}
 const SCHK=Object.keys(SCH),HJ=CT.HIDDEN_JOBS||[];
@@ -35,15 +37,14 @@ function primary(){let b=null,bn=0;for(const s of SCHK){const n=rc(s);if(n>bn||(
 function jobName(){if(P.hjob){const h=HJ.find(x=>x.id===P.hjob);if(h)return h.n;}const p=primary();return p?SCH[p].job[rt(p)-1]:'모험가';}
 function recalcRes(){P.res={};for(const id in P.ups){for(const s of CARD_SCH[id]||[])P.res[s]=(P.res[s]||0)+P.ups[id];}}
 function checkJobs(silent){recalcRes();if(!P.hid)P.hid={};
- const unl=[];if(!P.hid.void&&rt('arcane')>=2&&rt('shadow')>=2)unl.push('void');if(!P.hid.chaos&&(P.reacts||0)>=15)unl.push('chaos');
- for(const h of unl){P.hid[h]=true;metaFind('sch_'+h);if(!silent){banner('히든 계열 해금',SCH[h].n+' — 이제 카드에 등장합니다',SCH[h].c);log(`히든 계열 「${SCH[h].n}」 해금`,'gold');sfx('r3');}}
+ hidCheck(silent);hidWeaponCheck();
  const p=primary();if(p)P.prim=p;const t=p?rt(p):0;
  if(t>(P.jobMax||0)){const up=t-(P.jobMax||0);P.jobMax=t;P.jobHp=(P.jobHp||0)+(CT.PROMOTE?CT.PROMOTE.hp:6)*up;
   if(!silent){healP(Math.round(S().maxHp*(CT.PROMOTE?CT.PROMOTE.heal:.25)),false);const nm=SCH[p].job[t-1];banner(t>=4?'마스터 달성':'직업 승급',`${nm} · ${SCH[p].n} ${CT.TIER_NAME[t]}단계`,SCH[p].c);log(`직업 승급: ${nm}${t>=4?' — '+SCH[p].master:''}`,'gold');sfx('level');burst(P.x,P.y,SCH[p].c,24,3,1);}
   metaFind('job_'+p+'_'+t);if(t>=4)earnPerk('master');if(!silent)pending.unshift({t:'promo',s:p,tier:t});}
  awkCheck(silent);
  if(!P.hjob){for(const h of HJ){if(Object.entries(h.need).every(([k,v])=>rc(k)>=v)){P.hjob=h.id;metaFind('hj_'+h.id);earnPerk('secret');if(!silent){banner('히든 직업',h.n,'#ffb43a');log(`히든 직업 「${h.n}」 — ${h.d}`,'gold');sfx('r3');flash('#ffd36a',.35);}break;}}}}
-function onReact(){P.reacts=(P.reacts||0)+1;if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts===15&&!(P.hid&&P.hid.chaos))checkJobs();if(P.reacts>=20)earnPerk('alchemist');}
+function onReact(){P.reacts=(P.reacts||0)+1;if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts>=20)earnPerk('alchemist');}
 function addShield(n){const cap=shieldCap();if(P.shield>=cap)return 0;const g=Math.min(cap-P.shield,Math.round(n*(1+.1*rt('ward'))));P.shield+=g;if(hj('paladin')&&g>0)healP(Math.round(g*.2),false);return g;}
 function stunE(e,t=1){if(e.dead||e.boss&&Math.random()<.5||hasTr(e,'unstoppable')||e.st.simm>0)return false;e.st.stun=Math.max(e.st.stun,t);e.st.simm=t+4+(hasLaw('immune')?BAL.law.immune:0)-(hasR('earth')?1:0);ft(e.x,e.y,'기절','#ffe9a0');return true;}
 function pushE(e,dx,dy,n){let hitWall=false;for(let i=0;i<n;i++){const nx=e.x+dx,ny=e.y+dy;if(!walk(nx,ny)||enemyAt(nx,ny)||(nx===P.x&&ny===P.y)){hitWall=true;break;}e.x=nx;e.y=ny;}return hitWall;}
@@ -81,7 +82,7 @@ const bestOf=d=>(META.best||{})[d]||0,bestAll=()=>Math.max(0,...Object.values(ME
 const DIFF=()=>BAL.diff[(P&&P.diff)||'normal']||BAL.diff.normal;
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
-function S(){const s=S0();return P.relics&&P.relics.length?relicStat(s):s;}
+function S(){const s=hidStat(S0());return P.relics&&P.relics.length?relicStat(s):s;}
 function S0(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
 const tIdx=()=>P?bandOf(floor).th:0;
 const theme=()=>THEMES[tIdx()];
