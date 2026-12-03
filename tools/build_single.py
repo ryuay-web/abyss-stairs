@@ -21,7 +21,15 @@ def boss_inline(m):
             for k, v in paths.items()}
     return '<script>window.BOSSIMG=' + json.dumps(data) + ';</script>'
 
+# 폰트는 용량이 커서 단일 파일에는 넣지 않고 Google Fonts로 대체 (온라인일 때 적용)
+html = html.replace('<link rel="stylesheet" href="assets/fonts/fonts.css">',
+    '<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@700;900&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">')
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', css_inline, html)
+def img_inline(m):
+    p = ROOT / m.group(1)
+    mime = 'image/png' if p.suffix == '.png' else 'image/webp'
+    return 'src="data:' + mime + ';base64,' + base64.b64encode(p.read_bytes()).decode() + '"'
+html = re.sub(r'src="(assets/[^"]+\.(?:png|webp))"', img_inline, html)
 html = re.sub(r'<script>window\.BOSSIMG=(\{.*?\});</script>', boss_inline, html)
 html = re.sub(r'<script src="([^"]+)"></script>', js_inline, html)
 

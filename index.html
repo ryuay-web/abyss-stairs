@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0c0a11">
 <title>심연의 계단 | 픽셀 로그라이크</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Hahmlet:wght@500;900&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -48,6 +46,18 @@
    </div>
   </div>
  </footer>
+</div>
+<div id="title" role="dialog" aria-label="메인 화면">
+ <img class="t-bg" src="assets/ui/title_bg.png" alt=""><div class="t-shade"></div><div class="t-aura"></div><img class="t-boss" id="tBoss" alt=""><canvas id="tFx"></canvas><div class="t-glow"></div>
+ <div class="t-wrap">
+  <div class="t-eye">ABYSS · STAIRS</div>
+  <h1 class="t-logo">심연의 계단</h1>
+  <div class="t-rule"><span>ROGUELIKE</span></div>
+  <nav class="t-menu" id="tMenu"></nav>
+  <div class="t-foot" id="tFoot"></div>
+ </div>
+ <div class="t-confirm" id="tConfirm"><div><b>새로 시작할까요?</b><p>진행 중인 도전이 사라집니다. 특전·도감 기록은 남습니다.</p><div class="mrow"><button class="btn" id="tNo">취소 (Esc)</button><button class="btn pri" id="tYes">새로 시작 (Enter)</button></div></div></div>
+ <div class="t-toast" id="tToast"></div>
 </div>
 <div id="tip"></div>
 <div id="bossIntro" role="dialog" aria-label="보스 등장"><canvas id="biFx"></canvas><div class="bi-rays"></div><div class="bi-bar top"></div><div class="bi-bar bot"></div>
