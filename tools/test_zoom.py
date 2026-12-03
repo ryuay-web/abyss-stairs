@@ -11,6 +11,7 @@ async def main():
             await pg.goto(URL);await pg.wait_for_timeout(400)
             await pg.evaluate("()=>{const M=window.__abyss.META;M.stone=900;M.shop.hp=1;M.shop.b_fire=1;Object.assign(M.found,{job_fire_1:1,job_fire_2:1,job_fire_3:1,job_fire_4:1,job_frost_4:1,job_frost_1:1});}")
             await pg.click('.t-mi[data-i="3"]');await pg.wait_for_timeout(500)
+            if await pg.evaluate("document.getElementById('shopScr').classList.contains('list')"):await pg.click('#shopView button[data-v="map"]');await pg.wait_for_timeout(400)
             await pg.click('.shhub[data-hub="bless"]');await pg.wait_for_timeout(800);await pg.screenshot(path=f'/tmp/z_{t}_shop.png')
             await pg.keyboard.press('Escape');await pg.wait_for_timeout(700);await pg.screenshot(path=f'/tmp/z_{t}_shop_out.png')
             await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)

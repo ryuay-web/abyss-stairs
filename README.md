@@ -34,3 +34,6 @@ python3 tools/build_single.py
 pip install playwright && playwright install chromium
 python3 tools/smoke.py 600     # 무작위 600입력 자동 플레이, 콘솔 오류 확인
 ```
+
+## 음원
+배경음악은 [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)(MIT) 악기 샘플로 렌더했다. 렌더 스크립트: `tools/music/compose.py`.
