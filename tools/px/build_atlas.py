@@ -1,0 +1,56 @@
+"""32도트 스프라이트 묶음 만들기.
+원본(assets/raw의 GPT 시트) → assets/px/atlas.png + js/px_atlas.js
+python3 tools/px/build_atlas.py
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+from sheet import cells, dot, outline
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RAW = os.path.join(ROOT, 'assets', 'raw')
+OUT_PNG = os.path.join(ROOT, 'assets', 'px', 'atlas.png')
+OUT_JS = os.path.join(ROOT, 'js', 'px_atlas.js')
+
+def weapon(img, n=32, colors=14):
+    """무기: 손잡이가 왼쪽 아래 모서리에 오도록 정렬(drawW 기준점과 맞춤)"""
+    w, h = img.size; s = (n - 2) / max(w, h); W, H = max(1, round(w * s)), max(1, round(h * s))
+    d = dot(img, max(W, H), colors, 'bottom')
+    a = np.asarray(d); ys, xs = np.nonzero(a[..., 3]); d = d.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    c = Image.new('RGBA', (n, n)); c.paste(d, (1, n - 1 - d.height), d); return c
+
+SPRITES = []  # (name, image, su)
+def add(names, sheet, cols, rows, n=32, colors=18, su=1, kind='unit', fill=1.0):
+    cs = cells(os.path.join(RAW, sheet), cols, rows)
+    for nm, im in zip(names, cs):
+        if not nm or im is None: continue
+        if kind == 'weapon': d = weapon(im)
+        else: d = dot(im, n, colors, 'bottom', fill)
+        SPRITES.append((nm, outline(d) if kind == 'unit' else d, su))
+
+add(['rat', 'slime', 'bat', 'thief', 'skel', 'archer', 'bomber', 'spider', 'mimic', 'spear'], 'px_monsters_crypt_gpt.png', 5, 2)
+add(['healer', 'wraith', 'orc', 'imp', 'shaman', 'wisp', 'gargoyle', 'golem'], 'px_monsters_deep_gpt.png', 4, 2)
+add(['stairs', 'doorC', 'doorS', 'torch', 'chest', 'chestO', 'hp', 'mp', 'tSpike', 'tVent', 'tAlarm', 'gold'], 'px_objects_crypt_gpt.png', 4, 3, colors=16, kind='obj')
+add(['player'], 'px_hero_weapons_gpt.png', 4, 2, fill=.92)
+add([None, 'w_sword', 'w_axe', 'w_dagger', 'w_spear', 'w_hammer', 'w_bow', 'w_staff'], 'px_hero_weapons_gpt.png', 4, 2, kind='weapon')
+add(['lord', 'queen', 'giant', 'king'], 'px_bosses_sheet_gpt.png', 4, 2, n=64, colors=24, su=2)
+cs = cells(os.path.join(RAW, 'px_bosses_sheet_gpt.png'), 4, 2)
+for nm, im in zip(['lord2', 'queen2', 'giant2', 'king2'], cs[4:]):
+    SPRITES.append((nm, outline(dot(im, 80, 26)), 2.5))
+for th, sheet in (('c', 'props_crypt_gpt.png'), ('s', 'props_swamp_gpt.png'), ('l', 'props_lava_gpt.png'), ('i', 'props_ice_gpt.png')):
+    add([f'p{th}{i}' for i in range(8)], sheet, 4, 2, colors=16, kind='obj', fill=.94)
+
+# 묶기: 위에서부터 줄 단위 배치
+W = 1024; x = y = rowh = 0; pos = {}
+for nm, im, su in SPRITES:
+    if x + im.width > W: x = 0; y += rowh + 2; rowh = 0
+    pos[nm] = [x, y, im.width, im.height, su]; x += im.width + 2; rowh = max(rowh, im.height)
+H = y + rowh
+atlas = Image.new('RGBA', (W, H))
+for nm, im, su in SPRITES:
+    p = pos[nm]; atlas.paste(im, (p[0], p[1]), im)
+os.makedirs(os.path.dirname(OUT_PNG), exist_ok=True)
+atlas.save(OUT_PNG, optimize=True)
+open(OUT_JS, 'w').write('/* 32도트 스프라이트 위치표 — tools/px/build_atlas.py 출력. [x,y,w,h,타일 단위 크기] */\nwindow.PXA=' + json.dumps(pos, separators=(',', ':')) + ';\n')
+print(len(pos), 'sprites', atlas.size, os.path.getsize(OUT_PNG) // 1024, 'KB')

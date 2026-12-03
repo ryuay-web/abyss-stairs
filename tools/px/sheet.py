@@ -8,9 +8,9 @@ import numpy as np
 from PIL import Image
 
 def _key(im):
-    g = (im[..., 1] > 150) & (im[..., 0] < 130) & (im[..., 2] < 130)
-    soft = (im[..., 1] > im[..., 0] + 40) & (im[..., 1] > im[..., 2] + 40)
-    return ~(g | soft)
+    R, G, B = im[..., 0], im[..., 1], im[..., 2]
+    g = ((G > 190) & (R < 90) & (B < 90)) | ((G > 140) & (R < 45) & (B < 45))
+    return ~g
 
 def cells(path, cols, rows, pad=0):
     im0 = Image.open(path).convert('RGB'); W, H = im0.size; out = []
@@ -20,7 +20,10 @@ def cells(path, cols, rows, pad=0):
         fg = _key(im); ys, xs = np.nonzero(fg)
         if not len(ys): out.append(None); continue
         im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy(); fg = fg[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        mx = np.maximum(im[..., 0], im[..., 2]); im[..., 1] = np.where(im[..., 1] > mx + 6, mx + 6, im[..., 1])
+        # 초록 번짐은 배경과 맞닿은 2px 테두리에서만 보정(초록 몬스터·소품 색 보존)
+        from scipy import ndimage
+        edge = fg & ndimage.binary_dilation(~fg, iterations=2)
+        mx = np.maximum(im[..., 0], im[..., 2]); im[..., 1] = np.where(edge & (im[..., 1] > mx + 6), mx + 6, im[..., 1])
         out.append(Image.fromarray(np.dstack([im.clip(0, 255), fg * 255]).astype(np.uint8), 'RGBA'))
     return out
 

@@ -24,6 +24,7 @@
 - 기록 코드(`ABYSS1.`)는 다른 기기에서 만든 것도 읽혀야 한다. 코드 구조를 바꾸면 `ABYSS2.`로 올리고 `ABYSS1.` 읽기는 유지한다. 검증: `python3 tools/test_transfer.py`.
 
 ## 그림 추가 절차
+- 도트 시트(초록 배경 격자): 원본을 `assets/raw/`에 두고 `tools/px/build_atlas.py`의 `add(...)`에 이름·격자를 적은 뒤 `python3 tools/px/build_atlas.py` → `assets/px/atlas.png`·`js/px_atlas.js` 재생성. 이름이 `SPR` 키(적 type·보스 spr·hp·mp·chest·stairs·doorC/doorS·p<테마><번호>)와 같으면 자동 교체, `w_<무기>`는 무기.
 - 초록 배경 그림: `python3 tools/key_one.py 원본.png assets/<폴더>/<이름>.webp` → 원본은 `assets/raw/`에 보관.
 - 직업: `assets/job/<계열>_<단계>.webp` 후 `content.js`의 `JOB_ART`에 `'계열_단계'` 추가.
 - 보스 2페이즈: `assets/boss/<spr>_p2.webp` 후 `BOSS_P2_ART`에 추가. 테마 배경: `assets/theme/` + `game.js`의 `THEME_IMG`.
