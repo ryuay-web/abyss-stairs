@@ -41,6 +41,12 @@ window.ABYSS_BAL = {
   /* 진행 슬롯 수, 이전 저장(v1) 진행 판 정산: 도달 층 × floorStone */
   slots: 3,
   migrate: { floorStone: 1, blessRefund: 100 },
+  /* 몬스터 공격 예고: 패턴별 피해 배수(적 공격력 기준), 아군 오폭 배수, 부가 효과 */
+  tg: {
+    mul: { rat: 1.3, slime: 1.5, bat: 1.4, thief: 1.0, skel: 1.6, archer: 1.3, spider: 0.8, mimic: 1.5, healer: 0,
+           wraith: 1.2, orc: 1.8, imp: 0.8, shaman: 0.8, wisp: 1.0, gargoyle: 2.0, golem: 2.2 },
+    ffMul: 0.6, batDrain: 0.3, webPoison: 2, gasLife: 3, wallLife: 4
+  },
   /* 이스터에그: 낡은 쪽지(층당 확률, B1은 확정), 작은 제단(B2~), 이전 도전의 흔적(그 층에서 쓰러진 기록이 있을 때) */
   egg: { noteRate: 0.35, shrineRate: 0.06, shrineFrom: 2,
          shrine: { heal: 0.25, mp: 0.40, shield: 0.15 },

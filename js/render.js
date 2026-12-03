@@ -7,6 +7,34 @@ function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2
  const mob=r.width<620;const across=mob?9.5:19,down=mob?9:11;K=clamp(Math.round(Math.min(cv.width/across,cv.height/down)/32)*2,2,10);TILE=K*16;
  lc=mkC(cv.width,cv.height);lctx=lc.getContext('2d');
  vign=mkC(cv.width,cv.height);const g=vign.getContext('2d');const R=Math.max(cv.width,cv.height)*.65;const gr=g.createRadialGradient(cv.width/2,cv.height/2,R*.4,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);}
+/* ===== 모션 요청 2): 처치·레벨업·상자 ===== */
+/* 처치: 흰 번쩍임(0.12초, 살짝 부풂) → 도트 조각으로 부서져 흩어짐(중력·서서히 사라짐). 조각 궤적은 시드로 고정해 깜빡임 없음 */
+function drawShatter(c,px,py){const src=SPR[c.spr]||SPR.rat,t=c.t,s=TILE*(c.sc||1),ox=px+(TILE-s)/2,oy=py+TILE-s;
+ if(t<.12){const k=1+.08*(t/.12);ctx.save();ctx.translate(ox+s/2,oy+s*.6);ctx.scale(c.flip?-k:k,k);ctx.drawImage((SPRW[c.spr]||src),-s/2,-s*.6,s,s);ctx.restore();return;}
+ const N=6,bw=src.width/N,bh=src.height/N,dw=s/N,dh=s/N,u=(t-.12)/.5,al=Math.max(0,1-u*u);
+ let seed=c.seed||(c.seed=1+Math.floor(Math.random()*9973));const rnd2=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ ctx.globalAlpha=al;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const vx=(i-(N-1)/2)/N*2.2+(rnd2()-.5)*.8,vy=-(.6+rnd2()*1.1)+(j-(N-1)/2)/N*.6,spin=(rnd2()-.5)*.6;
+  const sx=(c.flip?N-1-i:i)*bw,sy=j*bh,x=ox+i*dw+vx*u*TILE,y=oy+j*dh+(vy*u+2.2*u*u)*TILE;
+  ctx.save();ctx.translate(Math.round(x+dw/2),Math.round(y+dh/2));ctx.rotate(spin*u*3);if(c.flip)ctx.scale(-1,1);ctx.drawImage(src,sx,sy,bw,bh,-dw/2,-dh/2,dw*(1-u*.35),dh*(1-u*.35));ctx.restore();}
+ ctx.globalAlpha=1;}
+/* 레벨업: 금빛 기둥이 솟고 LEVEL UP 도트 글자가 떠오름 */
+function drawLvUp(f,a,sp){const[px,py]=sp(f.x,f.y),t=1-a,h=TILE*3.2*Math.min(1,t*3),w=TILE*.62*(t<.7?1:1-(t-.7)/.3);
+ ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,py+TILE,0,py+TILE-h);g.addColorStop(0,'rgba(255,220,120,.85)');g.addColorStop(.6,'rgba(255,200,90,.35)');g.addColorStop(1,'rgba(255,200,90,0)');
+ ctx.fillStyle=g;ctx.globalAlpha=Math.min(1,a*1.6);ctx.fillRect(Math.round(px+TILE/2-w/2),Math.round(py+TILE-h),Math.round(w),Math.round(h));
+ ctx.fillStyle='rgba(255,250,220,.9)';ctx.fillRect(Math.round(px+TILE/2-w*.12),Math.round(py+TILE-h),Math.max(1,Math.round(w*.24)),Math.round(h));ctx.restore();
+ const ty=py-TILE*.3-t*TILE*.9,fs=Math.max(10,Math.round(TILE*.34));ctx.save();ctx.globalAlpha=t<.15?t/.15:Math.min(1,a*2.2);ctx.font=`900 ${fs}px 'Cinzel','Hahmlet',serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=Math.max(2,fs*.18);ctx.strokeStyle='#2a1406';ctx.strokeText('LEVEL UP',Math.round(px+TILE/2),Math.round(ty));ctx.fillStyle='#ffe9a8';ctx.fillText('LEVEL UP',Math.round(px+TILE/2),Math.round(ty));ctx.restore();}
+/* 상자 열림: 뚜껑이 들리며 빛줄기, 안에서 별빛이 튀어나옴 */
+function drawChestOpen(f,a,sp){const[px,py]=sp(f.x,f.y),t=1-a,src=SPR.chest;if(!src)return;const s=TILE*sprSc('chest'),ox=px+(TILE-s)/2,oy=py+TILE-s,lid=.42;
+ const lift=Math.min(1,t*4),al=t<.75?1:1-(t-.75)/.25;
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*.9*Math.min(1,t*5);const cx=px+TILE/2,cy=oy+s*lid;
+ for(let i=0;i<5;i++){const an=-PI/2+(i-2)*.32+Math.sin(t*6+i)*.04,L=TILE*(1.1+.5*Math.sin(i*1.7+t*4));ctx.strokeStyle=i%2?'rgba(255,220,130,.55)':'rgba(255,245,200,.7)';ctx.lineWidth=Math.max(1,K*1.4);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(an)*L,cy+Math.sin(an)*L);ctx.stroke();}
+ const g=ctx.createRadialGradient(cx,cy,0,cx,cy,TILE*.9);g.addColorStop(0,'rgba(255,230,150,.8)');g.addColorStop(1,'rgba(255,200,90,0)');ctx.fillStyle=g;ctx.fillRect(cx-TILE,cy-TILE,TILE*2,TILE*2);ctx.restore();
+ ctx.globalAlpha=al;const sh=src.height;
+ ctx.drawImage(src,0,sh*lid,src.width,sh*(1-lid),ox,oy+s*lid,s,s*(1-lid));
+ ctx.save();ctx.translate(ox+s*.15,oy+s*lid);ctx.rotate(-.5*lift);ctx.translate(0,-TILE*.12*lift);ctx.drawImage(src,0,0,src.width,sh*lid,-s*.15,-s*lid,s,s*lid);ctx.restore();
+ if(t>.15){const u=(t-.15)/.85,sy=cy-TILE*1.1*Math.sin(Math.min(1,u*1.6)*PI/2),r=Math.max(2,K*1.6)*(1-u*.3);ctx.fillStyle='#fff6c8';ctx.globalAlpha=al;ctx.fillRect(Math.round(cx-r/2),Math.round(sy-r*1.5),Math.round(r),Math.round(r*3));ctx.fillRect(Math.round(cx-r*1.5),Math.round(sy-r/2),Math.round(r*3),Math.round(r));}
+ ctx.globalAlpha=1;}
 function sprite(name,px,py,scale=1,flip=false,set=SPR){const c=set[name],s=TILE*scale,ox=Math.round(px+(TILE-s)/2),oy=Math.round(py+TILE-s);if(flip){ctx.save();ctx.translate(ox+s,oy);ctx.scale(-1,1);ctx.drawImage(c,0,0,s,s);ctx.restore();}else ctx.drawImage(c,ox,oy,s,s);}
 function drawW(type,cx,cy,ang,sc=.78){const s=K*sc;ctx.save();ctx.translate(cx,cy);ctx.rotate(ang+PI/4);ctx.drawImage(WSPR[type],-2.5*s,-13.5*s,16*s,16*s);ctx.restore();}
 function drawBow(cx,cy,ang,pull,sc=.8){const s=K*sc;ctx.save();ctx.translate(cx,cy);if(PX_ON){ctx.save();ctx.rotate(ang+PI*.75);ctx.drawImage(WSPR.bow,-8*s,-8*s,16*s,16*s);ctx.restore();ctx.rotate(ang);if(pull<=0){ctx.restore();return;}}else{ctx.rotate(ang);ctx.drawImage(WSPR.bow,-10*s,-8*s,16*s,16*s);}
@@ -74,11 +102,12 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
   if(it.kind==='weapon'){const r=it.w.r;if(r>=1&&vis[k]){const gr=ctx.createLinearGradient(0,py-TILE*1.2,0,py+TILE);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,RAR[r].c+'66');ctx.fillStyle=gr;ctx.fillRect(px+TILE*.3,py-TILE*1.2,TILE*.4,TILE*2.1);}
    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(px+4*K,py+13*K,8*K,K);ctx.drawImage(WSPR[it.w.type],px+2*K,py+bob-K,12*K,12*K);}
   else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(px+4*K,py+13*K,8*K,K);sprite(it.kind,px,py+(it.kind==='chest'||it.kind==='grave'||it.kind==='shrine'?0:bob));}ctx.globalAlpha=1;}
+ drawTG(T,sp);
  for(const t of tele){const[px,py]=sp(t.x,t.y);ctx.fillStyle=t.chill?`rgba(150,220,255,${.2+.14*Math.sin(T*6)})`:`rgba(255,70,40,${.22+.14*Math.sin(T*6)})`;ctx.fillRect(px,py,TILE,TILE);ctx.strokeStyle=t.chill?'rgba(200,240,255,.9)':'rgba(255,140,70,.9)';ctx.lineWidth=K;ctx.strokeRect(px+K,py+K,TILE-2*K,TILE-2*K);}
  for(const e of enemies){if(e.dead||!vis[idx(e.x,e.y)])continue;const warn=e.charge?e.charge:e.fuse?[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([a,b])=>[e.x+a,e.y+b]):null;if(!warn)continue;for(const[x,y]of warn){const[px,py]=sp(x,y);ctx.fillStyle=`rgba(255,${e.fuse?140:60},40,${.2+.15*Math.sin(T*9)})`;ctx.fillRect(px,py,TILE,TILE);ctx.strokeStyle=e.fuse?'#ffb040':'#ff5a5a';ctx.lineWidth=Math.max(1,K*.7);ctx.strokeRect(px+K,py+K,TILE-2*K,TILE-2*K);}}
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=idx(x,y);if(seen[k]&&!vis[k]){const[px,py]=sp(x,y);ctx.fillStyle='rgba(3,2,8,.55)';ctx.fillRect(px,py,TILE,TILE);}}
- corpses=corpses.filter(c=>{if(c.delay>0){c.delay-=dt;return true;}c.t+=dt;return c.t<.5;});
- for(const c of corpses){if(c.delay>0)continue;const f=c.t/.5,[px,py]=sp(c.dx,c.dy);ctx.globalAlpha=1-f;sprite(c.spr,px,py+Math.round(f*TILE*.25),c.sc,c.flip,f<.25?SPRW:SPR);ctx.globalAlpha=1;}
+ corpses=corpses.filter(c=>{if(c.delay>0){c.delay-=dt;return true;}c.t+=dt;return c.t<.62;});
+ for(const c of corpses){if(c.delay>0)continue;const[px,py]=sp(c.dx,c.dy);drawShatter(c,px,py);}
  const ents=enemies.filter(e=>!e.dead&&vis[idx(e.x,e.y)]);const order=[...ents];if(!dead)order.push(P);order.sort((a,b)=>a.dy-b.dy);
  const over=[];
  for(const o of order){if(o===P){drawPlayer(camX,camY);drawFoeHint(dt,camX,camY);continue;}const e=o;let ox=0,oy=0;
@@ -113,6 +142,7 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
    if(Math.random()<.7)parts.push({x:wx+rnd(-.08,.08),y:wy+rnd(-.08,.08),vx:rnd(-.4,.4),vy:rnd(-.6,.1),life:rnd(.15,.3),color:col,delay:0});}}
  fx=fx.filter(f=>{if(f.delay>0){f.delay-=dt;return true;}f.life-=dt;return f.life>0;});
  for(const f of fx){if(f.delay>0)continue;const a=f.life/f.max;
+  if(f.type==='lvup'){drawLvUp(f,a,sp);continue;}if(f.type==='chest'){drawChestOpen(f,a,sp);continue;}
   if(f.type==='ring'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.color;ctx.globalAlpha=a;ctx.lineWidth=K*(1+2*a);ctx.beginPath();ctx.arc((f.x+.5)*TILE-camX,(f.y+.5)*TILE-camY,f.r*TILE*(1-a*.65),0,6.283);ctx.stroke();ctx.restore();}
   else if(f.type==='zap'||f.type==='bolt'){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#fff6a0';ctx.globalAlpha=a;ctx.lineWidth=Math.max(1,K*1.1);ctx.beginPath();const ax=f.type==='bolt'?(f.x+.5)*TILE-camX:(f.x0+.5)*TILE-camX,ay=f.type==='bolt'?-10:(f.y0+.5)*TILE-camY,bx=f.type==='bolt'?ax:(f.x1+.5)*TILE-camX,by=f.type==='bolt'?(f.y+.5)*TILE-camY:(f.y1+.5)*TILE-camY;ctx.moveTo(ax,ay);const sd=f.seed||f.x*13.7;for(let i=1;i<7;i++){const t=i/7,j=Math.sin(sd+i*12.9898)*TILE*.22;ctx.lineTo(ax+(bx-ax)*t+j,ay+(by-ay)*t-j*.5);}ctx.lineTo(bx,by);ctx.stroke();ctx.lineWidth=K*3;ctx.globalAlpha=a*.25;ctx.stroke();ctx.restore();}
   else if(f.type==='cloud'){ctx.save();for(let i=0;i<7;i++){const an=i*.9+f.x,rr=f.r*TILE*(.35+.12*(i%3))*(1.25-a*.25);const cx=(f.x+.5)*TILE-camX+Math.cos(an)*f.r*TILE*.45,cy=(f.y+.5)*TILE-camY+Math.sin(an)*f.r*TILE*.35;ctx.globalAlpha=.28*a;ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(cx,cy,rr,0,6.283);ctx.fill();}ctx.restore();}
@@ -142,14 +172,14 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
   let n=0;const pw=Math.max(8,Math.floor(TILE/3.4));ctx.font=`700 ${Math.round(pw*.8)}px 'Hahmlet',serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   for(const k of['burn','poison','chill','bleed','shock']){const v=e.st[k];if(!v)continue;const bx=px+(n%3)*pw+K,by=py-5*K-pw*(1+Math.floor(n/3));ctx.fillStyle='#000a';ctx.fillRect(bx-1,by-1,pw+1,pw+1);ctx.fillStyle=STC[k];ctx.fillRect(bx,by,pw-1,pw-1);ctx.fillStyle='#120e18';ctx.fillText(v>99?'99':v,bx+pw/2,by+pw/2+1);n++;}
   {const md=Math.abs(e.x-P.x)+Math.abs(e.y-P.y);if(e.alertT>0)e.alertT-=dt;let ic=-1;
-   if(e.st.stun)ic=3;else if(e.st.frozen)ic=4;
+   if(e.st.stun)ic=3;else if(e.st.frozen)ic=4;else if(e.tg&&!dead)ic=0;
    else if(!dead&&e.alert&&e.ai!=='bomb'&&md===1)ic=9;
    else if(!dead&&e.alert&&e.range&&md<=e.range&&los(e.x,e.y,P.x,P.y))ic=8;
    else if(e.alertT>0)ic=0;else if(e.boss&&e.ph2)ic=5;else if(!e.alert&&!e.boss)ic=2;else if(e.elite)ic=6;
    if(ic>=0){const s2=Math.max(1,Math.round(K*.5)),scB=sprSc(e.spr),bob=ic===2?Math.round(Math.sin(T*2+e.x)*s2):ic===9||ic===8?0:Math.round(Math.sin(T*5+e.x)*s2*.6);
     /* 적 칸 오른쪽 위 모서리에 붙여 어느 적의 표시인지 분명하게 */
     const cx=px+Math.round(TILE*(scB>1?scB*.8:.8)),by2=py+Math.round(TILE*.42)+bob;
-    ctx.globalAlpha=ic===0?Math.min(1,e.alertT*3):1;ohIcon(ic,cx,by2,s2);ctx.globalAlpha=1;}}}
+    ctx.globalAlpha=ic===0&&!e.tg?Math.min(1,e.alertT*3):1;ohIcon(ic,cx,by2,s2);ctx.globalAlpha=1;}}}
  const boss=ents.find(e=>e.boss);if(boss!==undefined!==bossUI){bossUI=!!boss;document.body.classList.toggle('bossfight',bossUI);}
  if(boss){const mobB=W/DPR<620,bw=Math.round(Math.min(W*(mobB?.9:.56),560*DPR)),bh=Math.round((mobB?9:11)*DPR),bx=Math.round((W-bw)/2),by=Math.round((mobB?30:34)*DPR),fr=boss.hp/boss.maxHp;
   if(!bossGhost||bossGhost<fr)bossGhost=fr;else bossGhost=Math.max(fr,bossGhost-dt*.35);

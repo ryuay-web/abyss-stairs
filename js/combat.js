@@ -66,7 +66,7 @@ function kill(e){
 function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
-function gainXP(x){x=Math.round(x*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
+function gainXP(x){x=Math.round(x*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
 function healP(n,show=true){n=Math.round(n*(1+.1*rt('light')));const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;
@@ -152,7 +152,7 @@ function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
    log(`작은 제단 — ${(CT.SHRINE||{})[k]||'축복'}`,'gold');metaFind('egg_shrine');}
   else if(it.kind==='grave'){const G=BAL.egg.grave,g=it.g||{};metaFind('egg_grave');let got;if(Math.random()<G.potion){P.pot.hp++;got='회복약 1개';}else{gainStone(G.stone,'egg');got=`심연석 ${G.stone}`;}
    pending.push({t:'note',grave:g,got});}
-  else{pending.push('chest');log('보물상자를 열었다','gold');burst(P.x,P.y,'#f2c14e',18,3,1);lightAt(P.x,P.y,3,'#ffd36a',.6);if(Math.random()<.3){dropWeapon(P.x,P.y,0);log('상자 안에 무기가 들어 있었다','gold');}}}
+  else{addFx({type:'chest',x:it.x,y:it.y,life:.9,delay:0});chestHold=performance.now()+560;pending.push('chest');log('보물상자를 열었다','gold');burst(P.x,P.y,'#f2c14e',18,3,1);lightAt(P.x,P.y,3,'#ffd36a',.6);if(Math.random()<.3){dropWeapon(P.x,P.y,0);log('상자 안에 무기가 들어 있었다','gold');}}}
  if(P.x===stairs.x&&P.y===stairs.y&&!stairHint){stairHint=true;log(stairsLocked?'계단이 봉인되어 있다. 보스를 쓰러뜨려야 한다.':(isMobile()?'계단 발견 — 「내려가기」를 누르세요':'계단 발견 — Enter 또는 내려가기'),'floor');}}
 function adjDoor(){return bossDoors.find(d=>Math.abs(d.x-P.x)+Math.abs(d.y-P.y)===1);}
 function openBossDoor(){if(!P||dead||modalOpen)return false;const d=adjDoor();if(!d)return false;if(bossState!=='closed'){log('문이 봉인되어 있다','dim');sfx('deny');return true;}

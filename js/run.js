@@ -35,7 +35,7 @@ function foeAlert(){const fs=visFoes();if(!fs.length)return;fs.sort((a,b)=>cheb(
  for(const f of fs){if(!f.alertT||f.alertT<=0)f.alertT=1.4;}foeHint={t:2.4,list:fs.slice(0,3).map(f=>f)};
  log(`적 발견 — ${DIRN(e.x-P.x,e.y-P.y)} ${d}칸 · ${e.name}${fs.length>1?` 외 ${fs.length-1}`:''}`,'warn');sfx('trap');}
 function stopTravel(){if(travel){clearInterval(travel.h);travel=null;}const b=$('bExplore');if(b)b.classList.remove('on');}
-const knownDanger=(x,y)=>{const t=trapAt(x,y);return(t&&!t.hidden)||haz.has(idx(x,y));};
+const knownDanger=(x,y)=>{const t=trapAt(x,y);return(t&&!t.hidden)||haz.has(idx(x,y))||tgDanger(x,y);};
 /* 달아오른 화염 분사구: 다음 걸음에 자기 칸 + 상하좌우를 태움 */
 const ventHot=(x,y)=>traps.some(t=>t.type==='vent'&&t.hot&&!t.hidden&&Math.abs(t.x-x)+Math.abs(t.y-y)<=1);
 function nextStep(goal){const N=MW*MH,prev=new Int32Array(N).fill(-1),q=new Int32Array(N),s=idx(P.x,P.y);prev[s]=s;let h=0,t=0;q[t++]=s;
@@ -232,8 +232,8 @@ function enemyPhase(){bfs();
   if(s.shock>0)s.shock--;
   if(s.chill>0&&++s.cT>=2){s.cT=0;s.chill--;}
   if(s.simm>0)s.simm--;
-  if(s.stun>0){s.stun--;continue;}
-  if(s.frozen>0){s.frozen--;continue;}
+  if(s.stun>0){s.stun--;tgCancel(e);continue;}
+  if(s.frozen>0){s.frozen--;tgCancel(e);continue;}
   if(s.fimm>0)s.fimm--;
   act(e);
   if(s.bleed>0)s.bleed--;}
@@ -252,6 +252,7 @@ function act(e){const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y),c=cheb(e.x,e.y,P.x,P
  if(!e.alert){if(Math.random()<.3)stepRandom(e);return;}
  e.tc++;
  if(hasTr(e,'blink')&&e.tc%4===0&&d>2){const spots=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[P.x+a,P.y+b]).filter(([x,y])=>!occ(x,y,e));if(spots.length){const[x,y]=pick(spots);burst(e.x,e.y,'#b86cff',10,2);e.x=e.dx=x;e.y=e.dy=y;burst(x,y,'#b86cff',10,2);ft(x,y,'순간이동','#b86cff');return;}}
+ if(tgAct(e,d,c))return;
  switch(e.ai){
   case'bomb':if(e.fuse){e.fuse=0;ft(e.x,e.y,'펑!','#ff8a3a',true);e.hp=0;kill(e);return;}if(c<=1){e.fuse=1;ft(e.x,e.y,'치익…','#ffb040');sfx('trap');return;}break;
   case'thief':if(e.stolen.length){stepAway(e);stepAway(e);return;}if(d===1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};const k=P.pot.hp>0?'hp':P.pot.mp>0?'mp':null;if(k){P.pot[k]--;e.stolen.push(k);ft(P.x,P.y,'물약 도난!','#ffd23a',true);log(`${e.name}이(가) ${k==='hp'?'회복약':'마나약'}을 훔쳐 달아난다!`,'warn');sfx('pick');return;}enemyMelee(e);return;}break;
