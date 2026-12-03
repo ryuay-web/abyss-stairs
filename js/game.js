@@ -406,7 +406,7 @@ function react(e,k){if(reacting||e.dead)return;const s=e.st;reacting=true;
  else if(k==='shock'&&s.frozen){s.frozen+=1;s.shock+=2;ft(e.x,e.y,'초전도!','#d9f4ff',true);zapfx(e.x,e.y-1,e.x,e.y);sfx('react');onReact();}
  else if(k==='shock'&&s.poison>=3&&!e.corroded){e.corroded=true;e.def=Math.max(0,e.def-2);ft(e.x,e.y,'부식!','#b5f07a',true);sfx('react');onReact();}
  }finally{reacting=false;}}
-function dmgEnemy(e,d,color,big=false){if(e.dead)return 0;d=Math.max(1,Math.round(d));e.hp-=d;e.flash=.12;e.flashD=fxDelay;e.hitT=.18;e.hitD=fxDelay;const dx=e.x-P.x,dy=e.y-P.y,m=Math.hypot(dx,dy)||1;e.kx=dx/m;e.ky=dy/m;ft(e.x,e.y,d,color,big);if(e.dormant)wake(e);if(e.hp<=0)kill(e);return d;}
+function dmgEnemy(e,d,color,big=false){if(e.dead)return 0;d=Math.max(1,Math.round(d));e.hp-=d;e.flash=.12;e.flashD=fxDelay;e.hitT=.18;e.hitD=fxDelay;const dx=e.x-P.x,dy=e.y-P.y,m=Math.hypot(dx,dy)||1;e.kx=dx/m;e.ky=dy/m;ft(e.x,e.y,d,color,big);if(e.dormant)wake(e);if(e.hp<=0)kill(e);else if(e.boss&&!e.ph2&&e.hp<=e.maxHp*.5)bossPhase2(e);return d;}
 function hitEnemy(e,raw,o={}){
  if(!e||e.dead)return 0;
  if(e.ai==='phase'&&o.melee&&Math.random()<.3){ft(e.x,e.y,'회피','#c9c2d6');return 0;}
@@ -439,7 +439,7 @@ function legendThunder(t){if(P.weapon.spec!=='thunder'||!t||t.dead||Math.random(
 function spawnNear(type,x,y,opts={}){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2],[-2,0],[0,-2]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!enemyAt(nx,ny)&&!(nx===P.x&&ny===P.y)){const m=makeEnemy(type,nx,ny);Object.assign(m,opts);m.alert=true;m.dormant=false;enemies.push(m);burst(nx,ny,'#b06ce0',10,2,1);return m;}}return null;}
 function kill(e){
  if(e.dead)return;
- if(e.kind==='king'&&e.revives>0){e.revives--;e.hp=Math.round(e.maxHp*.5);ring(e.x,e.y,2,'#f8d455');burst(e.x,e.y,'#f8d455',30,4,1);banner(e.name+' 부활',e.revives?'한 번 더 되살아날 수 있다':'더는 되살아나지 못한다','#f8d455');log(`${e.name}이(가) 되살아났다!`,'warn');return;}
+ if(e.kind==='king'&&e.revives>0){e.revives--;if(e.ph2&&e.evo)for(let i=0;i<2;i++)spawnNear('skel',e.x,e.y,{summoned:true});e.ph2=false;e.hp=Math.round(e.maxHp*.5);ring(e.x,e.y,2,'#f8d455');burst(e.x,e.y,'#f8d455',30,4,1);banner(e.name+' 부활',e.revives?'한 번 더 되살아날 수 있다':'더는 되살아나지 못한다','#f8d455');log(`${e.name}이(가) 되살아났다!`,'warn');return;}
  e.dead=true;P.kills++;sfx('kill');burst(e.x,e.y,e.boss?'#ff4a3a':'#e8e0f0',e.boss?34:12,3.5);
  corpses.push({spr:e.dormant?'chest':e.spr,dx:e.dx,dy:e.dy,t:0,delay:fxDelay,flip:e.x>P.x,sc:sprSc(e.dormant?'chest':e.spr)});
  const st=e.st,w=P.weapon,summoned=e.summoned;
@@ -801,19 +801,30 @@ function act(e){const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y),c=cheb(e.x,e.y,P.x,P
 function enemyMelee(e,mul=1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};fxDelay=.09;const dl=hurtPlayer(enemyDmg(e,mul),e);onEnemyHit(e,dl);fxDelay=0;}
 function enemyShoot(e,mul=1){const ang=Math.atan2(P.y-e.y,P.x-e.x),dd=Math.hypot(P.x-e.x,P.y-e.y),draw=e.proj==='arrow'?.14:.08,dur=.07+dd*.04;
  e.anim={kind:e.proj==='arrow'?'bow':'cast',ang,t:0,dur:.3};proj(e.x,e.y,P.x,P.y,e.proj||'efire',dur,draw);fxDelay=draw+dur;const dl=hurtPlayer(enemyDmg(e,mul),e);onEnemyHit(e,dl);fxDelay=0;}
+
+/* ================= 보스 2페이즈 ================= */
+function bossPhase2(e){e.ph2=true;e.atk=Math.round(e.atk*(e.evo?1.15:1.1));const L=(CT.BOSS_P2||{})[e.spr]||{};
+ shake=Math.max(shake,1.6);flash(L.c||'#ff3a2a',.55);ring(e.x,e.y,3,L.c||'#ff5a3a');burst(e.x,e.y,L.c||'#ff5a3a',50,6,1);sfx('boom');
+ log(`${e.name} — 「${L.line||'...'}」`,'warn');if(e.kind==='king'&&e.evo)e.revives+=0;
+ const el=$('bossP2');if(!el)return;const art=(CT.BOSS_P2_ART||[]).includes(e.spr)?AS(`assets/boss/${e.spr}_p2.webp`):(window.BOSSIMG||{})[e.spr]||'';
+ $('p2Img').src=art;el.classList.toggle('raw',!(CT.BOSS_P2_ART||[]).includes(e.spr));el.style.setProperty('--c',L.c||'#ff3a2a');$('p2Name').textContent=e.name+(e.evo?' · 진화체':'');$('p2Line').textContent=L.line||'';$('p2Sub').textContent=e.evo?'2페이즈 — 패턴이 바뀐다':'2페이즈 — 공격이 거세진다';
+ const wasOpen=modalOpen;modalOpen=true;el.classList.remove('on','out');void el.offsetWidth;el.classList.add('on');
+ const done=()=>{if(!el.classList.contains('on'))return;clearTimeout(el._t);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');if(!wasOpen){modalOpen=false;MK={};}updateUI&&updateUI();},260);};
+ MK={enter:done,esc:done};el.onclick=done;el._t=setTimeout(done,1900);}
 function bossAct(e,d){if(!e.alert)return;e.tc++;const live=enemies.filter(x=>!x.dead).length;
  switch(e.kind){
   case'lord':
-   if(e.tc%4===0&&d<=8){const cs=[[P.x,P.y]];if(e.evo){const o=pick([[3,0],[-3,0],[0,3],[0,-3]]);cs.push([P.x+o[0],P.y+o[1]]);}for(const[cx,cy]of cs)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(walk(cx+a,cy+b)&&!tele.some(t=>t.x===cx+a&&t.y===cy+b))tele.push({x:cx+a,y:cy+b,dmg:Math.round(e.atk*1.6),src:'화염진'});log(e.evo?'화염왕이 두 곳에 화염진을 그린다 — 피하라!':'군주가 발밑에 화염진을 그린다 — 피하라!','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}
-   if(e.tc%6===3&&live<12){let n=0;for(let i=0;i<2;i++)if(spawnNear(pick(['skel','archer']),e.x,e.y,{summoned:true}))n++;if(n){log('군주가 망자를 불러냈다','warn');return;}}break;
+   if(e.tc%(e.ph2?3:4)===0&&d<=8){const cs=[[P.x,P.y]];if(e.evo){const os=[[3,0],[-3,0],[0,3],[0,-3]].sort(()=>Math.random()-.5);cs.push([P.x+os[0][0],P.y+os[0][1]]);if(e.ph2)cs.push([P.x+os[1][0],P.y+os[1][1]]);}for(const[cx,cy]of cs)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(walk(cx+a,cy+b)&&!tele.some(t=>t.x===cx+a&&t.y===cy+b))tele.push({x:cx+a,y:cy+b,dmg:Math.round(e.atk*1.6),src:'화염진'});log(e.evo?'화염왕이 두 곳에 화염진을 그린다 — 피하라!':'군주가 발밑에 화염진을 그린다 — 피하라!','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}
+   if(e.tc%6===3&&live<12){let n=0;for(let i=0;i<2;i++)if(spawnNear(pick(e.ph2&&e.evo?['imp','imp','skel']:['skel','archer']),e.x,e.y,{summoned:true}))n++;if(n){log('군주가 망자를 불러냈다','warn');return;}}break;
   case'queen':
-   if(e.tc%4===0&&d<=8){let n=0;for(let i=0;i<20&&n<(e.evo?5:3);i++){const x=P.x+ri(-2,2),y=P.y+ri(-2,2);if(walk(x,y)&&!(x===P.x&&y===P.y)&&!trapAt(x,y)&&!enemyAt(x,y)){traps.push({x,y,type:'web',hidden:false,cd:0,hot:false,fx:0});n++;}}log('여왕이 거미줄을 뿌렸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}
-   if(e.tc%5===2&&live<12){for(let i=0;i<(e.evo?3:2);i++)spawnNear('spider',e.x,e.y,{summoned:true});log('새끼 거미들이 쏟아져 나온다','warn');return;}break;
+   if(e.tc%4===0&&d<=8){let n=0;if(e.ph2&&e.evo)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const x=P.x+a,y=P.y+b;if(walk(x,y)&&Math.random()<.35&&!haz.has(idx(x,y)))haz.set(idx(x,y),{type:'gas',life:5});}
+   for(let i=0;i<30&&n<(e.evo?(e.ph2?8:5):3);i++){const x=P.x+ri(-2,2),y=P.y+ri(-2,2);if(walk(x,y)&&!(x===P.x&&y===P.y)&&!trapAt(x,y)&&!enemyAt(x,y)){traps.push({x,y,type:'web',hidden:false,cd:0,hot:false,fx:0});n++;}}log('여왕이 거미줄을 뿌렸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}
+   if(e.tc%5===2&&live<12){for(let i=0;i<(e.evo?(e.ph2?4:3):2);i++)spawnNear('spider',e.x,e.y,{summoned:true});log('새끼 거미들이 쏟아져 나온다','warn');return;}break;
   case'giant':
-   e.acc=!e.acc;if(!e.acc&&d>1)return;
-   if(e.tc%3===0){const rr=e.evo?3:2;for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b++)if(walk(e.x+a,e.y+b)&&!(a===0&&b===0))tele.push({x:e.x+a,y:e.y+b,dmg:Math.round(e.atk*1.4),chill:2,src:'냉기 폭발'});log(e.evo?'거신이 냉기를 모은다 — 3칸 밖으로 피하라!':'거인이 냉기를 모은다 — 2칸 밖으로 피하라!','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;
+   e.acc=!e.acc;if(!e.acc&&d>1&&!(e.ph2&&e.evo))return;
+   if(e.tc%(e.ph2&&e.evo?2:3)===0){const rr=e.evo?3:2;for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b++)if(walk(e.x+a,e.y+b)&&!(a===0&&b===0))tele.push({x:e.x+a,y:e.y+b,dmg:Math.round(e.atk*1.4),chill:2,src:'냉기 폭발'});log(e.evo?'거신이 냉기를 모은다 — 3칸 밖으로 피하라!':'거인이 냉기를 모은다 — 2칸 밖으로 피하라!','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;
   case'king':
-   if(e.tc%5===0&&live<13){for(let i=0;i<(e.evo?4:3);i++)spawnNear(pick(['skel','archer','spear']),e.x,e.y,{summoned:true});log('해골 왕이 군단을 불러낸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;}
+   if(e.tc%5===0&&live<14){for(let i=0;i<(e.evo?(e.ph2?6:4):3);i++)spawnNear(pick(['skel','archer','spear']),e.x,e.y,{summoned:true});log('해골 왕이 군단을 불러낸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;}
  if(d===1){enemyMelee(e,1.2);return;}
  if(e.range&&d<=e.range&&los(e.x,e.y,P.x,P.y)&&Math.random()<.6){enemyShoot(e);return;}
  stepToward(e);}
@@ -888,7 +899,7 @@ function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>
  $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;}
 
 /* ================= 안내 ================= */
-const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>C</kbd><span>도감 · 특전</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
+const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>7</kbd><span>각성 스킬 (주 계열 III단계)</span><kbd>R</kbd><span>카드 다시 뽑기 (상점 강화)</span><kbd>C</kbd><span>도감</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
 <div class="hsec">계열 공명 · 직업</div><div class="legend wide"><div><span>카드마다 계열이 있습니다. 같은 계열을 <b>2·4·7·10장</b> 모으면 공명 I~IV단계</span></div><div><span>단계마다 계열 효과 2종 + 그 계열 스킬 위력 +12%</span></div><div><span>가장 깊은 계열이 직업이 되고, 단계가 오르면 승급 (최대 HP +6)</span></div><div><span>IV단계 = 마스터 고유 효과. 특정 계열 조합은 <b>히든 직업</b>, 조건을 채우면 <b>히든 계열</b></span></div></div><div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 턴 8%씩 줄어듦</div><div>빙결·기절 후 3턴 면역 — 무한 빙결 불가</div></div>
 <div class="hsec">상태이상 · 원소 반응</div><div class="legend">${Object.keys(STC).map(k=>`<div><span class="dot" style="background:${STC[k]}"></span><span><b>${STN[k]}</b> ${{burn:'매 턴 스택만큼 피해',poison:'매 턴 스택만큼, 천천히 감소',chill:'3스택이면 빙결',bleed:'움직일 때마다 피해',shock:'받는 피해 스택당 +8%'}[k]}</span></div>`).join('')}<div><b>증발</b>&nbsp;화상+냉기 → 큰 폭발</div><div><b>점화</b>&nbsp;독 3+에 화상 → 주변 폭발</div><div><b>초전도</b>&nbsp;빙결에 감전 → 빙결 연장</div><div><b>부식</b>&nbsp;독 3+에 감전 → 방어 -2</div><div><b>스킬 연계</b>&nbsp;다른 스킬을 2턴 안에 이어 쓰면 단계당 +15%</div></div>
 <div class="hsec">함정 · 지형</div><div class="legend">${Object.values(TRAPS).map(t=>`<div><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}${['lava','mire','frost'].map(k=>`<div><b>${HAZ[k].n}</b>&nbsp;${HAZ[k].d}</div>`).join('')}</div>
@@ -1048,7 +1059,7 @@ function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF
 function renderTitle(){const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
  const sub={cont:SV?`B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}턴`:'저장된 도전 없음',start:SV?'진행 중인 도전은 사라집니다':'새로운 도전',codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',shop:`심연석 ${(META.stone||0).toLocaleString()}`};
  $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${a==='cont'&&!SV?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
- $('tFoot').innerHTML=`최고 기록 <b>${best?'B'+best:'—'}</b> · 도전 ${META.runs||0}회 · v7`;
+ $('tFoot').innerHTML=`최고 기록 <b>${best?'B'+best:'—'}</b> · 도전 ${META.runs||0}회 · v8`;
  $('tConfirm').classList.toggle('on',tConfirm);}
 function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
  if(a==='cont'){if(!tSV){titleToast('저장된 도전이 없습니다');sfx('deny');renderTitle();return;}hideTitle();resumeRun();}
@@ -1341,5 +1352,5 @@ document.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdow
 cv.addEventListener('pointerdown',ev=>{if(!P||modalOpen)return;$('side').classList.remove('open');const[tx,ty]=tileAt(ev);{const dd=adjDoor();if(dd&&dd.x===tx&&dd.y===ty&&bossState==='closed'){openBossDoor();return;}}if(travel){stopTravel();return;}const dx=tx-P.x,dy=ty-P.y;if(cheb(tx,ty,P.x,P.y)>1&&tx>=0&&ty>=0&&tx<MW&&ty<MH&&seen[idx(tx,ty)]&&walk(tx,ty)&&!enemyAt(tx,ty)&&!visFoes().length){startTravel('go',tx,ty);return;}if(!dx&&!dy){if(P.x===stairs.x&&P.y===stairs.y)descend();else waitTurn();return;}if(Math.abs(dx)>=Math.abs(dy))tryMove(Math.sign(dx),0);else tryMove(0,Math.sign(dy));});
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(stage);
 resize();requestAnimationFrame(draw);showTitle();renderLog();
-window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},get pending(){return pending},get META(){return META},showShop,gainStone,renderShop,castAwk,AWK,showPromo,makeCode,readCode,mergeMeta,showExport,showImport,showCodex,showTitle,titleAct,titleOn,nextStep,visFoes,skCost,adjDoor,usePot,isFront,get SK(){return SK},get CARD_SCH(){return CARD_SCH},get turn(){return turn},openNext,jobName,rt:k=>rt(k),rc:k=>rc(k),checkJobs,saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
+window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},get pending(){return pending},get META(){return META},bossPhase2,dmgE:(e,d)=>dmgEnemy(e,d,"#fff"),showShop,gainStone,renderShop,castAwk,AWK,showPromo,makeCode,readCode,mergeMeta,showExport,showImport,showCodex,showTitle,titleAct,titleOn,nextStep,visFoes,skCost,adjDoor,usePot,isFront,get SK(){return SK},get CARD_SCH(){return CARD_SCH},get turn(){return turn},openNext,jobName,rt:k=>rt(k),rc:k=>rc(k),checkJobs,saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
 }

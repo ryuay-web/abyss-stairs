@@ -102,6 +102,20 @@ window.ABYSS_CONTENT = {
   PROMOTE: { hp: 6, heal: 0.25 },
 
 
+  /* 보스 2페이즈 (체력 50%): 대사·색. 진화체는 패턴도 바뀜 */
+  BOSS_P2: {
+    lord:   { line: '고작 이 정도로 심연을 넘보는가.', c: '#ff5a2a' },
+    lord2:  { line: '이 심연째로 불태워 주마.', c: '#ff7a1a' },
+    queen:  { line: '아이들아, 저것을 둘러싸라.', c: '#9be36a' },
+    queen2: { line: '내 아이들아, 먹어 치워라.', c: '#b6ff3a' },
+    giant:  { line: '움직이지 마라. 곧 멈출 테니.', c: '#8fe0ff' },
+    giant2: { line: '얼어붙어라. 영원히.', c: '#bfefff' },
+    king:   { line: '일어나라, 나의 병사들이여.', c: '#c8a0ff' },
+    king2:  { line: '죽음은 나의 신하일 뿐.', c: '#b07cff' }
+  },
+  /* 2페이즈 전용 일러스트가 있는 보스 (assets/boss/<spr>_p2.webp). 없으면 기존 일러스트에 색 효과 */
+  BOSS_P2_ART: [],
+
   /* ===== 상점 (심연석) =====
    * cat: stat 능력치 / eff 효과 / bless 가호 / once 1회성 / card 비전서(상점 해금 카드)
    * cost: 단계별 가격 배열(max = 길이). req: 앞 노드 id (1단계 이상 보유 시 열림)
