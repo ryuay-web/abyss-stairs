@@ -65,7 +65,11 @@ window.ABYSS_BAL = {
   /* 이스터에그: 낡은 쪽지(층당 확률, B1은 확정), 작은 제단(B2~), 이전 도전의 흔적(그 층에서 쓰러진 기록이 있을 때) */
   egg: { noteRate: 0.35, shrineRate: 0.06, shrineFrom: 2,
          shrine: { heal: 0.25, mp: 0.40, shield: 0.15 },
-         grave: { potion: 0.5, stone: 2, recent: 3 } },
+         grave: { potion: 0.5, stone: 2, recent: 3 },
+         /* 2차: 작은 축복(층당 최대 1) · 특수 NPC(층당 최대 1) · 보스 공략 메모 */
+         bless: { rate: 0.30, rateDeep: 0.20, deepFrom: 11, candle: 0.5, tomb: 0.20, coin: 3, well: 0.5, statue: 0.5, cloak: 0.5 },
+         npc: { rate: 0.12, from: 2, monkBelow: 0.5, monk: 0.30, guideFrom: 3 },
+         bossMemo: { rate: 0.5 } },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

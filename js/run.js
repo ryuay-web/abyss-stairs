@@ -83,7 +83,7 @@ function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;if(vis
 function toggleExplore(){if(travel&&travel.mode==='explore'){stopTravel();return;}startTravel('explore');}
 function waitTurn(){if(!canAct())return;search();endTurn();}
 function usePot(k){if(!canAct())return;const st=S();if(P.pot[k]<=0){log(k==='hp'?'회복약이 없다':'마나약이 없다','dim');sfx('deny');return;}
- if(k==='hp'){if(P.hp>=st.maxHp&&!P.pst.burn&&!P.pst.poison&&!P.pst.bleed){log('HP가 가득 차 있다','dim');return;}P.pot.hp--;P.potUsed=true;healP(Math.round(st.maxHp*(P.potBoost?BAL.heal.potionSkilled:BAL.heal.potion)));P.pst.burn=0;P.pst.bleed=0;P.pst.poison=Math.floor(P.pst.poison/2);burst(P.x,P.y,'#7be36a',12,2,1);}
+ if(k==='hp'){if(P.hp>=st.maxHp&&!P.pst.burn&&!P.pst.poison&&!P.pst.bleed){log('HP가 가득 차 있다','dim');return;}P.pot.hp--;P.potUsed=true;healP(Math.round(st.maxHp*(P.potBoost?BAL.heal.potionSkilled:BAL.heal.potion)*(P.eggPot?1+BAL.egg.bless.statue:1)));if(P.eggPot){P.eggPot=0;ft(P.x,P.y,'성상','#ffd36a');}P.pst.burn=0;P.pst.bleed=0;P.pst.poison=Math.floor(P.pst.poison/2);burst(P.x,P.y,'#7be36a',12,2,1);}
  else{if(P.mp>=st.maxMp){log('MP가 가득 차 있다','dim');return;}P.pot.mp--;P.potUsed=true;P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*BAL.heal.mpPotion));ft(P.x,P.y,'MP','#6aa3ff');burst(P.x,P.y,'#6aa3ff',12,2,1);}
  sfx('pick');endTurn();}
 function nearestVisible(){let b=null,bd=1e9;for(const e of enemies){if(e.dead||e.dormant||!vis[idx(e.x,e.y)])continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;b=e;}}return b;}

@@ -43,7 +43,10 @@ function openNext(){if(modalOpen||dead||!pending.length)return;
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
 /* 이스터에그 쪽지·흔적: 읽고 닫는 작은 창 */
 function showNote(p){const done=()=>closeModal();sfx('card');
- const body=p.grave?`<h2>이전 도전의 흔적</h2><p class="sub">B${floor}에서 ${p.grave.c?esc(p.grave.c)+'에게 ':''}쓰러진 ${esc(p.grave.job||'모험가')}${p.grave.lv?' (레벨 '+p.grave.lv+')':''}의 자리다. 낯익은 장비가 흩어져 있다.</p><p class="notep">남은 것을 챙겼다 — <b>${esc(p.got||'')}</b></p>`
+ const E=p.egg&&(CT.EGG||{})[p.egg],M=p.memo&&(CT.BOSS_MEMO||{})[p.memo];
+ const body=E?`<h2>${esc(E.n)}</h2><p class="notep">${esc(E.t)}</p><p class="sub">${E.npc?'말을 마치고 어둠 속으로 사라졌다':'조사했다'} — <b>${esc(E.got)}</b></p>`
+  :M?`<h2>${esc(M.n)}</h2><p class="notep">${esc(M.t)}</p><p class="sub">이 구간의 주인 — ${esc(nextBoss().n)}${M.hint?` · ${esc(M.hint)}`:''}</p>`
+  :p.grave?`<h2>이전 도전의 흔적</h2><p class="sub">B${floor}에서 ${p.grave.c?esc(p.grave.c)+'에게 ':''}쓰러진 ${esc(p.grave.job||'모험가')}${p.grave.lv?' (레벨 '+p.grave.lv+')':''}의 자리다. 낯익은 장비가 흩어져 있다.</p><p class="notep">남은 것을 챙겼다 — <b>${esc(p.got||'')}</b></p>`
   :`<h2>낡은 쪽지</h2><p class="notep">${esc(((CT.NOTES||[])[p.i]||{}).t||'')}</p><p class="sub">${((CT.NOTES||[])[p.i]||{}).hint?'누군가 남긴 조언이다.':'누군가 남긴 기록이다.'} 쪽지 ${Object.keys(META.found).filter(k=>k.startsWith('note_')).length}/${(CT.NOTES||[]).length}</p>`;
  openModal(body+`<div class="mrow"><button class="btn pri" id="nOk">닫기 (Enter)</button></div>`,{esc:done,enter:done});$('nOk').onclick=done;}
 function showChoice(src,keep){let ids=src==='start'?roll(META.perks.deep10?4:3,true):roll(3,false,src==='chest'?P.chestLuck:0);if(!ids.length){openNext();return;}

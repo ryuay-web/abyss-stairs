@@ -74,6 +74,8 @@ function hurtPlayer(d,src,cause){
  if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade){lastDodge=true;ft(P.x,P.y,'회피','#9ff0d0');if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
  if((P.invul||0)>0){ft(P.x,P.y,'불괴','#7cc7ff');return 0;}
  if(src&&P.bossFight)P.bossHit=true;
+ /* 이스터에그 축복: 마지막 촛불(다음 피해 절반) · 따뜻한 망토(층 첫 함정·지형 피해 절반) */
+ if(P.eggCut){d*=1-BAL.egg.bless.candle;P.eggCut=0;ft(P.x,P.y,'촛불','#ffd36a');}else if(P.envCut&&!src&&cause!=='가시 반사'){d*=1-BAL.egg.bless.cloak;P.envCut=0;ft(P.x,P.y,'망토','#ffb08a');}
  let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
  if(P.shield>0){const a=Math.min(P.shield,dmg);P.shield-=a;dmg-=a;if(a)ft(P.x,P.y,'막음 '+a,'#7cc7ff');}
  if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
@@ -179,6 +181,8 @@ function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
   else if(it.kind==='shrine'){const E=BAL.egg.shrine,st=S(),k=pick(['heal','mp','shield']);sfx('level');lightAt(P.x,P.y,3,'#a6e6ff',.6);burst(P.x,P.y,'#a6e6ff',16,2,1);
    if(k==='heal')healP(Math.round(st.maxHp*E.heal));else if(k==='mp'){P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*E.mp));ft(P.x,P.y,'MP','#6aa3ff');}else addShield(Math.round(st.maxHp*E.shield));
    log(`작은 제단 — ${(CT.SHRINE||{})[k]||'축복'}`,'gold');metaFind('egg_shrine');}
+  else if(it.kind==='egg'){eggTake(it);}
+  else if(it.kind==='memo'){metaFind('memo_'+it.bk);pending.push({t:'note',memo:it.bk});}
   else if(it.kind==='grave'){const G=BAL.egg.grave,g=it.g||{};metaFind('egg_grave');let got;if(Math.random()<G.potion){P.pot.hp++;got='회복약 1개';}else{gainStone(G.stone,'egg');got=`심연석 ${G.stone}`;}
    pending.push({t:'note',grave:g,got});}
   else{addFx({type:'chest',x:it.x,y:it.y,life:.9,delay:0});chestHold=performance.now()+560;pending.push('chest');log('보물상자를 열었다','gold');burst(P.x,P.y,'#f2c14e',18,3,1);lightAt(P.x,P.y,3,'#ffd36a',.6);if(Math.random()<.3){dropWeapon(P.x,P.y,0);log('상자 안에 무기가 들어 있었다','gold');}}}
@@ -215,3 +219,18 @@ function showBossIntro(e){metaFind('boss_'+e.spr);const m=INTRO[e.spr]||INTRO.lo
  setTimeout(()=>{if(el.classList.contains('on')){sfx('slam');st.classList.add('shake');}},760);biLoop(m.fx,m.c1,m.c2);}
 function closeBossIntro(){const el=$('bossIntro');if(!el.classList.contains('on')||performance.now()-introT<650)return;el.classList.remove('on');cancelAnimationFrame(biRAF);modalOpen=false;MK={};updateUI();openNext();}
 
+
+/* 이스터에그 2차: 작은 축복 · 특수 NPC. 사건마다 한 번(아이템이 사라짐). 회복은 1회성 — 층 재생·MP 한도는 건드리지 않음 */
+function eggTake(it){const B=BAL.egg.bless,N=BAL.egg.npc,st=S(),k=it.egg,d=(CT.EGG||{})[k]||{};metaFind('egg_'+k);
+ lightAt(P.x,P.y,3,d.npc?'#c4b4ff':'#ffd36a',.6);burst(P.x,P.y,d.npc?'#c4b4ff':'#ffd36a',14,2,1);sfx(d.npc?'card':'level');
+ switch(k){
+  case'candle':P.eggCut=1;break;
+  case'tomb':healP(Math.round(st.maxHp*B.tomb));break;
+  case'coin':gainStone(B.coin,'egg');break;
+  case'well':P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*B.well));ft(P.x,P.y,'MP','#6aa3ff');break;
+  case'statue':P.eggPot=1;break;
+  case'cloak':P.cloakNext=1;break;
+  case'guide':seen[idx(stairs.x,stairs.y)]=1;{const dx=stairs.x-P.x,dy=stairs.y-P.y,dir=(Math.abs(dy)>Math.abs(dx)/2?(dy<0?'북':'남'):'')+(Math.abs(dx)>Math.abs(dy)/2?(dx<0?'서':'동'):'');log(`계단은 ${dir||'가까운'}쪽에 있다`,'floor');}break;
+  case'monk':healP(Math.round(st.maxHp*N.monk));break;
+  case'child':P.eliteNext=1;break;}
+ pending.push({t:'note',egg:k});}

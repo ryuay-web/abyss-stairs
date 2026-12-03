@@ -37,6 +37,8 @@ const BOSSES2=[
  {spr:'king2',n:'불멸의 망자왕',hp:220,atk:12,def:5,xp:150,range:6,proj:'arrow',kind:'king',evo:true,d:'더 큰 군단을 부르고, 두 번 되살아난다'}
 ];
 const bossDef=f=>{const i=f/5-1;return(i>=4?BOSSES2:BOSSES)[i%4];};
+/* 이번 구간의 보스 (보스층이면 이 층) */
+const nextBoss=()=>bossDef(Math.ceil(floor/5)*5);
 const TR={
  vamp:{n:'흡혈',c:'#ff4d6a',d:'준 피해의 40% 회복'},regen:{n:'재생',c:'#7be36a',d:'매 걸음 최대 HP 6% 회복'},split:{n:'분열',c:'#94dc62',d:'죽으면 둘로 갈라진다'},
  volatile:{n:'폭발',c:'#ff8a3a',d:'죽을 때 주변 1칸 폭발'},thorny:{n:'가시',c:'#c9a0ff',d:'근접 피해의 25% 반사'},swift:{n:'신속',c:'#a6e6ff',d:'한 걸음에 두 번 움직인다'},

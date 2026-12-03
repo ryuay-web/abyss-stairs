@@ -87,12 +87,20 @@ function genFloor(){
  put('hp',ri(1,2));put('mp',ri(0,1));
  const nChest=1+(Math.random()<BAL.floor.chestExtra?1:0);for(let i=0;i<nChest;i++){const p=free(pick(others));if(!p)continue;if(floor>=BAL.floor.mimicFrom&&Math.random()<BAL.floor.mimicRate)enemies.push(makeEnemy('mimic',p.x,p.y));else items.push({x:p.x,y:p.y,kind:'chest'});}
  /* 이스터에그: 낡은 쪽지 · 작은 제단 · 이전 도전의 흔적 */
- {const E=BAL.egg,NS=(CT.NOTES||[]).map((n,i)=>Object.assign({i},n)).filter(n=>floor>=n.min&&floor<=n.max);
+ {const E=BAL.egg,nbK=nextBoss().kind,NS=(CT.NOTES||[]).map((n,i)=>Object.assign({i},n)).filter(n=>floor>=n.min&&floor<=n.max&&(!n.boss||n.boss===nbK));
   if(NS.length&&(floor===1||Math.random()<E.noteRate)){const fresh=NS.filter(n=>!META.found['note_'+n.i]),n=pick(fresh.length?fresh:NS),p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'note',note:n.i});}
   if(floor>=E.shrineFrom&&Math.random()<E.shrineRate){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'shrine'});}
-  const g=(META.hist||[]).slice(0,E.grave.recent).find(h=>h.f===floor);if(g&&!bossF){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'grave',g:{job:g.job,c:g.c,lv:g.lv}});}}
+  const g=(META.hist||[]).slice(0,E.grave.recent).find(h=>h.f===floor);if(g&&!bossF){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'grave',g:{job:g.job,c:g.c,lv:g.lv}});}
+  /* 2차: 작은 축복 · 특수 NPC · 보스 공략 메모 (보스층 제외, 각 층당 최대 1) */
+  if(!bossF){const B=E.bless,N=E.npc,put1=(o)=>{const p=free(pick(others));if(p)items.push(Object.assign({x:p.x,y:p.y},o));};
+   if(Math.random()<(floor>=B.deepFrom?B.rateDeep:B.rate))put1({kind:'egg',egg:pick(['candle','tomb','coin','well','statue','cloak'])});
+   if(floor>=N.from&&Math.random()<N.rate){const c=['child'];if(floor>=N.guideFrom)c.push('guide');if(P.hp<S().maxHp*N.monkBelow)c.push('monk','monk');put1({kind:'egg',egg:pick(c)});}
+   if(floor%5>=3&&Math.random()<E.bossMemo.rate&&(CT.BOSS_MEMO||{})[nbK])put1({kind:'memo',bk:nbK});}}
  if(floor===1||Math.random()<.45){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'weapon',w:randWeapon(floor===1?1:0)});}
  if(P.mapTo&&floor<=P.mapTo)seen.fill(1);
+ /* 계단의 아이: 이번 층 정예 위치 · 따뜻한 망토: 이번 층 첫 함정·지형 피해 절반 */
+ P.eliteMarks=P.eliteNext?enemies.filter(e=>e.elite&&!e.dead).map(e=>({x:e.x,y:e.y})):[];if(P.eliteNext&&P.eliteMarks.length)setTimeout(()=>log(`계단의 아이가 말한 기척 — 정예 ${P.eliteMarks.length}`,'warn'),0);P.eliteNext=0;
+ P.envCut=P.cloakNext?1:0;P.cloakNext=0;
  computeFOV();
 }
 function pickType(){const list=Object.entries(EN).filter(([k,d])=>d.min<=floor&&k!=='mimic');const ws=list.map(([k,d])=>1+(d.min>=floor-3?2:0)+(d.min>=floor-1?1:0));return list[wpick(ws)][0];}
