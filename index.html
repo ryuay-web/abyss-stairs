@@ -11,7 +11,7 @@
 <body>
 <div id="app">
  <header id="top">
-  <div class="brand"><small>ORIGINAL PIXEL ROGUELIKE</small><b>심연의 계단</b></div>
+  <div class="brand"><b>심연의 계단</b></div>
   <div class="floorbox"><b id="hFloor">B1</b><span id="hTheme">지하 묘지</span><span id="hTurn">TURN 000</span></div>
   <div class="combo" id="comboTxt"></div>
   <div class="hb"><button id="drawerBtn">빌드·정보</button><button id="sndBtn">소리 켬</button><button id="helpBtn" aria-label="도움말">?</button></div>
@@ -59,6 +59,7 @@
  <div class="t-confirm" id="tConfirm"><div><b>새로 시작할까요?</b><p>진행 중인 도전이 사라집니다. 특전·도감 기록은 남습니다.</p><div class="mrow"><button class="btn" id="tNo">취소 (Esc)</button><button class="btn pri" id="tYes">새로 시작 (Enter)</button></div></div></div>
  <div class="t-toast" id="tToast"></div>
 </div>
+<div id="floorCut" aria-hidden="true"><img id="fcImg" alt=""><div class="fc-shade"></div><div class="fc-txt"><div class="fc-floor" id="fcFloor"></div><div class="fc-name" id="fcName"></div><div class="fc-rule"></div></div></div>
 <div id="tip"></div>
 <div id="bossIntro" role="dialog" aria-label="보스 등장"><canvas id="biFx"></canvas><div class="bi-rays"></div><div class="bi-bar top"></div><div class="bi-bar bot"></div>
  <div class="bi-stage"><div class="bi-frame"><div class="bi-arch"><i class="o1"></i><i class="o2"></i><span class="gem"></span></div><img id="biImg" alt=""></div>

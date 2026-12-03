@@ -11,7 +11,7 @@ async def main():
             await pg.goto(URL);await pg.wait_for_timeout(1500);await pg.screenshot(path=f'/tmp/shot_{t}_title.png')
             await pg.evaluate("performance.now=(()=>{let t=0;return()=>(t+=1000)})()")
             await pg.keyboard.press('Enter');await pg.wait_for_timeout(500);await pg.screenshot(path=f'/tmp/shot_{t}_start.png')
-            await pg.keyboard.press('1');await pg.wait_for_timeout(300)
+            await pg.keyboard.press('Escape');await pg.wait_for_timeout(400);await pg.keyboard.press('1');await pg.wait_for_timeout(300)
             await pg.evaluate("()=>{const G=window.__abyss;G.setFloor(6);['ember','fireball','ember','crit'].forEach(id=>G.applyCard(id));let g=0;while(G.modalOpen&&g++<9){const mk=G.MK;if(mk.num)mk.num[0]();else if(mk.esc)mk.esc();}G.updateUI();}")
             await pg.wait_for_timeout(600);await pg.screenshot(path=f'/tmp/shot_{t}_play.png')
             await pg.keyboard.press('c');await pg.wait_for_timeout(400);await pg.screenshot(path=f'/tmp/shot_{t}_codex.png')

@@ -33,6 +33,12 @@ html = re.sub(r'src="(assets/[^"]+\.(?:png|webp))"', img_inline, html)
 html = re.sub(r'<script>window\.BOSSIMG=(\{.*?\});</script>', boss_inline, html)
 html = re.sub(r'<script src="([^"]+)"></script>', js_inline, html)
 
+# JS에서 경로로 부르는 이미지(엠블럼·테마·주인공)를 window.ASSET에 data URI로 넣는다
+assets = {}
+for sub in ('emblem', 'theme', 'hero'):
+    for p in sorted((ROOT / 'assets' / sub).glob('*.webp')):
+        assets[f'assets/{sub}/{p.name}'] = 'data:image/webp;base64,' + base64.b64encode(p.read_bytes()).decode()
+html = html.replace('<script>window.BOSSIMG=', '<script>window.ASSET=' + json.dumps(assets) + ';</script>\n<script>window.BOSSIMG=', 1)
 out = ROOT / 'dist' / '심연의 계단 RPG.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding='utf8')

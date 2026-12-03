@@ -374,3 +374,28 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
  #title .t-shade{background:linear-gradient(#07040630 0,transparent 25%,#070406a0 48%,#070406f0 62%,#070406 100%)}
 }
 @media (prefers-reduced-motion:reduce){#title .t-bg{animation:none}}
+
+/* ---------- 계열 엠블럼 ---------- */
+.resr{grid-template-columns:26px 44px 1fr 22px 38px}
+.resr .rg{width:26px;height:26px;background:none;border:0;box-shadow:none}
+.rgi{width:26px;height:26px;display:block}
+.resr.m .rg{box-shadow:none;filter:drop-shadow(0 0 5px var(--c))}
+.cgi{width:28px;height:28px;flex:none}
+.schi{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+/* ---------- 층 전환 일러스트 ---------- */
+#floorCut{position:fixed;inset:0;z-index:70;display:none;background:#000;overflow:hidden;cursor:pointer}
+#floorCut.on{display:block;animation:fcIn .35s ease-out both}
+#floorCut.out{animation:fcOut .28s ease-in both}
+#fcImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fcZoom 2.2s ease-out both}
+#floorCut.deep #fcImg{filter:hue-rotate(-25deg) saturate(1.25) brightness(.8)}
+.fc-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#000a 100%),linear-gradient(transparent 55%,#000c)}
+.fc-txt{position:absolute;left:0;right:0;bottom:12%;text-align:center}
+.fc-floor{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(16px,2vw,22px);letter-spacing:.5em;color:#d9b46a;animation:fcUp .6s .15s ease-out both}
+.fc-name{font-family:'Hahmlet',serif;font-weight:900;font-size:clamp(40px,6vw,76px);line-height:1.1;margin-top:6px;background:linear-gradient(#f6e3b4,#c9934a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #1a0a06);animation:fcUp .6s .25s ease-out both}
+.fc-rule{width:min(360px,60vw);height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#d9b46a,transparent);animation:fcRule .7s .35s ease-out both}
+@keyframes fcIn{from{opacity:0}}
+@keyframes fcOut{to{opacity:0}}
+@keyframes fcZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes fcUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes fcRule{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){#fcImg,.fc-floor,.fc-name,.fc-rule{animation:none}}
