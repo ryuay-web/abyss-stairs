@@ -195,7 +195,7 @@
 - 전환: 1.4초 교차 페이드. 같은 곡 재요청은 무시.
 - 음량: 체감 곡선(설정값²). 기본 배경음악 60, 효과음 80.
 - 재생 방식: WebAudio 버퍼 루프(MP3 인코더 지연 1105샘플 보정, 루프 길이는 `BGM_LEN`). `file://` 실행 시 HTMLAudio 루프로 대체.
-- 곡 수정: `python3 tools/music/compose.py <tonejs 샘플 폴더> [곡명]` → `assets/bgm/<곡>.mp3`, `loops.json`의 길이를 `game.js`의 `BGM_LEN`에 반영.
+- 곡 수정: `python3 tools/music/compose.py <tonejs 샘플 폴더> [곡명]` → `assets/bgm/<곡>.mp3`, `loops.json`의 길이를 `js/ui.js`의 `BGM_LEN`에 반영.
 
 ## 11. 32도트 · 맵 소품 (v10)
 - 좌표 단위는 16(K = 화면 배율, 짝수만). 32도트 그림은 1칸에 그려져 도트 1개 = K/2 화면 픽셀.

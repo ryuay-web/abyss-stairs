@@ -1,0 +1,92 @@
+/* 심연의 계단 — 피해 미리보기·카드 선택·안내
+ * js 파일들은 index.html 순서대로 읽히며 최상위 선언을 서로 공유한다 (빌드 단계 없음). */
+/* ================= 피해 범위 · 수치 미리보기 ================= */
+const DV=()=>CT.DMG_VAR??.15;
+const dmgRoll=()=>1-DV()+Math.random()*2*DV();
+const rng=v=>{const a=Math.max(1,Math.round(v*(1-DV()))),b=Math.max(1,Math.round(v*(1+DV())));return a===b?`${a}`:`${a}~${b}`;};
+const SKDM={fireball:(l,a)=>8+3*l+a*.6,whirl:(l,a)=>a*(1+.25*l),nova:(l,a)=>4+2*l,chain:(l,a)=>6+3*l+a*.5,dash:(l,a)=>a*(1+.3*l),meteor:(l,a)=>25+10*l+a,steam:(l,a)=>12+5*l,plasma:(l,a)=>14+6*l+a*.8,thunderspin:(l,a)=>a*(1.2+.3*l),icecage:(l,a)=>6+3*l,bladestorm:(l,a)=>a*(.6+.2*l),cataclysm:(l,a)=>20+8*l+a,quake:(l,a)=>a*(.9+.2*l),gust:(l,a)=>6+3*l+a*.4,cyclone:(l,a)=>a*(.9+.25*l),smite:(l,a)=>10+4*l+a*.7,bloodrite:(l,a)=>a*(.8+.2*l),voidrift:(l,a)=>18+7*l+a,chaosbolt:(l,a)=>8+3*l+a*.5};
+function skRange(id,l){const f=SKDM[id]||(AWK[id]&&AWK[id].dm);if(!f||!P)return'';const prev=castingId,pc=P.combo;castingId=id;P.combo=0;const v=f(l,S().atk)*spellMul();castingId=prev;P.combo=pc;return rng(v);}
+const STATK=[['atk','공격력',v=>v],['def','방어력',v=>v],['maxHp','최대 HP',v=>v],['maxMp','최대 MP',v=>v],['crit','치명',v=>Math.round(v*100)+'%'],['evade','회피',v=>Math.round(v*100)+'%'],['leech','흡혈',v=>Math.round(v*100)+'%'],['critM','치명 피해',v=>'×'+v.toFixed(1)]];
+function cardPreview(id){if(!P)return'';const c=CARDS[id],cur=P.ups[id]||0,a=S();P.ups[id]=cur+1;recalcRes();const b=S();const rNext=c.skill?skRange(id,cur+1):'';if(cur)P.ups[id]=cur;else delete P.ups[id];recalcRes();const rNow=c.skill&&cur?skRange(id,cur):'';
+ const out=[];if(rNext)out.push(`<span class="dmg">피해 ${rNow?`${rNow} <i>→</i> `:''}<b>${rNext}</b></span>`);
+ for(const[k,n,f]of STATK){if(Math.abs(b[k]-a[k])>1e-9)out.push(`<span>${n} ${f(a[k])} <i>→</i> <b>${f(b[k])}</b></span>`);}
+ return out.length?`<div class="dif">${out.join('')}</div>`:'';}
+let lastSt=null;const stFlash={};
+/* ================= 카드 ================= */
+const LOCKED_CARDS=new Set(CT.SHOP_CARDS?CT.SHOP_CARDS.map(x=>x.id):[]);
+const cardAvail=id=>!LOCKED_CARDS.has(id)||!!(META.shop&&META.shop['card_'+id]);
+function pool(onlySkills){const out=[];for(const id in CARDS){const c=CARDS[id],cur=P.ups[id]||0;if(cur>=c.max)continue;if(c.req&&!c.req())continue;if(c.skill&&!c.combo&&!cur&&P.skills.length>=SLOTS)continue;if(c.hs&&!(P.hid&&P.hid[c.hs]))continue;if(!cardAvail(id))continue;
+  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;}out.push({id,w,r:c.r});}return out;}
+function roll(n,onlySkills,lucky){const p=pool(onlySkills),res=[];const rw=onlySkills?[3,2,0,0]:rarWeights().map((w,i)=>lucky&&i>=1?w*(1+.6*lucky):w);
+ while(res.length<n&&p.length){const tier=wpick(rw);let cand=p.filter(x=>x.r===tier);for(let d=1;!cand.length&&d<4;d++){cand=p.filter(x=>x.r===tier-d);if(!cand.length)cand=p.filter(x=>x.r===tier+d);}
+  const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}return res;}
+function schTags(id){const ss=CARD_SCH[id]||[];if(!ss.length)return'';return`<div class="schs">${ss.map(sc=>{const n=rc(sc),up=tierOf(n+1)>tierOf(n);return`<span class="sch${up?' up':''}" style="--c:${SCH[sc].c}">${emb(sc,"schi")}${esc(SCH[sc].n)} ${n}→${n+1}${up?` · 공명 ${CT.TIER_NAME[tierOf(n+1)]}`:''}</span>`;}).join('')}</div>`;}
+function bindPicks(fn){const bs=[...$('mbox').querySelectorAll('.pick')];bs.forEach(b=>b.onclick=()=>{if(isMobile()&&bs.length>1){if(!b.classList.contains('ex')){bs.forEach(o=>o.classList.remove('ex'));b.classList.add('ex');b._t=performance.now();b.scrollIntoView({block:'nearest',behavior:'smooth'});return;}if(performance.now()-(b._t||0)<280)return;}fn(b.dataset.id);});if(isMobile()&&bs.length>1)$('mbox').querySelector('.cards').classList.add('cmp');}
+function cardMob(id,c,cur){const lv=c.skill?(cur?`Lv ${cur} → <b>${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>');
+ const rng=c.skill?skRange(id,cur+1):'',pv=cardPreview(id).replace(/<span class="dmg">.*?<\/span>/,'');
+ return`<button class="pick mk r${c.r}" data-id="${id}" style="--rc:${RAR[c.r].c}"><div class="mh">${glyph(id)}<div class="mt"><div class="nm">${esc(c.n)}</div><div class="mm"><span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span><span class="lv">${lv}</span></div></div>${rng?`<div class="mv"><small>피해</small><b>${rng}</b></div>`:''}</div>${schTags(id)}${pv.replace('class="dif"','class="dif mdf"')}<div class="ds">${esc(c.d(cur+1))}</div>${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}<span class="mhint">자세히</span></button>`;}
+function cardHTML(id,i){const c=CARDS[id],cur=P.ups[id]||0;
+ if(isMobile())return cardMob(id,c,cur);
+ return`<button class="pick r${c.r}" data-id="${id}">${i!=null?`<kbd>${i+1}</kbd>`:''}<div class="top">${glyph(id)}<span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span></div>${schTags(id)}<div class="nm">${esc(c.n)}</div><div class="lv">${c.skill?(cur?`Lv ${cur} → <b>Lv ${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>')}</div><div class="ds">${esc(c.d(cur+1))}</div>${cardPreview(id)}${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}</button>`;}
+function openModal(html,mk,opt){modalOpen=true;$('mbox').innerHTML=(opt&&opt.back&&mk&&mk.esc?`<button class="mback" id="mBack">← 뒤로 <kbd>Esc</kbd></button>`:'')+html;$('modal').classList.add('on');MK=mk||{};hideTip();$('side').classList.remove('open');;const mb=$('mBack');if(mb)mb.onclick=()=>MK.esc&&MK.esc();}
+function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};curOpen=null;updateUI();saveGame();setTimeout(openNext,140);}
+function openNext(){if(modalOpen||dead||!pending.length)return;const p=pending.shift();curOpen=p;
+ if(typeof p==='string')showChoice(p);
+ else if(p.t==='combo'){if(P.ups[p.id])openNext();else showCombo(p.id);}
+ else if(p.t==='promo'){showPromo(p);}
+ else if(p.t==='bless'){showBless();}
+ else if(p.t==='wpick'){showWpick();}
+ else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
+function showChoice(src,keep){let ids=src==='start'?roll(META.perks.deep10?4:3,true):roll(3,false,src==='chest'?P.chestLuck:0);if(!ids.length){openNext();return;}
+ if(src==='level'&&P.lucky){const leg=pool(false).filter(x=>x.r===3&&!ids.includes(x.id));if(leg.length){ids[0]=pick(leg).id;P.lucky=0;}}
+ const bst=Math.max(...ids.map(i=>CARDS[i].r));sfx(bst>=1?'r'+bst:'card');
+ const title=src==='start'?'시작 스킬':src==='level'?`레벨 ${P.lv}`:'보물상자';
+ const rr=P.rerolls>0?`<button class="btn" id="rerollC">다시 뽑기 · ${P.rerolls}회 (R)</button>`:'';
+ openModal(`<h2>${title}</h2><div class="cards">${ids.map((id,i)=>cardHTML(id,i)).join('')}</div><div class="mrow">${rr}${src==='start'?'':'<button class="btn" id="skipC">건너뛰기 · HP 20% (Esc)</button>'}</div>`,
+  {num:ids.map(id=>()=>takeCard(id)),esc:src==='start'?null:()=>{healP(Math.round(S().maxHp*.2));closeModal();},r:P.rerolls>0?()=>{P.rerolls--;sfx('card');showChoice(src);}:null});
+ bindPicks(takeCard);
+ const sk=$('skipC');if(sk)sk.onclick=MK.esc;const rb=$('rerollC');if(rb)rb.onclick=MK.r;}
+function showWpick(){const types=Object.keys(WT),r=META.perks.smith?1:0;
+ openModal(`<h2>무기 선택</h2><div class="wpk">${types.map((t,i)=>`<button class="wp" data-t="${t}"><kbd>${i+1}</kbd><img src="${wIcon(t)}" alt=""><b>${esc(WT[t].n)}</b><small>${esc(WT[t].d)}</small></button>`).join('')}</div><div class="mrow"><button class="btn" id="wpSkip">검 유지 (Esc)</button></div>`,
+  {num:types.map(t=>()=>pickW(t)),esc:()=>closeModal()});
+ const pickW=t=>{P.weapon=makeWeapon(t,r,true);log(`${P.weapon.name} 장착`,'good');closeModal();};
+ $('mbox').querySelectorAll('.wp').forEach(b=>b.onclick=()=>pickW(b.dataset.t));$('wpSkip').onclick=()=>closeModal();}
+function showBless(){const L=id=>META.shop[id]||0,own=(CT.SHOP||[]).filter(x=>x.cat==='bless'&&L(x.id)),slots=perkCount()>=7?2:1;const sel=new Set();
+ const draw=()=>{openModal(`<h2>가호 선택</h2><p class="sub">${slots}개 장착 · 시작 카드 1장 + 그 계열 카드 등장 증가</p><div class="bless">${own.map((b,i)=>`<button class="bl${sel.has(b.s)?' on':''}" data-s="${b.s}" style="--c:${SCH[b.s].c}">${emb(b.s,'ble')}<b>${esc(SCH[b.s].n)}의 가호</b><small>${esc(CARDS[b.card].n)}</small><kbd>${i+1}</kbd></button>`).join('')}</div><div class="mrow"><button class="btn" id="blSkip">가호 없이 (Esc)</button><button class="btn pri" id="blGo">${sel.size?'장착':'선택하세요'} (Enter)</button></div>`,
+   {num:own.map(b=>()=>toggle(b.s)),esc:()=>done([]),enter:()=>done([...sel])});
+  $('mbox').querySelectorAll('.bl').forEach(el=>el.onclick=()=>toggle(el.dataset.s));$('blSkip').onclick=()=>done([]);$('blGo').onclick=()=>done([...sel]);};
+ const toggle=sc=>{if(sel.has(sc))sel.delete(sc);else{if(sel.size>=slots)sel.delete([...sel][0]);sel.add(sc);}draw();};
+ const done=list=>{P.bless=list;for(const sc of list){const b=own.find(x=>x.s===sc);P.ups[b.card]=(P.ups[b.card]||0)+1;if(b.card==='vit')P.hp+=15;log(`${SCH[sc].n}의 가호 — ${CARDS[b.card].n}`,'gold');}checkJobs(true);closeModal();};
+ draw();}
+function showCombo(id){const s=SK[id];sfx('r3');flash('#ffd36a',.3);
+ openModal(`<h2 class="gold">연계 스킬 해금!</h2><p class="sub">${s.req.map(x=>esc(SK[x].n)).join(' + ')}</p><div class="cards one">${cardHTML(id,0)}</div><div class="mrow"><button class="btn" id="laterC">나중에 (Esc)</button><button class="btn pri" id="takeC">배우기 (Enter)</button></div>`,
+  {enter:()=>takeCard(id),num:[()=>takeCard(id)],esc:()=>closeModal()});
+ $('mbox').querySelector('.pick').onclick=()=>takeCard(id);$('takeC').onclick=MK.enter;$('laterC').onclick=MK.esc;}
+function takeCard(id){const c=CARDS[id];if(c.skill&&!P.skills.includes(id)&&P.skills.length>=SLOTS){showReplace(id);return;}applyCard(id);}
+function showReplace(id){openModal(`<h2>스킬 칸이 가득 찼습니다</h2><p class="sub"><b>${esc(SK[id].n)}</b>을(를) 배우려면 교체할 스킬을 고르세요. 교체한 스킬은 레벨이 사라집니다.</p><div class="rlist">${P.skills.map((s,i)=>`<button class="pick r${SK[s].r}" data-s="${s}"><kbd>${i+1}</kbd><div class="top">${glyph(s)}<span class="rar">${RAR[SK[s].r].n}</span></div><div class="nm">${esc(SK[s].n)}</div><div class="lv">Lv ${P.ups[s]}</div></button>`).join('')}</div><div class="mrow"><button class="btn" id="cancelR">배우지 않기 (Esc)</button></div>`,
+  {num:P.skills.map(s=>()=>doReplace(s,id)),esc:()=>closeModal()});
+ $('mbox').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>doReplace(b.dataset.s,id));$('cancelR').onclick=MK.esc;}
+function doReplace(old,id){P.skills.splice(P.skills.indexOf(old),1);delete P.ups[old];recalcRes();delete P.cds[old];if(P.lastSkill===old)P.lastSkill=null;log(`${SK[old].n}을(를) 잊었다`,'dim');applyCard(id);}
+function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;
+ if(c.skill&&!P.skills.includes(id))P.skills.push(id);
+ if(id==='vit')P.hp+=15;if(id==='titan')P.hp+=30;if(id==='mind')P.mp+=10;if(id==='tremor')P.hp+=8;checkJobs();
+ log(`${c.n} ${c.skill?'Lv '+P.ups[id]:'×'+P.ups[id]}`,c.r>=2?'gold':'good');sfx(c.r>=1?'r'+c.r:'card');
+ for(const k of COMBOS){if(!P.notified[k]&&!P.ups[k]&&cardAvail(k)&&SK[k].req.every(x=>P.skills.includes(x))){P.notified[k]=true;pending.unshift({t:'combo',id:k});log(`연계 스킬 해금: ${SK[k].n}`,'gold');banner('연계 해금',SK[k].n,'#ffb43a');}}
+ closeModal();}
+function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>=1?'r'+nw.r:'pick');
+ const card=(w,label,isNew)=>`<div class="wcard r${w.r}${isNew?' new':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${esc(w.name)}</div><div class="k">${RAR[w.r].n} · ${WT[w.type].n}</div></div></div><ul>${wLines(w).map((s,i)=>`<li>${esc(s)}${i===0&&isNew?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}${w.spec?`<li class="sp">★ ${esc(SPEC[w.spec])}</li>`:''}</ul></div>`;
+ openModal(`<h2${nw.r===3?' class="gold"':''}>무기 발견</h2><div class="cmp">${card(cur,'지금 무기',false)}${card(nw,'발견한 무기',true)}</div><div class="mrow"><button class="btn" id="leaveW">두고 가기 (Esc)</button><button class="btn pri" id="equipW">장착 (Enter)</button></div>`,
+  {enter:()=>{it.w=cur;P.weapon=nw;if(nw.r===3)earnPerk('smith');P.hp=Math.min(P.hp,S().maxHp);log(`${nw.name} 장착`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,RAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
+ $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;}
+
+/* ================= 안내 ================= */
+function helpMobile(){const d=document.createElement('div');d.innerHTML=HELP_HTML();d.querySelector('.keys').outerHTML='';let h=`<details class="hacc" open><summary>터치 조작</summary>${TOUCH_HELP}</details>`;
+ d.querySelectorAll('.hsec').forEach(sec=>{let body='',n=sec.nextElementSibling;while(n&&!n.classList.contains('hsec')){body+=n.outerHTML;n=n.nextElementSibling;}h+=`<details class="hacc"><summary>${sec.innerHTML}</summary>${body}</details>`;});return h;}
+const TOUCH_HELP=`<div class="tkeys"><div><b>화면 탭</b><span>옆 칸은 이동·공격, 먼 칸은 그곳까지 자동 이동(적이 보이면 멈춤)</span></div><div><b>길게 누르기</b><span>적·칸·스킬·카드 정보 보기</span></div><div><b>방향키</b><span>한 칸 이동 · 적 쪽이면 근접 공격. 설정에서 숨길 수 있음</span></div><div><b>스킬 칸</b><span>가장 가까운 적에게 자동 조준</span></div><div><b>대기·탐색</b><span>한 걸음 쉬고 주변 2칸 함정 탐색</span></div><div><b>자동 탐색</b><span>안 가본 곳으로 이동, 적이 보이면 멈춤</span></div><div><b>빌드·정보</b><span>능력치 · 장비 · 계열 공명 · 기록</span></div><div><b>≡ 메뉴</b><span>설정 · 설명집 · 도감 · 메인 화면</span></div></div>`;
+const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>7</kbd><span>각성 스킬 (주 계열 III단계)</span><kbd>R</kbd><span>카드 다시 뽑기 (상점 강화)</span><kbd>C</kbd><span>도감</span><kbd>M</kbd><span>전체 소리 켬/끔 (음량은 상단 「설정」)</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
+<div class="hsec">계열 공명 · 직업</div><div class="legend wide"><div><span>카드마다 계열이 있습니다. 같은 계열을 <b>2·4·7·10장</b> 모으면 공명 I~IV단계</span></div><div><span>단계마다 계열 효과 2종 + 그 계열 스킬 위력 +12%</span></div><div><span>가장 깊은 계열이 직업이 되고, 단계가 오르면 승급 (최대 HP +6)</span></div><div><span>IV단계 = 마스터 고유 효과. 특정 계열 조합은 <b>히든 직업</b>, 조건을 채우면 <b>히든 계열</b></span></div></div><div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 걸음 8%씩 줄어듦</div><div>빙결·기절 후 3걸음 면역 — 무한 빙결 불가</div></div>
+<div class="hsec">상태이상 · 원소 반응</div><div class="legend">${Object.keys(STC).map(k=>`<div><span class="dot" style="background:${STC[k]}"></span><span><b>${STN[k]}</b> ${{burn:'매 걸음 스택만큼 피해',poison:'매 걸음 스택만큼, 천천히 감소',chill:'3스택이면 빙결',bleed:'움직일 때마다 피해',shock:'받는 피해 스택당 +8%'}[k]}</span></div>`).join('')}<div><b>증발</b>&nbsp;화상+냉기 → 큰 폭발</div><div><b>점화</b>&nbsp;독 3+에 화상 → 주변 폭발</div><div><b>초전도</b>&nbsp;빙결에 감전 → 빙결 연장</div><div><b>부식</b>&nbsp;독 3+에 감전 → 방어 -2</div><div><b>스킬 연계</b>&nbsp;다른 스킬을 2걸음 안에 이어 쓰면 단계당 +15%</div></div>
+<div class="hsec">함정 · 지형</div><div class="legend">${Object.values(TRAPS).map(t=>`<div><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}${['lava','mire','frost'].map(k=>`<div><b>${HAZ[k].n}</b>&nbsp;${HAZ[k].d}</div>`).join('')}</div>
+<div class="hsec">몬스터 특성</div><div class="legend">${Object.values(TR).map(t=>`<div><span class="dot" style="background:${t.c}"></span><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}</div>
+<div class="hsec">만난 몬스터 ${seenFoes.size?'':'<small style="font-size:12px;color:var(--muted)">— 아직 없음</small>'}</div><div class="legend">${[...seenFoes].map(k=>{const b=k.startsWith('B:')?[...BOSSES,...BOSSES2].find(x=>'B:'+x.spr===k):null,d=b||EN[k];return d?`<div><img src="${sIcon(b?b.spr:k)}" alt=""><span><b>${esc(d.n)}</b>&nbsp;${esc(d.d)}</span></div>`:'';}).join('')}</div>`;
+

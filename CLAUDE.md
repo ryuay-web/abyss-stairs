@@ -2,7 +2,9 @@
 
 ## 프로젝트
 - 턴제 픽셀 로그라이크 「심연의 계단」. 빌드 단계 없이 `index.html`을 그대로 GitHub Pages로 배포한다.
-- 게임 코드는 `js/game.js` 한 파일(즉시 실행 함수 하나). 기획 데이터는 `js/content.js`의 `window.ABYSS_CONTENT`.
+- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `cards` · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
+- 수치는 `js/balance.js`의 `window.ABYSS_BAL`(코드에서 `BAL`). 숫자를 코드에 새로 박지 말고 여기에 둔다. 이름·설명 같은 기획 데이터는 `js/content.js`의 `window.ABYSS_CONTENT`.
+- 피해는 유형으로 구분한다(`DT`: melee·shot·spell·dot·proc·reflect·env·cost). 흡혈은 melee·shot만, HP 비용은 피격 효과를 일으키지 않는다.
 - 모든 화면 문구는 한국어. 기획 문서는 미사여구 없이 수치·조건 위주로 쓴다.
 
 ## 화면 기준
@@ -11,7 +13,7 @@
 
 ## 작업 순서
 1. 작업 시작 시 예상 소요 시간을 먼저 알린다.
-2. 수정 후 반드시 `python3 tools/smoke.py 600` 실행 — 콘솔 오류 0이어야 커밋한다.
+2. 수정 후 반드시 `python3 tools/smoke.py 600`과 `python3 tools/test_rules.py`(절대 규칙) 실행 — 콘솔 오류 0, PASS여야 커밋한다.
 3. 화면이 바뀌면 PC(1600×900)와 모바일(390×760) 스크린샷을 직접 확인한다. 모션은 깜빡임·잔상 오류가 없는지 본다.
 4. `CHANGELOG.md`에 날짜·버전·변경 요약을 추가하고 `docs/ROADMAP.md` 진행 상태를 갱신한다.
 5. 커밋 메시지는 한국어 한 줄 요약 + 필요 시 본문.
@@ -31,4 +33,4 @@
 - 도트 시트(초록 배경 격자): 원본을 `assets/raw/`에 두고 `tools/px/build_atlas.py`의 `add(...)`에 이름·격자를 적은 뒤 `python3 tools/px/build_atlas.py` → `assets/px/atlas.png`·`js/px_atlas.js` 재생성. 이름이 `SPR` 키(적 type·보스 spr·hp·mp·chest·stairs·doorC/doorS·p<테마><번호>)와 같으면 자동 교체, `w_<무기>`는 무기.
 - 초록 배경 그림: `python3 tools/key_one.py 원본.png assets/<폴더>/<이름>.webp` → 원본은 `assets/raw/`에 보관.
 - 직업: `assets/job/<계열>_<단계>.webp` 후 `content.js`의 `JOB_ART`에 `'계열_단계'` 추가.
-- 보스 2페이즈: `assets/boss/<spr>_p2.webp` 후 `BOSS_P2_ART`에 추가. 테마 배경: `assets/theme/` + `game.js`의 `THEME_IMG`.
+- 보스 2페이즈: `assets/boss/<spr>_p2.webp` 후 `BOSS_P2_ART`에 추가. 테마 배경: `assets/theme/` + `js/run.js`의 `THEME_IMG`.

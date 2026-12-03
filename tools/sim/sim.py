@@ -1,12 +1,12 @@
 """심연의 계단 밸런스 시뮬레이터 (몬테카를로, 게임 코드와 독립)
 사용: python3 tools/sim/sim.py [시나리오]
-- 게임 공식(js/game.js)을 단순화해 옮긴 모델. 절대값보다 '현재 수치 대비 변경안' 비교용.
+- 게임 공식(js/*.js, 수치는 js/balance.js)을 단순화해 옮긴 모델. 절대값보다 '현재 수치 대비 변경안' 비교용.
 - 숙련도 tac: 사람의 위치 선정(통로 싸움·예고 회피) 정도. 0 = 단순 봇, 1 = 숙련자.
 """
 import random, math, statistics, json, sys
 from dataclasses import dataclass, field
 
-# ---------------- 데이터 (game.js EN·BOSSES와 같은 값) ----------------
+# ---------------- 데이터 (js/data.js EN·BOSSES와 같은 값) ----------------
 EN = {  # hp atk def xp min  ranged  resist weak  undead
  'rat':(9,3,0,3,1,0,'wind','fire',0),'slime':(15,3,1,4,1,0,'steel','storm',0),'bat':(8,4,0,4,2,0,'earth','wind',0),
  'thief':(16,3,1,7,2,0,'wind','storm',0),'skel':(22,6,2,7,3,0,'steel','earth',1),'archer':(14,5,1,7,3,1,'frost','wind',1),
