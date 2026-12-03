@@ -399,3 +399,26 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 @keyframes fcUp{from{opacity:0;transform:translateY(14px)}}
 @keyframes fcRule{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){#fcImg,.fc-floor,.fc-name,.fc-rule{animation:none}}
+
+/* ---------- 수치 미리보기 · 변화 표시 ---------- */
+.dif{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:7px;border-top:1px dashed #4a3020;font-size:12.5px;color:#b8a688}
+.dif span i{font-style:normal;color:#8a6a3a;margin:0 2px}
+.dif span b{color:#9ff5cf;font-family:'Cinzel',serif;font-weight:700}
+.dif .dmg b{color:#ffcf73}
+#stats span.chg b{color:#9ff5cf;animation:chg 2.2s ease-out}
+@keyframes chg{0%{text-shadow:0 0 10px #9ff5cf}100%{text-shadow:none}}
+
+/* ---------- 각성 스킬 · 승급 ---------- */
+.sk.awk{border-color:var(--c);background:linear-gradient(#3a1a14,#1a0d0b);box-shadow:inset 0 0 0 2px #0a0506,0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.sk.awk .t b{color:#ffe7b0}.awi{width:34px;height:34px;flex:none}
+@media (max-width:860px),(max-aspect-ratio:5/6){#skills .sk.awk{grid-column:1/-1;min-height:40px}}
+.promo{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.promo .pa{position:relative;height:360px;display:grid;place-items:end center;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.promo .pj{max-height:360px;max-width:100%;object-fit:contain;animation:pjIn .7s ease-out both;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--c) 60%,transparent))}
+.promo .pj.hero{filter:drop-shadow(0 0 18px var(--c)) sepia(.2) saturate(1.1)}
+.promo .pe{position:absolute;right:6px;top:6px;width:64px;height:64px}
+.plab{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.35em;color:#9b7a48;margin:6px 0}
+.promo h2{font-size:38px}
+@keyframes pjIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@media (max-width:760px),(max-aspect-ratio:5/6){.promo{grid-template-columns:1fr}.promo .pa{height:200px}.promo .pj{max-height:200px}}
+@media (min-width:861px) and (min-aspect-ratio:5/6){#skills:has(.awk){grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.25fr)}}

@@ -9,6 +9,8 @@ window.ABYSS_CONTENT = {
   TIER_NAME: ['—', 'I', 'II', 'III', 'IV'],
   /* 계열 스킬 위력: 단계당 +12% (해당 계열 스킬에만) */
   SKILL_POW: 0.12,
+  /* 피해 편차: 모든 공격 피해는 기준값의 ±15% 안에서 균등 랜덤 */
+  DMG_VAR: 0.15,
 
   SCHOOLS: {
     fire:   { n: '화염', c: '#ff7a2f', g: '炎', d: '화상을 쌓아 태워 없앤다',
@@ -92,6 +94,9 @@ window.ABYSS_CONTENT = {
     { id: 'voidwalker', n: '공허 보행자', need: { void: 7, shadow: 4 }, d: '적 처치 시 모든 스킬 재사용 대기 -1' },
     { id: 'chaoslord', n: '혼돈의 군주', need: { chaos: 7, fire: 2, frost: 2, storm: 2, venom: 2 }, d: '모든 상태이상 부여량 +1' }
   ],
+
+  /* 직업 일러스트가 있는 직업: '계열_단계' (assets/job/계열_단계.webp) */
+  JOB_ART: ['fire_4'],
 
   /* 직업 승급 보상 (해당 단계에 처음 도달할 때 1회) */
   PROMOTE: { hp: 6, heal: 0.25 },
