@@ -44,7 +44,7 @@ function checkJobs(silent){recalcRes();if(!P.hid)P.hid={};
  const p=primary();if(p)P.prim=p;const t=p?rt(p):0;
  if(t>(P.jobMax||0)){const up=t-(P.jobMax||0);P.jobMax=t;P.jobHp=(P.jobHp||0)+(CT.PROMOTE?CT.PROMOTE.hp:6)*up;
   if(!silent){healP(Math.round(S().maxHp*(CT.PROMOTE?CT.PROMOTE.heal:.25)),false);const nm=SCH[p].job[t-1];banner(t>=4?'마스터 달성':'직업 승급',`${nm} · ${SCH[p].n} ${CT.TIER_NAME[t]}단계`,SCH[p].c);log(`직업 승급: ${nm}${t>=4?' — '+SCH[p].master:''}`,'gold');sfx('level');burst(P.x,P.y,SCH[p].c,24,3,1);}
-  metaFind('job_'+p+'_'+t);if(t>=4)earnPerk('master');if(!silent)pending.unshift({t:'promo',s:p,tier:t});}
+  metaFind('job_'+p+'_'+t);if(!silent)moTierUp(p,t);if(t>=4)earnPerk('master');if(!silent)pending.unshift({t:'promo',s:p,tier:t});}
  awkCheck(silent);
  if(!P.hjob){for(const h of HJ){if(Object.entries(h.need).every(([k,v])=>rc(k)>=v)){P.hjob=h.id;metaFind('hj_'+h.id);earnPerk('secret');if(!silent){banner('히든 직업',h.n,'#ffb43a');log(`히든 직업 「${h.n}」 — ${h.d}`,'gold');sfx('r3');flash('#ffd36a',.35);}break;}}}}
 function onReact(){P.reacts=(P.reacts||0)+1;if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts>=20)earnPerk('alchemist');}

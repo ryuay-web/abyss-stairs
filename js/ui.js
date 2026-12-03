@@ -253,7 +253,7 @@ function renderTitle(){if(META.refundMsg){const m=META.refundMsg;delete META.ref
  const used=slotsLoad().slots.filter((x,i)=>slotRun(i)).length,emp=firstEmptySlot(),ld=META.lastDiff||'normal';
  const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',stash:`전설·신화 ${stash().vault.length}/${stash().cap} · 계승 ${stash().heir.length}`,shop:`심연석 ${(META.stone||0).toLocaleString()}`};
  $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${(a==='cont'&&!SV)||(a==='start'&&emp<0)?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
- const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} <b>${B[k]?'B'+B[k]:'—'}</b>`).join(' · ')} · 도전 ${META.runs||0}회 · v10`;
+ const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} <b>${B[k]?'B'+B[k]:'—'}</b>`).join(' · ')} · 도전 ${META.runs||0}회 · v11`;
  $('tConfirm').classList.toggle('on',tConfirm);}
 function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
  if(a==='cont'){if(!tSV){titleToast('저장된 도전이 없습니다');sfx('deny');renderTitle();return;}hideTitle();resumeRun();}
@@ -324,7 +324,7 @@ function stTxt(e){return['burn','poison','chill','bleed','shock'].filter(k=>e.st
 function foeTip(e){return`<b>${esc(e.name)}</b>\nHP ${Math.max(0,e.hp)} / ${e.maxHp} · 공격 ${e.atk} · 방어 ${e.def}\n${esc(e.desc||'')}${e.tr.length?'\n특성: '+e.tr.map(t=>`${TR[t].n}(${TR[t].d})`).join(', '):''}${stTxt(e)?'\n상태: '+stTxt(e):''}`;}
 function updateUI(){if(!P)return;const st=S();P.hp=Math.min(P.hp,st.maxHp);P.mp=Math.min(P.mp,st.maxMp);$('stage').classList.toggle('lowhp',!dead&&P.hp>0&&P.hp<=st.maxHp*.3);
  const onSt=P.x===stairs.x&&P.y===stairs.y,w=P.weapon,wt=WT[w.type],bf=floor%5===0;
- $('hFloor').textContent='B'+floor;{const lb=$('lawBar'),key=(P.laws||[]).join(',')+floor+'|'+(P.relics||[]).join(',');if(lb&&lb.dataset.k!==key){lb.dataset.k=key;lb.innerHTML=(P.laws||[]).map(id=>`<button class="law${lawUndone(id)?' off':''}" data-id="${id}"><i>${esc((CT.LAWS[id]||{}).g||'法')}</i><span>${esc(lawN(id))}</span></button>`).join('');lb.querySelectorAll('.law').forEach(b=>b.onclick=()=>showLaws());}}
+ document.body.classList.toggle('lowhp',P.hp/S().maxHp<=.3);$('hFloor').textContent='B'+floor;{const lb=$('lawBar'),key=(P.laws||[]).join(',')+floor+'|'+(P.relics||[]).join(',');if(lb&&lb.dataset.k!==key){lb.dataset.k=key;lb.innerHTML=(P.laws||[]).map(id=>`<button class="law${lawUndone(id)?' off':''}" data-id="${id}"><i>${esc((CT.LAWS[id]||{}).g||'法')}</i><span>${esc(lawN(id))}</span></button>`).join('');lb.querySelectorAll('.law').forEach(b=>b.onclick=()=>showLaws());}}
  const bt=bandOf(floor);$('hTheme').innerHTML=esc(theme().name)+(bt.ty!=='base'?` <span class="bty ${bt.ty}">${BAND_TY[bt.ty].n}</span>`:'')+(bf?` · <span class="boss">${stairsLocked?'보스층':'봉인 해제'}</span>`:'');$('hTurn').textContent='걸음 '+String(turn).padStart(3,'0');
  $('comboTxt').textContent=P.combo>0&&P.comboT<=2?`연계 ×${P.combo+1} · +${15*P.combo}%`:'';
  const hpP=100*Math.max(0,P.hp)/st.maxHp,shP=Math.min(100,100*P.shield/st.maxHp),mpP=100*P.mp/st.maxMp;

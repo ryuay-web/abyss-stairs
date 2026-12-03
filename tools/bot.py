@@ -27,14 +27,19 @@ for(let k=0;k<n;k++){
   if(adj){G.tryMove(adj.x-P.x,adj.y-P.y);if(G.turn!==t0)continue;}
   G.shoot();if(G.turn!==t0)continue;
   const e=foes.sort((a,b)=>Math.abs(a.x-P.x)+Math.abs(a.y-P.y)-Math.abs(b.x-P.x)-Math.abs(b.y-P.y))[0];
-  const d=G.nextStep((x,y)=>Math.abs(x-e.x)+Math.abs(y-e.y)===1);if(d){G.tryMove(d[0],d[1]);if(G.turn!==t0)continue;}
-  G.waitTurn();continue;}
+  const d=G.nextStep((x,y)=>Math.abs(x-e.x)+Math.abs(y-e.y)===1)||G.nextStepLoose((x,y)=>Math.abs(x-e.x)+Math.abs(y-e.y)===1,true);if(d){G.tryMove(d[0],d[1]);if(G.turn!==t0)continue;}
+  if(G.turn>4000){out='cap';break;}
+  /* 닿을 수 없는 적이면 탐색을 계속 */if(!d&&(G.turn%3)){}else{G.waitTurn();continue;}}
  if(P.x===G.stairs.x&&P.y===G.stairs.y&&!G.stairsLocked){G.descend();continue;}
  if(G.adjDoor()&&G.bossState==='closed'){G.openBossDoor();continue;}
  let d=G.nextStep((x,y)=>G.isFront(x,y)||G.items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'));
  if(!d&&!G.stairsLocked)d=G.nextStep((x,y)=>x===G.stairs.x&&y===G.stairs.y);
  if(!d&&G.bossState==='closed')d=G.nextStep((x,y)=>G.bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));
  if(!d&&G.bossState==='sealed'){const b=G.enemies.find(e=>e.boss&&!e.dead);if(b)d=G.nextStep((x,y)=>Math.abs(x-b.x)+Math.abs(y-b.y)===1);}
+ /* 게임 자동 탐색처럼: 드러난 함정·지형이 막으면 지나가는 경로 */
+ if(!d)d=G.nextStepLoose((x,y)=>G.isFront(x,y),true);
+ if(!d&&!G.stairsLocked)d=G.nextStepLoose((x,y)=>x===G.stairs.x&&y===G.stairs.y,true)||G.nextStepLoose((x,y)=>x===G.stairs.x&&y===G.stairs.y);
+ if(!d&&G.bossState==='closed')d=G.nextStepLoose((x,y)=>G.bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1),true);
  if(d)G.tryMove(d[0],d[1]);else G.waitTurn();
  if(G.turn===t0)G.waitTurn();
  if(G.turn>4000){out='cap';break;}
@@ -61,6 +66,6 @@ async def main():
             res[strat]=rs
             fl=[r['floor'] for r in rs]
             print(strat,'floors',fl,'median',statistics.median(fl))
-            for r in rs:print('  ',r['floor'],r['job'],r['hjob'],r['res'],r['errs'] or '')
+            for r in rs:print('  ',r['floor'],r['out'],r['turn'],r['job'],r['res'],r['errs'] or '')
         await b.close()
 asyncio.run(main())

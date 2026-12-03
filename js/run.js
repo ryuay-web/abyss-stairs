@@ -190,7 +190,7 @@ function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)
  const staffCut=P.swapBuff==='staff'&&P.weapon.type==='staff',cost=Math.max(1,Math.round(skCost(id)*(staffCut?1-BAL.swap.staffMp:1)));if(P.mp<cost){log('MP가 부족하다','dim');sfx('deny');return;}
  if(!canAct())return;
  const prev=P.combo;P.combo=(P.lastSkill&&P.lastSkill!==id&&P.comboT<=2)?Math.min(4,P.combo+1):0;
- castingId=id;const ok=CAST[id](l);castingId=null;
+ castingId=id;moCast(id);const ok=CAST[id](l);castingId=null;if(ok)moRune();
  if(!ok){P.combo=prev;if(id!=='guard')log(id==='whirl'||id==='thunderspin'?'주변에 적이 없다':id==='toxicfire'?'독에 걸린 적이 보이지 않는다':'시야에 적이 없다','dim');sfx('deny');return;}
  if(P.combo>0){ft(P.x,P.y,`연계 ×${P.combo+1}`,'#ffd36a',true);sfx('combo');}
  P.lastSkill=id;P.comboT=0;if(hasM('void')&&Math.random()<.25)ft(P.x,P.y,'공허: MP 0','#7a5cff',true);else P.mp-=cost;if(staffCut)P.swapBuff=null;P.cds[id]=skCd(id)+1;P.sbReady=true;

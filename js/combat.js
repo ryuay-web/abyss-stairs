@@ -35,7 +35,7 @@ function hitEnemy(e,raw,o={}){
  const d=Math.max(1,Math.round(raw*dmgRoll()*m-(o.pierce?0:Math.max(0,e.def-hidDefCut(e))*(hasLaw('shell')?1+BAL.law.shell:1)*BAL.dmg.defMul*(rt('steel')>=3?1-BAL.st.steelPierce3:1))));
  if(o.melee){const fb=(rt('fire')>=2?1:0)+(rt('fire')>=4?1:0);const rs=u('entropy')+(rt('chaos')>=2?1:0)+(rt('chaos')>=4?1:0);if(rs>0)addSt(e,pick(RAND_ST),rs);if(!e.dead&&Math.random()<.06*u('stone')+.04*rt('earth'))stunE(e,1);addSt(e,'burn',u('ember')+aff('burn')+fb);addSt(e,'poison',aff('poison'));addSt(e,'chill',u('frost')+aff('chill'));addSt(e,'bleed',u('serrate')+aff('bleed'));addSt(e,'shock',u('static')+aff('shock'));elemOnHit(e,o);}
  if(e.dead)return 0;
- const dealt=dmgEnemy(e,d,crit?'#ffe14d':'#ffffff',crit);
+ const dealt=dmgEnemy(e,d,crit?'#ffe14d':'#ffffff',crit);if(dealt)moImpact(e);
  if(!o.silent)sfx(crit?'crit':'hit');
  if(crit){burst(e.x,e.y,'#ffe14d',8,4);if(hj('poisoner')&&!e.dead)addSt(e,'poison',4);}
  if(o.melee){const st=S(),lee=Math.min(leechCap(),st.leech+riderLeech(e))*(hasLaw('boilblood')?1-BAL.law.boilblood:1);if(lee&&dealt&&BAL.dtype.leech.includes(dtypeOf(o))){/* 한 걸음 흡혈 회복 상한 */const room=Math.max(0,Math.round(S().maxHp*BAL.cap.leechStep)-(P.leechStep||0));P.acc.leech+=Math.min(dealt*lee,room);if(P.acc.leech>=1){const g=Math.floor(P.acc.leech);P.acc.leech-=g;P.leechStep=(P.leechStep||0)+g;healP(g,false);}}

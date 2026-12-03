@@ -2,7 +2,7 @@
 
 ## 프로젝트
 - 턴제 픽셀 로그라이크 「심연의 계단」. 빌드 단계 없이 `index.html`을 그대로 GitHub Pages로 배포한다.
-- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `relics`(유물) · `cards` · `hidden`(히든 6) · `curses`(저주·보관함·계승) · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
+- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `relics`(유물) · `cards` · `hidden`(히든 6) · `curses`(저주·보관함·계승) · `motion`(시전·타격·상태 입자·긴장감 연출) · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
 - 수치는 `js/balance.js`의 `window.ABYSS_BAL`(코드에서 `BAL`). 숫자를 코드에 새로 박지 말고 여기에 둔다. 이름·설명 같은 기획 데이터는 `js/content.js`의 `window.ABYSS_CONTENT`.
 - 피해는 유형으로 구분한다(`DT`: melee·shot·spell·dot·proc·reflect·env·cost). 흡혈은 melee·shot만, HP 비용은 피격 효과를 일으키지 않는다.
 - 모든 화면 문구는 한국어. 기획 문서는 미사여구 없이 수치·조건 위주로 쓴다.
@@ -13,7 +13,7 @@
 
 ## 작업 순서
 1. 작업 시작 시 예상 소요 시간을 먼저 알린다.
-2. 수정 후 반드시 `python3 tools/smoke.py 600`과 `python3 tools/test_rules.py`(절대 규칙) 실행 — 콘솔 오류 0, PASS여야 커밋한다.
+2. 수정 후 반드시 `python3 tools/smoke.py 600`과 `python3 tools/test_rules.py`(절대 규칙) 실행 — 콘솔 오류 0, PASS여야 커밋한다. 해당 시스템을 건드리면 `test_elements`·`test_laws`·`test_relics`·`test_hidden`·`test_curses`·`test_eggs`도 실행. 난이도 확인은 `python3 tools/bot.py 5`(강화 없이 중앙값 B5 전후).
 3. 화면이 바뀌면 PC(1600×900)와 모바일(390×760) 스크린샷을 직접 확인한다. 모션은 깜빡임·잔상 오류가 없는지 본다.
 4. `CHANGELOG.md`에 날짜·버전·변경 요약을 추가하고 `docs/ROADMAP.md` 진행 상태를 갱신한다.
 5. 커밋 메시지는 한국어 한 줄 요약 + 필요 시 본문.
