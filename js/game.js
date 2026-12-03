@@ -511,7 +511,7 @@ let lastAct=0;
 function canAct(){if(dead||modalOpen||!P)return false;const n=performance.now();if(n-lastAct<85)return false;lastAct=n;return true;}
 function tryMove(ox,oy){if(!canAct())return;if(ox)P.face=ox;P.fdir=[ox,oy];const nx=P.x+ox,ny=P.y+oy;const e=enemyAt(nx,ny);
  if(e){playerMelee(e,ox,oy);endTurn();return;}
- {const dr=bossDoors.find(d=>d.x===nx&&d.y===ny);if(dr&&map[idx(nx,ny)]===2){if(bossState==='closed'){log('거대한 문이 앞을 막고 있다. Enter(모바일: 문 열기)로 연다','floor');ft(nx,ny,'Enter','#f7d98e');}else log('문이 봉인되어 있다. 보스를 쓰러뜨려야 열린다','dim');return;}}
+ {const dr=bossDoors.find(d=>d.x===nx&&d.y===ny);if(dr&&map[idx(nx,ny)]===2){if(bossState==='closed'){log(isMobile()?'거대한 문이 앞을 막고 있다. 「문 열기」를 누르세요':'거대한 문이 앞을 막고 있다. Enter로 연다','floor');ft(nx,ny,'Enter','#f7d98e');}else log('문이 봉인되어 있다. 보스를 쓰러뜨려야 열린다','dim');return;}}
  if(!walk(nx,ny))return;P.x=nx;P.y=ny;P.lastMove=turn;if(P.trapSense)for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=1&&Math.random()<.25){t.hidden=false;ft(t.x,t.y,'함정!','#ffd23a');}if(hj('stormblade'))for(const t of near(P.x,P.y,1))if(!t.dormant&&Math.random()<.3){addFx({type:'bolt',x:t.x,y:t.y,life:.3});sfx('zap');hitEnemy(t,S().atk*.5,{pierce:true,silent:true});addSt(t,'shock',2);}if(P.pst.bleed>0)hurtRaw(P.pst.bleed,'#ff4d6a','출혈');pickup();if(!dead)playerEnter();endTurn();}
 function playerMelee(e,ox,oy){const st=S(),w=P.weapon,wt=WT[w.type],kind=wt.range?'bash':wt.anim;
  P.anim={kind,ang:Math.atan2(oy,ox),t:0,dur:{swing:.2,cleave:.26,stab:.2,thrust:.2,slam:.26,bash:.18}[kind]};
@@ -543,7 +543,7 @@ function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
   if(it.kind==='hp'){P.pot.hp++;log('회복약을 주웠다','good');ft(P.x,P.y,'회복약','#ff7a7a');}
   else if(it.kind==='mp'){P.pot.mp++;log('마나약을 주웠다','good');ft(P.x,P.y,'마나약','#6aa3ff');}
   else{pending.push('chest');log('보물상자를 열었다','gold');burst(P.x,P.y,'#f2c14e',18,3,1);lightAt(P.x,P.y,3,'#ffd36a',.6);if(Math.random()<.3){dropWeapon(P.x,P.y,0);log('상자 안에 무기가 들어 있었다','gold');}}}
- if(P.x===stairs.x&&P.y===stairs.y&&!stairHint){stairHint=true;log(stairsLocked?'계단이 봉인되어 있다. 보스를 쓰러뜨려야 한다.':'계단 발견 — Enter 또는 내려가기','floor');}}
+ if(P.x===stairs.x&&P.y===stairs.y&&!stairHint){stairHint=true;log(stairsLocked?'계단이 봉인되어 있다. 보스를 쓰러뜨려야 한다.':(isMobile()?'계단 발견 — 「내려가기」를 누르세요':'계단 발견 — Enter 또는 내려가기'),'floor');}}
 function adjDoor(){return bossDoors.find(d=>Math.abs(d.x-P.x)+Math.abs(d.y-P.y)===1);}
 function openBossDoor(){if(!P||dead||modalOpen)return false;const d=adjDoor();if(!d)return false;if(bossState!=='closed'){log('문이 봉인되어 있다','dim');sfx('deny');return true;}
  bossState='sealed';P.bossFight=true;P.bossHit=false;for(const o of bossDoors)map[idx(o.x,o.y)]=1;addFx({type:'door',x:d.x,y:d.y,life:.55});sfx('door');
@@ -605,8 +605,8 @@ function nextStep(goal){const N=MW*MH,prev=new Int32Array(N).fill(-1),q=new Int3
 const isFront=(x,y)=>DIR4.some(([a,b])=>{const nx=x+a,ny=y+b;return nx>=0&&ny>=0&&nx<MW&&ny<MH&&!seen[idx(nx,ny)]&&map[idx(nx,ny)]!==0;});
 function exploreStep(){
  let d=nextStep((x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'));if(d)return d;
- if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){if(P.x===stairs.x&&P.y===stairs.y){log('탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}d=nextStep((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
- if(bossState==='closed'&&bossDoors.some(o=>seen[idx(o.x,o.y)])){if(adjDoor()){log('보스 문 앞 — Enter(모바일: 문 열기)로 연다','floor');return null;}d=nextStep((x,y)=>bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));if(d)return d;}
+ if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){if(P.x===stairs.x&&P.y===stairs.y){log(isMobile()?'탐색 완료 — 계단 위. 「내려가기」를 누르세요':'탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}d=nextStep((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
+ if(bossState==='closed'&&bossDoors.some(o=>seen[idx(o.x,o.y)])){if(adjDoor()){log(isMobile()?'보스 문 앞 — 「문 열기」를 누르세요':'보스 문 앞 — Enter로 연다','floor');return null;}d=nextStep((x,y)=>bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));if(d)return d;}
  log('더 탐색할 곳이 없다','dim');return null;}
 function travelStep(){if(!travel)return;if(!P||dead){stopTravel();return;}if(modalOpen){if(travel.mode!=='explore')stopTravel();return;}
  if(visFoes().length){stopTravel();log('적이 보여 멈췄다','warn');return;}
@@ -854,7 +854,11 @@ function roll(n,onlySkills,lucky){const p=pool(onlySkills),res=[];const rw=onlyS
   const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}return res;}
 function schTags(id){const ss=CARD_SCH[id]||[];if(!ss.length)return'';return`<div class="schs">${ss.map(sc=>{const n=rc(sc),up=tierOf(n+1)>tierOf(n);return`<span class="sch${up?' up':''}" style="--c:${SCH[sc].c}">${emb(sc,"schi")}${esc(SCH[sc].n)} ${n}→${n+1}${up?` · 공명 ${CT.TIER_NAME[tierOf(n+1)]}`:''}</span>`;}).join('')}</div>`;}
 function bindPicks(fn){const bs=[...$('mbox').querySelectorAll('.pick')];bs.forEach(b=>b.onclick=()=>{if(isMobile()&&bs.length>1){if(!b.classList.contains('ex')){bs.forEach(o=>o.classList.remove('ex'));b.classList.add('ex');b._t=performance.now();b.scrollIntoView({block:'nearest',behavior:'smooth'});return;}if(performance.now()-(b._t||0)<280)return;}fn(b.dataset.id);});if(isMobile()&&bs.length>1)$('mbox').querySelector('.cards').classList.add('cmp');}
+function cardMob(id,c,cur){const lv=c.skill?(cur?`Lv ${cur} → <b>${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>');
+ const rng=c.skill?skRange(id,cur+1):'',pv=cardPreview(id).replace(/<span class="dmg">.*?<\/span>/,'');
+ return`<button class="pick mk r${c.r}" data-id="${id}" style="--rc:${RAR[c.r].c}"><div class="mh">${glyph(id)}<div class="mt"><div class="nm">${esc(c.n)}</div><div class="mm"><span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span><span class="lv">${lv}</span></div></div>${rng?`<div class="mv"><small>피해</small><b>${rng}</b></div>`:''}</div>${schTags(id)}${pv.replace('class="dif"','class="dif mdf"')}<div class="ds">${esc(c.d(cur+1))}</div>${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}<span class="mhint">자세히</span></button>`;}
 function cardHTML(id,i){const c=CARDS[id],cur=P.ups[id]||0;
+ if(isMobile())return cardMob(id,c,cur);
  return`<button class="pick r${c.r}" data-id="${id}">${i!=null?`<kbd>${i+1}</kbd>`:''}<div class="top">${glyph(id)}<span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span></div>${schTags(id)}<div class="nm">${esc(c.n)}</div><div class="lv">${c.skill?(cur?`Lv ${cur} → <b>Lv ${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>')}</div><div class="ds">${esc(c.d(cur+1))}</div>${cardPreview(id)}${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}</button>`;}
 function openModal(html,mk,opt){modalOpen=true;$('mbox').innerHTML=(opt&&opt.back&&mk&&mk.esc?`<button class="mback" id="mBack">← 뒤로 <kbd>Esc</kbd></button>`:'')+html;$('modal').classList.add('on');MK=mk||{};hideTip();$('side').classList.remove('open');;const mb=$('mBack');if(mb)mb.onclick=()=>MK.esc&&MK.esc();}
 function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};curOpen=null;updateUI();saveGame();setTimeout(openNext,140);}
@@ -1262,7 +1266,7 @@ function canvasTip(ev){const[x,y]=tileAt(ev);if(x<0||y<0||x>=MW||y>=MH||!seen[id
  const t=trapAt(x,y);if(t&&!t.hidden)return`<b>${TRAPS[t.type].n}</b>\n${TRAPS[t.type].d}`;
  const h=haz.get(k);if(h)return`<b>${HAZ[h.type].n}</b>\n${HAZ[h.type].d}`;
  const it=items.find(i=>i.x===x&&i.y===y);if(it)return it.kind==='weapon'?`<b style="color:${RAR[it.w.r].c}">${esc(it.w.name)}</b>\n${RAR[it.w.r].n} ${WT[it.w.type].n} · 공격력 +${it.w.atk}`:`<b>${{hp:'회복약',mp:'마나약',chest:'보물상자'}[it.kind]}</b>`;
- if(x===stairs.x&&y===stairs.y)return`<b>계단</b>\n${stairsLocked?'보스를 쓰러뜨려야 열린다':'Enter로 내려가기'}`;return null;}
+ if(x===stairs.x&&y===stairs.y)return`<b>계단</b>\n${stairsLocked?'보스를 쓰러뜨려야 열린다':isMobile()?'「내려가기」 버튼':'Enter로 내려가기'}`;return null;}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.bchip,.foe,#weap');if(t&&t.dataset.tip&&isMobile()){$('toast').innerHTML=`<div>${t.dataset.tip.replace(/\n/g,' · ')}</div>`;}});
 
 /* ================= 그리기 ================= */
