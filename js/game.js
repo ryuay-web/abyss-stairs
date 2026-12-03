@@ -125,20 +125,20 @@ const STN={burn:'화상',poison:'독',chill:'냉기',bleed:'출혈',shock:'감�
 const EN={
  rat:{n:'굴쥐',hp:9,atk:3,def:0,xp:3,min:1,d:'떼로 몰려드는 약한 쥐'},
  slime:{n:'슬라임',hp:15,atk:3,def:1,xp:4,min:1,d:'느리지만 단단하다'},
- bat:{n:'흡혈박쥐',hp:8,atk:4,def:0,xp:4,min:2,speed:2,erratic:true,fly:true,d:'한 턴에 두 칸, 불규칙하게 날아다닌다'},
+ bat:{n:'흡혈박쥐',hp:8,atk:4,def:0,xp:4,min:2,speed:2,erratic:true,fly:true,d:'한 걸음에 두 칸, 불규칙하게 날아다닌다'},
  thief:{n:'도둑 고블린',hp:16,atk:3,def:1,xp:7,min:2,ai:'thief',d:'물약을 훔쳐 달아난다. 잡으면 돌려받는다'},
  skel:{n:'해골 전사',hp:22,atk:6,def:2,xp:7,min:3,d:'평범한 근접 전사'},
  archer:{n:'해골 궁수',hp:14,atk:5,def:1,xp:7,min:3,range:5,proj:'arrow',d:'5칸 밖에서 활을 쏜다'},
- bomber:{n:'폭탄 딱정벌레',hp:10,atk:10,def:0,xp:6,min:3,ai:'bomb',d:'옆에 붙으면 다음 턴 자폭. 죽을 때도 터진다'},
+ bomber:{n:'폭탄 딱정벌레',hp:10,atk:10,def:0,xp:6,min:3,ai:'bomb',d:'옆에 붙으면 다음 걸음 자폭. 죽을 때도 터진다'},
  spider:{n:'독거미',hp:16,atk:4,def:1,xp:7,min:4,poison:2,d:'물리면 독 2'},
  mimic:{n:'미믹',hp:40,atk:9,def:3,xp:16,min:4,ai:'mimic',d:'보물상자로 위장한다. 잡으면 진짜 상자를 남긴다'},
  spear:{n:'해골 창병',hp:24,atk:8,def:2,xp:10,min:5,ai:'spear',d:'일직선 2칸 찌르기를 예고한다 — 비켜서라'},
- healer:{n:'역병 사제',hp:18,atk:4,def:1,xp:11,min:5,ai:'healer',range:4,proj:'poison',poison:2,d:'3턴마다 주변 적을 치유한다. 먼저 잡아라'},
+ healer:{n:'역병 사제',hp:18,atk:4,def:1,xp:11,min:5,ai:'healer',range:4,proj:'poison',poison:2,d:'3걸음마다 주변 적을 치유한다. 먼저 잡아라'},
  wraith:{n:'망령',hp:18,atk:7,def:0,xp:10,min:5,ai:'phase',fly:true,d:'벽을 통과하고 물리 공격을 30% 회피'},
  orc:{n:'오크 광전사',hp:34,atk:8,def:3,xp:11,min:6,trait:'berserk',d:'체력이 낮아지면 1.5배로 친다'},
  imp:{n:'화염 임프',hp:12,atk:5,def:0,xp:9,min:6,ai:'imp',speed:2,erratic:true,burn:2,fly:true,d:'지나간 자리에 불길을 남긴다'},
  shaman:{n:'화염 주술사',hp:20,atk:6,def:1,xp:11,min:7,range:4,burn:2,proj:'efire',d:'불덩이를 던진다'},
- wisp:{n:'서리 정령',hp:14,atk:4,def:0,xp:10,min:8,range:4,proj:'ice',chill:1,fly:true,d:'냉기를 쌓아 3스택이면 1턴 얼린다'},
+ wisp:{n:'서리 정령',hp:14,atk:4,def:0,xp:10,min:8,range:4,proj:'ice',chill:1,fly:true,d:'냉기를 쌓아 3스택이면 1걸음 얼린다'},
  gargoyle:{n:'가고일',hp:45,atk:10,def:7,xp:16,min:8,ai:'statue',d:'가까이 가기 전까지 석상인 척한다. 단단하다'},
  golem:{n:'바위 골렘',hp:60,atk:11,def:6,xp:18,min:9,speed:.5,trait:'unstoppable',d:'느리지만 강하고 빙결·기절이 안 통한다'}
 };
@@ -156,17 +156,17 @@ const BOSSES2=[
 ];
 const bossDef=f=>{const i=f/5-1;return(i>=4?BOSSES2:BOSSES)[i%4];};
 const TR={
- vamp:{n:'흡혈',c:'#ff4d6a',d:'준 피해의 40% 회복'},regen:{n:'재생',c:'#7be36a',d:'매 턴 최대 HP 6% 회복'},split:{n:'분열',c:'#94dc62',d:'죽으면 둘로 갈라진다'},
- volatile:{n:'폭발',c:'#ff8a3a',d:'죽을 때 주변 1칸 폭발'},thorny:{n:'가시',c:'#c9a0ff',d:'근접 피해의 25% 반사'},swift:{n:'신속',c:'#a6e6ff',d:'한 턴에 두 번 움직인다'},
+ vamp:{n:'흡혈',c:'#ff4d6a',d:'준 피해의 40% 회복'},regen:{n:'재생',c:'#7be36a',d:'매 걸음 최대 HP 6% 회복'},split:{n:'분열',c:'#94dc62',d:'죽으면 둘로 갈라진다'},
+ volatile:{n:'폭발',c:'#ff8a3a',d:'죽을 때 주변 1칸 폭발'},thorny:{n:'가시',c:'#c9a0ff',d:'근접 피해의 25% 반사'},swift:{n:'신속',c:'#a6e6ff',d:'한 걸음에 두 번 움직인다'},
  armored:{n:'강철',c:'#d8d2e6',d:'방어력 +50%, 스킬 피해 -30%'},fiery:{n:'화염',c:'#ff8a3a',d:'공격 시 화상 2'},venomous:{n:'맹독',c:'#7be36a',d:'공격 시 독 2'},
- frosty:{n:'냉기',c:'#8fe0ff',d:'공격 시 냉기 1'},berserk:{n:'광폭',c:'#ff6a5a',d:'HP 40% 이하에서 공격력 1.5배'},unstoppable:{n:'불굴',c:'#f7d98e',d:'빙결·기절 면역'},blink:{n:'순간이동',c:'#b86cff',d:'4턴마다 플레이어 옆으로 이동'}
+ frosty:{n:'냉기',c:'#8fe0ff',d:'공격 시 냉기 1'},berserk:{n:'광폭',c:'#ff6a5a',d:'HP 40% 이하에서 공격력 1.5배'},unstoppable:{n:'불굴',c:'#f7d98e',d:'빙결·기절 면역'},blink:{n:'순간이동',c:'#b86cff',d:'4걸음마다 플레이어 옆으로 이동'}
 };
-const TRAPS={spike:{n:'가시 함정',d:'밟으면 피해 + 출혈 2'},dart:{n:'화살 함정',d:'밟으면 벽에서 화살이 날아온다'},gas:{n:'독가스 함정',d:'밟으면 4턴간 독가스 구름'},alarm:{n:'경보 함정',d:'층의 적이 모두 몰려오고 2마리가 더 나타난다'},web:{n:'거미줄',d:'걸리면 1턴 행동 불가'},vent:{n:'화염 분사구',d:'3턴마다 불을 뿜는다. 직전 턴에 붉게 달아오른다'}};
-const HAZ={lava:{n:'용암',d:'밟을 때마다 화상 4 + 피해'},mire:{n:'독늪',d:'밟을 때마다 독 3'},frost:{n:'얼음 바닥',d:'밟을 때마다 냉기 1'},fire:{n:'불길',d:'밟으면 화상 3'},gas:{n:'독가스',d:'안에 있으면 매 턴 독 2'}};
+const TRAPS={spike:{n:'가시 함정',d:'밟으면 피해 + 출혈 2'},dart:{n:'화살 함정',d:'밟으면 벽에서 화살이 날아온다'},gas:{n:'독가스 함정',d:'밟으면 4걸음 동안 독가스 구름'},alarm:{n:'경보 함정',d:'층의 적이 모두 몰려오고 2마리가 더 나타난다'},web:{n:'거미줄',d:'걸리면 1걸음 행동 불가'},vent:{n:'화염 분사구',d:'3걸음마다 불을 뿜는다. 직전 걸음에 붉게 달아오른다'}};
+const HAZ={lava:{n:'용암',d:'밟을 때마다 화상 4 + 피해'},mire:{n:'독늪',d:'밟을 때마다 독 3'},frost:{n:'얼음 바닥',d:'밟을 때마다 냉기 1'},fire:{n:'불길',d:'밟으면 화상 3'},gas:{n:'독가스',d:'안에 있으면 매 걸음 독 2'}};
 const WT={
  sword:{n:'검',atk:2,anim:'swing',d:'균형 잡힌 휘두르기'},axe:{n:'도끼',atk:4,anim:'cleave',d:'크게 베기 · 양옆 적도 50% 피해'},
  dagger:{n:'단검',atk:1,anim:'stab',crit:.12,d:'두 번 찌르기 (각 65%) · 치명 +12%'},spear:{n:'창',atk:2,anim:'thrust',d:'찌르기 · 바로 뒤의 적까지 관통 (70%)'},
- hammer:{n:'망치',atk:5,anim:'slam',d:'내려찍기 · 25% 확률로 1턴 기절'},bow:{n:'활',atk:2,anim:'bow',range:6,d:'F 사격 (사거리 6) · 근접은 60%'},
+ hammer:{n:'망치',atk:5,anim:'slam',d:'내려찍기 · 25% 확률로 1걸음 기절'},bow:{n:'활',atk:2,anim:'bow',range:6,d:'F 사격 (사거리 6) · 근접은 60%'},
  staff:{n:'지팡이',atk:1,anim:'staff',range:5,spell:.2,d:'F 마력탄 (사거리 5) · 스킬 피해 +20%'}
 };
 const AFX={burn:{n:'화염',d:v=>`공격 시 화상 +${v}`},poison:{n:'맹독',d:v=>`공격 시 독 +${v}`},chill:{n:'서리',d:v=>`공격 시 냉기 +${v}`},bleed:{n:'톱니',d:v=>`공격 시 출혈 +${v}`},shock:{n:'뇌전',d:v=>`공격 시 감전 +${v}`},leech:{n:'흡혈',d:v=>`흡혈 +${v}% (근접·사격)`},crit:{n:'예리함',d:v=>`치명타 +${v}%`},atk:{n:'강철',d:v=>`공격력 +${v}`},mana:{n:'마나',d:v=>`처치 시 MP +${v}`},hp:{n:'생명',d:v=>`최대 HP +${v}`}};
@@ -179,21 +179,21 @@ const CARDS={
  def:{n:'강철 피부',g:'갑',c:'stat',r:0,max:8,d:n=>`방어력 +2 (받는 피해 감소)\n합계 +${2*n}`},
  vit:{n:'활력',g:'생',c:'stat',r:0,max:10,d:n=>`최대 HP +15, 즉시 15 회복\n합계 +${15*n}`},
  mind:{n:'명상',g:'명',c:'stat',r:0,max:6,d:n=>`최대 MP +10\n합계 +${10*n}`},
- regen:{n:'재생',g:'재',c:'stat',r:0,max:6,d:n=>`전투 중 매 턴 HP +${(.5*n).toFixed(1)}\n층마다 최대 HP의 ${15+10*n}%까지`},
+ regen:{n:'재생',g:'재',c:'stat',r:0,max:6,d:n=>`전투 중 매 걸음 HP +${(.5*n).toFixed(1)}\n층마다 최대 HP의 ${15+10*n}%까지`},
  thorns:{n:'가시 갑옷',g:'가',c:'stat',r:0,max:8,d:n=>`근접 피격 시 공격자에게 ${3*n} 반사 피해`},
  crit:{n:'급소 간파',g:'급',c:'stat',r:1,max:6,d:n=>`치명타 확률 +7% (피해 1.8배)\n카드 합계 +${7*n}%`},
  leech:{n:'흡혈',g:'혈',c:'stat',r:1,max:6,d:n=>`근접·사격 피해의 ${4*n}%만큼 HP 회복`},
  rage:{n:'광전사',g:'분',c:'stat',r:1,max:5,d:n=>`근접 공격마다 분노 +1 (최대 ${4*n})\n분노 1당 공격력 +1, 피격 시 절반 소멸`},
  manaflow:{n:'마나 순환',g:'순',c:'stat',r:1,max:5,d:n=>`적 처치 시 MP +${3*n}`},
  luck:{n:'행운의 동전',g:'운',c:'stat',r:1,max:4,d:n=>`높은 등급 카드·무기가 더 자주 등장\n함정 발견 확률 +${10*n}%`},
- focus:{n:'집중',g:'집',c:'stat',r:2,max:2,d:n=>`모든 스킬 재사용 대기 -${n}턴`},
+ focus:{n:'집중',g:'집',c:'stat',r:2,max:2,d:n=>`모든 스킬 재사용 대기 -${n}걸음`},
  titan:{n:'거인의 심장',g:'거',c:'stat',r:2,max:3,d:n=>`최대 HP +30, 방어력 +2, 즉시 30 회복\n합계 HP +${30*n}, 방어 +${2*n}`},
  echo:{n:'메아리',g:'메',c:'stat',r:3,max:2,d:n=>`스킬 사용 시 ${20*n}% 확률로\nMP 없이 한 번 더 시전`},
  phoenix:{n:'불사조의 깃털',g:'봉',c:'stat',r:3,max:1,d:()=>`쓰러질 때 한 번 HP 50%로 부활`},
- ember:{n:'불씨 타격',g:'불',c:'effect',r:0,max:8,d:n=>`공격 시 화상 +${n}\n화상: 매 턴 스택만큼 피해, 1씩 감소`},
- venom:{n:'맹독 칼날',g:'독',c:'effect',r:0,max:8,d:n=>`공격 시 독 +${n}\n독: 매 턴 스택만큼 피해, 3턴마다 1 감소`},
+ ember:{n:'불씨 타격',g:'불',c:'effect',r:0,max:8,d:n=>`공격 시 화상 +${n}\n화상: 매 걸음 스택만큼 피해, 1씩 감소`},
+ venom:{n:'맹독 칼날',g:'독',c:'effect',r:0,max:8,d:n=>`공격 시 독 +${n}\n독: 매 걸음 스택만큼 피해, 3걸음마다 1 감소`},
  serrate:{n:'톱날',g:'톱',c:'effect',r:0,max:8,d:n=>`공격 시 출혈 +${n}\n출혈: 적이 움직일 때마다 스택×2 피해`},
- frost:{n:'서리 손길',g:'빙',c:'effect',r:1,max:6,d:n=>`공격 시 냉기 +${n}\n냉기 3스택마다 2턴 빙결 (이후 3턴 면역)`},
+ frost:{n:'서리 손길',g:'빙',c:'effect',r:1,max:6,d:n=>`공격 시 냉기 +${n}\n냉기 3스택마다 2걸음 빙결 (이후 3걸음 면역)`},
  static:{n:'정전기',g:'전',c:'effect',r:1,max:8,d:n=>`공격 시 감전 +${n}\n감전: 스택당 받는 피해 +8% (최대 80%)`},
  hemo:{n:'혈류',g:'류',c:'synergy',r:1,max:4,req:()=>has('serrate'),d:n=>`출혈 중인 적을 공격하면\n출혈 스택×${n} 추가 피해`},
  combust:{n:'연소 폭발',g:'폭',c:'synergy',r:2,max:4,req:()=>has('ember'),d:n=>`화상 걸린 적 처치 시 폭발\n화상 스택×${2*n} 피해, 주변에 화상 절반 전이`},
@@ -201,14 +201,14 @@ const CARDS={
  shatter:{n:'산산조각',g:'쇄',c:'synergy',r:2,max:4,req:()=>has('frost'),d:n=>`빙결된 적에게 피해 +${50*n}%\n빙결된 적 처치 시 주변 냉기 +2`},
  conduct:{n:'전도',g:'도',c:'synergy',r:2,max:3,req:()=>has('static'),d:n=>`감전된 적을 때리면 ${30*n}% 확률로\n주변 적에게 번개 전이`},
  execute:{n:'처형',g:'처',c:'synergy',r:2,max:3,req:()=>(P.ups.crit||0)>=2,d:n=>`HP ${8+4*n}% 이하 일반 적을\n근접 공격하면 즉사`},
- neuro:{n:'신경독',g:'經',c:'synergy',r:1,max:3,req:()=>has('venom')||has('toxic'),d:n=>`독 6 이상인 적은 매 턴 ${15*n}% 확률로 마비 1턴\n(마비 후 4턴 면역)`},
+ neuro:{n:'신경독',g:'經',c:'synergy',r:1,max:3,req:()=>has('venom')||has('toxic'),d:n=>`독 6 이상인 적은 매 걸음 ${15*n}% 확률로 마비 1걸음\n(마비 후 4걸음 면역)`},
  mastery:{n:'무기 숙련',g:'練',c:'stat',r:1,max:4,d:n=>`무기 공격력 +${25*n}%`},
  holy:{n:'신성 타격',g:'淨',c:'effect',r:0,max:6,d:n=>`언데드(해골·망령·해골왕)에게\n근접 피해 +${20*n}%`},
- stone:{n:'바위 주먹',g:'拳',c:'effect',r:0,max:6,d:n=>`근접 공격 시 ${6*n}% 확률로 1턴 기절\n(기절 후 4턴 면역)`},
+ stone:{n:'바위 주먹',g:'拳',c:'effect',r:0,max:6,d:n=>`근접 공격 시 ${6*n}% 확률로 1걸음 기절\n(기절 후 4걸음 면역)`},
  tremor:{n:'대지의 갑주',g:'甲',c:'stat',r:0,max:6,d:n=>`방어력 +1, 최대 HP +8\n합계 방어 +${n}, HP +${8*n}`},
  aftershock:{n:'여진',g:'餘',c:'synergy',r:1,max:4,req:()=>has('stone')||has('quake'),d:n=>`기절한 적에게 피해 +${25*n}%`},
  evade:{n:'바람걸음',g:'步',c:'stat',r:0,max:6,d:n=>`적의 공격 회피 +${5*n}%\n(회피 합계 최대 50%)`},
- tailwind:{n:'순풍',g:'順',c:'effect',r:1,max:5,d:n=>`이동한 바로 다음 턴 근접 공격\n피해 +${15*n}%`},
+ tailwind:{n:'순풍',g:'順',c:'effect',r:1,max:5,d:n=>`이동한 바로 다음 걸음 근접 공격\n피해 +${15*n}%`},
  voidtouch:{n:'공허의 손길',g:'觸',c:'effect',r:2,max:4,hs:'void',d:n=>`근접 공격 시 적 최대 HP의 ${(1.5*n).toFixed(1)}%\n추가 피해 (보스는 절반)`},
  voidshell:{n:'공허의 껍질',g:'殼',c:'stat',r:2,max:3,hs:'void',d:n=>`받은 피해의 ${10*n}%를 MP로 전환`},
  entropy:{n:'엔트로피',g:'亂',c:'effect',r:2,max:4,hs:'chaos',d:n=>`근접 공격 시 무작위 상태이상 +${n}`},
@@ -216,29 +216,29 @@ const CARDS={
  reso:{n:'원소 공명',g:'공',c:'synergy',r:3,max:4,req:()=>['ember','venom','frost','serrate','static'].filter(has).length>=2,d:n=>`적에게 걸린 상태이상 종류마다\n주는 피해 +${12*n}%`}
 };
 const SK={
- fireball:{n:'화염구',g:'炎',col:'#ff7a2f',r:0,mp:6,cd:2,d:l=>`MP 6 · 대기 2턴\n가장 가까운 적에게 ${8+3*l}+공격력×0.6 피해, 화상 +${3+l}\n주변 적 화상 +${l>=3?2:1}`},
- whirl:{n:'회전베기',g:'旋',col:'#e6e0f0',r:0,mp:5,cd:3,d:l=>`MP 5 · 대기 3턴\n주변 8칸 모든 적에게 공격력×${(1+.25*l).toFixed(2)} 피해\n공격 효과 적용 (분노는 1회만)`},
- guard:{n:'수호 결계',g:'護',col:'#7cc7ff',r:0,mp:6,cd:5,d:l=>`MP 6 · 대기 5턴\n보호막 +${10+6*l} (최대 HP의 60%까지, 매 턴 8% 감소)`},
- toxic:{n:'독 안개',g:'毒',col:'#7be36a',r:1,mp:6,cd:4,d:l=>`MP 6 · 대기 4턴\n가장 가까운 적 주변 반경 ${1+Math.floor(l/3)}에 독 +${3+2*l}`},
- nova:{n:'서리 폭발',g:'氷',col:'#8fe0ff',r:1,mp:8,cd:4,d:l=>`MP 8 · 대기 4턴\n반경 ${2+(l>>1)} 적에게 냉기 +${2+l}, 피해 ${4+2*l}`},
- chain:{n:'번개 사슬',g:'雷',col:'#ffe14d',r:1,mp:7,cd:3,d:l=>`MP 7 · 대기 3턴\n적 ${2+l}명을 연쇄 타격, ${6+3*l}+공격력×0.5 피해\n감전 +2`},
- dash:{n:'그림자 질주',g:'影',col:'#c9a0ff',r:1,mp:5,cd:3,d:l=>`MP 5 · 대기 3턴\n적 방향으로 최대 ${3+(l>>1)}칸 돌진, 지나친 적에게\n공격력×${(1+.3*l).toFixed(1)} 피해 + 출혈 ${2+l}`},
- meteor:{n:'메테오',g:'隕',col:'#ff5a3a',r:3,mp:14,cd:7,d:l=>`MP 14 · 대기 7턴\n적이 가장 많이 모인 곳에 운석 낙하\n반경 2에 ${25+10*l}+공격력 피해, 화상 +${5+l}`},
- quake:{n:'지진',g:'震',col:'#c8a46a',r:1,mp:8,cd:5,d:l=>`MP 8 · 대기 5턴\n주변 2칸 적에게 공격력×${(.9+.2*l).toFixed(1)} 피해\n${40+5*l}% 확률로 1턴 기절`},
- gust:{n:'돌풍',g:'颯',col:'#9ff0d0',r:0,mp:5,cd:3,d:l=>`MP 5 · 대기 3턴\n가장 가까운 적 방향 4칸 안의 적을 2칸 밀어냄\n${6+3*l}+공격력×0.4 피해, 벽에 부딪히면 +50%·기절 1턴`},
- cyclone:{n:'회오리',g:'颱',col:'#bff7e4',r:2,mp:9,cd:6,d:l=>`MP 9 · 대기 6턴\n주변 2칸 적에게 공격력×${(.9+.25*l).toFixed(2)} 피해, 1칸 밀어냄\n3턴 동안 회피 +25%`},
- prayer:{n:'치유의 기도',g:'祈',col:'#ffe9a8',r:1,mp:9,cd:7,d:l=>`MP 9 · 대기 7턴\nHP ${18+7*l} 회복, 화상·독·출혈 제거`},
- smite:{n:'심판의 빛',g:'審',col:'#fff3c4',r:1,mp:7,cd:3,d:l=>`MP 7 · 대기 3턴\n가장 가까운 적에게 ${10+4*l}+공격력×0.7 피해\n언데드에게 2배`},
- bloodrite:{n:'피의 의식',g:'儀',col:'#ff4d6a',r:1,mp:4,cd:5,d:l=>`MP 4 · HP 8% 소모 · 대기 5턴\n주변 2칸 적에게 공격력×${(.8+.2*l).toFixed(1)} 피해, 출혈 +${4+2*l}\n흡혈 적용`},
- voidrift:{n:'공허 균열',g:'裂',col:'#7a5cff',r:3,mp:12,cd:6,hs:'void',d:l=>`MP 12 · 대기 6턴\n적이 가장 많이 모인 곳 반경 2의 적을 중심으로 끌어당기고\n${18+7*l}+공격력 피해`},
- chaosbolt:{n:'혼돈의 화살',g:'混',col:'#ff5ac8',r:2,mp:8,cd:3,hs:'chaos',d:l=>`MP 8 · 대기 3턴\n보이는 적 ${3+(l>>1)}명에게 무작위 원소 탄\n${8+3*l}+공격력×0.5 피해, 무작위 상태이상 +3`},
- steam:{n:'증기 폭발',g:'蒸',col:'#e8f4ff',r:2,mp:10,cd:4,combo:true,req:['fireball','nova'],d:l=>`MP 10 · 대기 4턴\n가장 가까운 적 주변 반경 2에 ${12+5*l} 피해\n화상과 냉기가 함께 걸린 적은 2배, 화상·냉기 +2`},
- plasma:{n:'플라스마 창',g:'槍',col:'#ff9ae8',r:2,mp:10,cd:4,combo:true,req:['fireball','chain'],d:l=>`MP 10 · 대기 4턴\n적 방향 일직선 관통 광선\n${14+6*l}+공격력×0.8 피해, 화상·감전 +${2+l}`},
- thunderspin:{n:'뇌전 회오리',g:'嵐',col:'#fff09a',r:2,mp:9,cd:4,combo:true,req:['whirl','chain'],d:l=>`MP 9 · 대기 4턴\n주변 2칸 모든 적에게 공격력×${(1.2+.3*l).toFixed(1)} 피해\n감전 +3`},
- toxicfire:{n:'독화 폭발',g:'爆',col:'#c6ff5a',r:2,mp:9,cd:4,combo:true,req:['toxic','fireball'],d:l=>`MP 9 · 대기 4턴\n독 걸린 모든 적이 폭발: 독 스택×${3+l} 피해\n독 절반 소모, 화상 +3`},
- icecage:{n:'빙결 감옥',g:'獄',col:'#bfefff',r:2,mp:10,cd:6,combo:true,req:['nova','guard'],d:l=>`MP 10 · 대기 6턴\n보호막 +${15+6*l}, 주변 2칸 적 2턴 빙결 (면역 중인 적 제외)\n피해 ${6+3*l}`},
- bladestorm:{n:'칼날 폭풍',g:'刃',col:'#ffd0e0',r:2,mp:10,cd:7,combo:true,req:['whirl','dash'],d:l=>`MP 10 · 대기 7턴\n${3+(l>>1)}턴 동안 매 턴 주변 적을 자동 공격\n공격력×${(.6+.2*l).toFixed(1)}`},
- cataclysm:{n:'원소 대붕괴',g:'滅',col:'#ffb43a',r:3,mp:18,cd:8,combo:true,req:['fireball','nova','chain'],d:l=>`MP 18 · 대기 8턴\n시야 안 모든 적에게 ${20+8*l}+공격력 피해\n화상 4 · 냉기 3 · 감전 4 (원소 반응 유발)`}
+ fireball:{n:'화염구',g:'炎',col:'#ff7a2f',r:0,mp:6,cd:2,d:l=>`MP 6 · 대기 2걸음\n가장 가까운 적에게 ${8+3*l}+공격력×0.6 피해, 화상 +${3+l}\n주변 적 화상 +${l>=3?2:1}`},
+ whirl:{n:'회전베기',g:'旋',col:'#e6e0f0',r:0,mp:5,cd:3,d:l=>`MP 5 · 대기 3걸음\n주변 8칸 모든 적에게 공격력×${(1+.25*l).toFixed(2)} 피해\n공격 효과 적용 (분노는 1회만)`},
+ guard:{n:'수호 결계',g:'護',col:'#7cc7ff',r:0,mp:6,cd:5,d:l=>`MP 6 · 대기 5걸음\n보호막 +${10+6*l} (최대 HP의 60%까지, 매 걸음 8% 감소)`},
+ toxic:{n:'독 안개',g:'毒',col:'#7be36a',r:1,mp:6,cd:4,d:l=>`MP 6 · 대기 4걸음\n가장 가까운 적 주변 반경 ${1+Math.floor(l/3)}에 독 +${3+2*l}`},
+ nova:{n:'서리 폭발',g:'氷',col:'#8fe0ff',r:1,mp:8,cd:4,d:l=>`MP 8 · 대기 4걸음\n반경 ${2+(l>>1)} 적에게 냉기 +${2+l}, 피해 ${4+2*l}`},
+ chain:{n:'번개 사슬',g:'雷',col:'#ffe14d',r:1,mp:7,cd:3,d:l=>`MP 7 · 대기 3걸음\n적 ${2+l}명을 연쇄 타격, ${6+3*l}+공격력×0.5 피해\n감전 +2`},
+ dash:{n:'그림자 질주',g:'影',col:'#c9a0ff',r:1,mp:5,cd:3,d:l=>`MP 5 · 대기 3걸음\n적 방향으로 최대 ${3+(l>>1)}칸 돌진, 지나친 적에게\n공격력×${(1+.3*l).toFixed(1)} 피해 + 출혈 ${2+l}`},
+ meteor:{n:'메테오',g:'隕',col:'#ff5a3a',r:3,mp:14,cd:7,d:l=>`MP 14 · 대기 7걸음\n적이 가장 많이 모인 곳에 운석 낙하\n반경 2에 ${25+10*l}+공격력 피해, 화상 +${5+l}`},
+ quake:{n:'지진',g:'震',col:'#c8a46a',r:1,mp:8,cd:5,d:l=>`MP 8 · 대기 5걸음\n주변 2칸 적에게 공격력×${(.9+.2*l).toFixed(1)} 피해\n${40+5*l}% 확률로 1걸음 기절`},
+ gust:{n:'돌풍',g:'颯',col:'#9ff0d0',r:0,mp:5,cd:3,d:l=>`MP 5 · 대기 3걸음\n가장 가까운 적 방향 4칸 안의 적을 2칸 밀어냄\n${6+3*l}+공격력×0.4 피해, 벽에 부딪히면 +50%·기절 1걸음`},
+ cyclone:{n:'회오리',g:'颱',col:'#bff7e4',r:2,mp:9,cd:6,d:l=>`MP 9 · 대기 6걸음\n주변 2칸 적에게 공격력×${(.9+.25*l).toFixed(2)} 피해, 1칸 밀어냄\n3걸음 동안 회피 +25%`},
+ prayer:{n:'치유의 기도',g:'祈',col:'#ffe9a8',r:1,mp:9,cd:7,d:l=>`MP 9 · 대기 7걸음\nHP ${18+7*l} 회복, 화상·독·출혈 제거`},
+ smite:{n:'심판의 빛',g:'審',col:'#fff3c4',r:1,mp:7,cd:3,d:l=>`MP 7 · 대기 3걸음\n가장 가까운 적에게 ${10+4*l}+공격력×0.7 피해\n언데드에게 2배`},
+ bloodrite:{n:'피의 의식',g:'儀',col:'#ff4d6a',r:1,mp:4,cd:5,d:l=>`MP 4 · HP 8% 소모 · 대기 5걸음\n주변 2칸 적에게 공격력×${(.8+.2*l).toFixed(1)} 피해, 출혈 +${4+2*l}\n흡혈 적용`},
+ voidrift:{n:'공허 균열',g:'裂',col:'#7a5cff',r:3,mp:12,cd:6,hs:'void',d:l=>`MP 12 · 대기 6걸음\n적이 가장 많이 모인 곳 반경 2의 적을 중심으로 끌어당기고\n${18+7*l}+공격력 피해`},
+ chaosbolt:{n:'혼돈의 화살',g:'混',col:'#ff5ac8',r:2,mp:8,cd:3,hs:'chaos',d:l=>`MP 8 · 대기 3걸음\n보이는 적 ${3+(l>>1)}명에게 무작위 원소 탄\n${8+3*l}+공격력×0.5 피해, 무작위 상태이상 +3`},
+ steam:{n:'증기 폭발',g:'蒸',col:'#e8f4ff',r:2,mp:10,cd:4,combo:true,req:['fireball','nova'],d:l=>`MP 10 · 대기 4걸음\n가장 가까운 적 주변 반경 2에 ${12+5*l} 피해\n화상과 냉기가 함께 걸린 적은 2배, 화상·냉기 +2`},
+ plasma:{n:'플라스마 창',g:'槍',col:'#ff9ae8',r:2,mp:10,cd:4,combo:true,req:['fireball','chain'],d:l=>`MP 10 · 대기 4걸음\n적 방향 일직선 관통 광선\n${14+6*l}+공격력×0.8 피해, 화상·감전 +${2+l}`},
+ thunderspin:{n:'뇌전 회오리',g:'嵐',col:'#fff09a',r:2,mp:9,cd:4,combo:true,req:['whirl','chain'],d:l=>`MP 9 · 대기 4걸음\n주변 2칸 모든 적에게 공격력×${(1.2+.3*l).toFixed(1)} 피해\n감전 +3`},
+ toxicfire:{n:'독화 폭발',g:'爆',col:'#c6ff5a',r:2,mp:9,cd:4,combo:true,req:['toxic','fireball'],d:l=>`MP 9 · 대기 4걸음\n독 걸린 모든 적이 폭발: 독 스택×${3+l} 피해\n독 절반 소모, 화상 +3`},
+ icecage:{n:'빙결 감옥',g:'獄',col:'#bfefff',r:2,mp:10,cd:6,combo:true,req:['nova','guard'],d:l=>`MP 10 · 대기 6걸음\n보호막 +${15+6*l}, 주변 2칸 적 2걸음 빙결 (면역 중인 적 제외)\n피해 ${6+3*l}`},
+ bladestorm:{n:'칼날 폭풍',g:'刃',col:'#ffd0e0',r:2,mp:10,cd:7,combo:true,req:['whirl','dash'],d:l=>`MP 10 · 대기 7걸음\n${3+(l>>1)}걸음 동안 매 걸음 주변 적을 자동 공격\n공격력×${(.6+.2*l).toFixed(1)}`},
+ cataclysm:{n:'원소 대붕괴',g:'滅',col:'#ffb43a',r:3,mp:18,cd:8,combo:true,req:['fireball','nova','chain'],d:l=>`MP 18 · 대기 8걸음\n시야 안 모든 적에게 ${20+8*l}+공격력 피해\n화상 4 · 냉기 3 · 감전 4 (원소 반응 유발)`}
 };
 for(const k in SK){const s=SK[k];CARDS[k]={n:s.n,g:s.g,hs:s.hs,c:s.combo?'combo':'skill',r:s.r,max:s.combo?3:5,skill:true,combo:!!s.combo,req:s.combo?()=>s.req.every(x=>P.skills.includes(x)):null,d:l=>s.d(l)};}
 const COMBOS=Object.keys(SK).filter(k=>SK[k].combo);
@@ -582,7 +582,7 @@ function triggerTrap(t){t.hidden=false;const nm=TRAPS[t.type].n;
   case'dart':{const dirs=DIR4.map(([a,b])=>{let x=P.x,y=P.y;for(let i=0;i<8;i++){if(!walk(x+a,y+b))break;x+=a;y+=b;}return{x,y,d:Math.abs(x-P.x)+Math.abs(y-P.y)};}).sort((a,b)=>b.d-a.d)[0];sfx('bow');proj(dirs.x,dirs.y,P.x,P.y,'arrow',.15);fxDelay=.15;log(`${nm}! 화살이 날아왔다`,'warn');hurtPlayer(4+floor*1.3,null,nm);fxDelay=0;break;}
   case'gas':sfx('poison');log(`${nm}! 독가스가 퍼진다`,'warn');for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(walk(P.x+a,P.y+b))haz.set(idx(P.x+a,P.y+b),{type:'gas',life:4});addPSt('poison',2);traps.splice(traps.indexOf(t),1);break;
   case'alarm':sfx('alarm');banner('경보!','층의 적이 몰려온다','#ff6a5a');log('경보가 울렸다! 적이 몰려온다','warn');for(const e of enemies)if(!e.dormant)e.alert=true;for(let i=0;i<2;i++){const r=pick(rooms);const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1);if(walk(x,y)&&!enemyAt(x,y)&&cheb(x,y,P.x,P.y)>4){const m=makeEnemy(pickType(),x,y);m.alert=true;enemies.push(m);}}traps.splice(traps.indexOf(t),1);break;
-  case'web':log('거미줄에 걸렸다! 1턴 움직일 수 없다','warn');sfx('trap');if(!(P.skipImm>0))P.skip=Math.min(1,(P.skip||0)+1);traps.splice(traps.indexOf(t),1);break;
+  case'web':log('거미줄에 걸렸다! 1걸음 움직일 수 없다','warn');sfx('trap');if(!(P.skipImm>0))P.skip=Math.min(1,(P.skip||0)+1);traps.splice(traps.indexOf(t),1);break;
   case'vent':break;}}
 function hazHit(h){switch(h.type){case'lava':addPSt('burn',4);hurtRaw(3+Math.floor(floor/2),'#ff8a3a','용암');ft(P.x,P.y,'용암','#ff8a3a');break;case'mire':addPSt('poison',3);ft(P.x,P.y,'독늪','#7be36a');break;case'frost':addPSt('chill',1);break;case'fire':addPSt('burn',3);ft(P.x,P.y,'불길','#ff8a3a');break;case'gas':addPSt('poison',2);break;}}
 function tickHazards(){
@@ -683,7 +683,7 @@ function resumeRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle()
  pending=d.pending||[];LOG.length=0;LOG.push(...(d.log||[]));seenFoes=new Set(d.seenFoes||[]);stairHint=true;
  for(const it of items)if(it.kind==='weapon'&&it.x===P.x&&it.y===P.y&&!it.asked){it.asked=1;pending.push({t:'weapon',it});}
  if(typeof onResume==='function')onResume();
- bfs();computeFOV();renderLog();log(`이어하기 — B${floor} · ${turn}턴`,'floor');banner(`B${floor}`,'이어하기','#c4b4ff');updateUI();openNext();}
+ bfs();computeFOV();renderLog();log(`이어하기 — B${floor} · ${turn}걸음`,'floor');banner(`B${floor}`,'이어하기','#c4b4ff');updateUI();openNext();}
 function onResume(){if(!P.res)Object.assign(P,{res:{},hid:{},jobMax:0,jobHp:0,reacts:0,lastMove:-9});checkJobs(true);}
 /* 적 발견: 방향을 글과 화살표로 알림 */
 let foeHint=null;const DIRN=(dx,dy)=>{const h=dx>0?'오른쪽':dx<0?'왼쪽':'',v=dy>0?'아래':dy<0?'위':'';return(h&&v)?`${h} ${v}`:(h||v);};
@@ -692,6 +692,8 @@ function foeAlert(){const fs=visFoes();if(!fs.length)return;fs.sort((a,b)=>cheb(
  log(`적 발견 — ${DIRN(e.x-P.x,e.y-P.y)} ${d}칸 · ${e.name}${fs.length>1?` 외 ${fs.length-1}`:''}`,'warn');sfx('trap');}
 function stopTravel(){if(travel){clearInterval(travel.h);travel=null;}const b=$('bExplore');if(b)b.classList.remove('on');}
 const knownDanger=(x,y)=>{const t=trapAt(x,y);return(t&&!t.hidden)||haz.has(idx(x,y));};
+/* 달아오른 화염 분사구: 다음 걸음에 자기 칸 + 상하좌우를 태움 */
+const ventHot=(x,y)=>traps.some(t=>t.type==='vent'&&t.hot&&!t.hidden&&Math.abs(t.x-x)+Math.abs(t.y-y)<=1);
 function nextStep(goal){const N=MW*MH,prev=new Int32Array(N).fill(-1),q=new Int32Array(N),s=idx(P.x,P.y);prev[s]=s;let h=0,t=0;q[t++]=s;
  while(h<t){const c=q[h++],cx=c%MW,cy=(c/MW)|0;if(c!==s&&goal(cx,cy)){let k=c;while(prev[k]!==s)k=prev[k];return[(k%MW)-P.x,((k/MW)|0)-P.y];}
   for(const[a,b]of DIR4){const nx=cx+a,ny=cy+b;if(!walk(nx,ny))continue;const n=idx(nx,ny);if(prev[n]>=0||!seen[n]||enemyAt(nx,ny))continue;if(knownDanger(nx,ny)&&!goal(nx,ny))continue;prev[n]=c;q[t++]=n;}}
@@ -704,8 +706,11 @@ function nextStepLoose(goal,traps=false){/* 지형 위험(늪·용암·서리)�
 function exploreStep(){
  const want=(x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon');
  let d=nextStep(want);if(d)return d;
- /* 안전한 길이 없으면: 1) 계단을 이미 봤다면 계단으로 2) 함정·지형 위험을 지나서라도 안 가본 곳으로 */
- if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked&&!(P.x===stairs.x&&P.y===stairs.y)){d=nextStep((x,y)=>x===stairs.x&&y===stairs.y)||nextStepLoose((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
+ /* 안전한 길이 없으면: 1) 계단을 이미 봤다면 계단으로 가서 멈춤 2) 계단을 못 봤을 때만 함정·지형 위험을 지나서라도 안 가본 곳으로 */
+ const onSt=P.x===stairs.x&&P.y===stairs.y;
+ if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){
+  if(onSt){log(isMobile()?'탐색 완료 — 계단 위. 「내려가기」를 누르세요':'탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}
+  d=nextStep((x,y)=>x===stairs.x&&y===stairs.y)||nextStepLoose((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
  const hpOk=P.hp>S().maxHp*.6;
  if(hpOk){d=nextStepLoose(want);if(d){if(!travel.loose){travel.loose=1;log('안전한 길이 없어 위험 지대를 지나 남은 곳으로 이동','warn');}return d;}
   /* 그래도 막히면 드러난 함정을 건너서라도(밟으면 멈춤) */
@@ -719,7 +724,14 @@ function travelStep(){if(!travel)return;if(!P||dead){stopTravel();return;}if(mod
  if(visFoes().length){stopTravel();foeAlert();return;}
  if(P.hp<travel.hp){stopTravel();return;}
  let d;if(travel.mode==='go'){if(P.x===travel.x&&P.y===travel.y){stopTravel();return;}d=nextStep((x,y)=>x===travel.x&&y===travel.y);}else d=exploreStep();
- if(!d){stopTravel();return;}const tr=travel;tryMove(d[0],d[1]);if(travel===tr)travel.hp=P.hp;}
+ if(!d){stopTravel();return;}
+ /* 같은 칸을 오가는 반복 감지: 최근 16걸음 중 같은 칸 4번 이상이면 멈춤 */
+ /* 다음 칸이 달아오른 분사구 범위면 한 걸음 기다림 (지금 칸도 범위면 그냥 지나감) */
+ if(ventHot(P.x+d[0],P.y+d[1])&&!ventHot(P.x,P.y)&&(travel.waits=(travel.waits||0)+1)<=3){const tr=travel;waitTurn();if(travel===tr)travel.hp=P.hp;return;}
+ travel.waits=0;
+ const k=idx(P.x,P.y),tl=travel.trail||(travel.trail=[]);tl.push(k);if(tl.length>16)tl.shift();
+ if(tl.filter(v=>v===k).length>=4){stopTravel();log('같은 곳을 오가고 있어 자동 이동을 멈췄다','dim');return;}
+ const tr=travel;tryMove(d[0],d[1]);if(travel===tr)travel.hp=P.hp;}
 function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;if(visFoes().length){log('적이 보이는 동안은 자동 이동할 수 없다','dim');sfx('deny');return;}
  travel={mode,x,y,hp:P.hp,h:setInterval(travelStep,115)};if(mode==='explore'){const b=$('bExplore');if(b)b.classList.add('on');}travelStep();}
 function toggleExplore(){if(travel&&travel.mode==='explore'){stopTravel();return;}startTravel('explore');}
@@ -800,21 +812,21 @@ const awkLv=()=>Math.max(1,rt(P.awk)-2);
 function awkHit(ts,raw,o={}){for(const t of ts){hitEnemy(t,raw*spellMul(),Object.assign({silent:true},o));}}
 Object.assign(AWK,{
  fire:{n:'업화 강림',g:'業',cd:12,d:'시야 안 모든 적에게 화상 +8, 15+공격력×1.2 피해',dm:(l,a)=>(15+a*1.2)*(1+.25*(l-1)),cast(){const vs=visFoes();if(!vs.length)return false;flash('#ff7a2f',.4);shake=Math.max(shake,1.2);sfx('boom');for(const e of vs){addFx({type:'meteor',x:e.x,y:e.y,life:.35});ring(e.x,e.y,1.3,'#ff8a3a');addSt(e,'burn',8);}awkHit(vs,AWK.fire.dm(awkLv(),S().atk),{canCrit:true});return true;}},
- frost:{n:'절대영도',g:'零',cd:13,d:'반경 3 모든 적 3턴 빙결(면역 무시, 보스 1턴), 10+공격력×0.8 피해',dm:(l,a)=>(10+a*.8)*(1+.25*(l-1)),cast(){const ts=near(P.x,P.y,3).filter(e=>!e.dormant);if(!ts.length)return false;flash('#bfefff',.45);sfx('ice');ring(P.x,P.y,3.6,'#bfefff');for(const e of ts){if(!hasTr(e,'unstoppable')){e.st.frozen=e.boss?1:3;e.st.fimm=e.st.frozen+3;addFx({type:'ice',x:e.x,y:e.y,life:.8});}}awkHit(ts,AWK.frost.dm(awkLv(),S().atk),{pierce:true});return true;}},
+ frost:{n:'절대영도',g:'零',cd:13,d:'반경 3 모든 적 3걸음 빙결(면역 무시, 보스 1걸음), 10+공격력×0.8 피해',dm:(l,a)=>(10+a*.8)*(1+.25*(l-1)),cast(){const ts=near(P.x,P.y,3).filter(e=>!e.dormant);if(!ts.length)return false;flash('#bfefff',.45);sfx('ice');ring(P.x,P.y,3.6,'#bfefff');for(const e of ts){if(!hasTr(e,'unstoppable')){e.st.frozen=e.boss?1:3;e.st.fimm=e.st.frozen+3;addFx({type:'ice',x:e.x,y:e.y,life:.8});}}awkHit(ts,AWK.frost.dm(awkLv(),S().atk),{pierce:true});return true;}},
  storm:{n:'뇌신 강림',g:'神',cd:12,d:'시야 안 적 최대 8명에게 낙뢰, 공격력×1.4 피해, 감전 +5',dm:(l,a)=>a*1.4*(1+.25*(l-1)),cast(){const vs=visFoes().slice(0,8);if(!vs.length)return false;flash('#fff6a0',.4);sfx('zap');for(const e of vs){addFx({type:'bolt',x:e.x,y:e.y,life:.35});lightAt(e.x,e.y,2.5,'#fff6a0',.4);addSt(e,'shock',5);}awkHit(vs,AWK.storm.dm(awkLv(),S().atk),{canCrit:true,pierce:true});return true;}},
  venom:{n:'역병의 숨결',g:'疫',cd:12,d:'시야 안 모든 적에게 독 +12, 공격력×0.5 피해',dm:(l,a)=>a*.5*(1+.25*(l-1)),cast(){const vs=visFoes();if(!vs.length)return false;sfx('poison');for(const e of vs){addFx({type:'cloud',x:e.x,y:e.y,r:1.4,color:'#7be36a',life:1});addSt(e,'poison',12);}awkHit(vs,AWK.venom.dm(awkLv(),S().atk),{pierce:true});return true;}},
  blood:{n:'피의 축제',g:'祭',cd:12,d:'주변 2칸 적에게 공격력×1.6 피해, 준 피해의 30% 회복 (최대 HP 25%까지)',dm:(l,a)=>a*1.6*(1+.25*(l-1)),cast(){const ts=near(P.x,P.y,2).filter(e=>!e.dormant);if(!ts.length)return false;sfx('heavy');ring(P.x,P.y,2.6,'#ff4d6a');burst(P.x,P.y,'#ff4d6a',30,5,.5);let sum=0;for(const t of ts)sum+=hitEnemy(t,AWK.blood.dm(awkLv(),S().atk)*spellMul(),{silent:true,canCrit:true});healP(Math.min(Math.round(sum*.3),Math.round(S().maxHp*.25)));return true;}},
  steel:{n:'천검',g:'劍',cd:11,d:'주변 8칸 적을 세 번 연속 벤다 (각 공격력×0.8)',dm:(l,a)=>a*.8*(1+.25*(l-1)),cast(){const ts=near(P.x,P.y,1).filter(e=>!e.dormant);if(!ts.length)return false;const D=fxDelay;for(let i=0;i<3;i++){fxDelay=D+i*.12;P.anim={kind:'spin',ang:i,t:0,dur:.3};sfx('swing');awkHit(ts.filter(e=>!e.dead),AWK.steel.dm(awkLv(),S().atk),{melee:true,canCrit:true});}fxDelay=D;return true;}},
  shadow:{n:'그림자 처형',g:'刑',cd:11,d:'가장 가까운 적 옆으로 이동해 확정 치명 공격력×2.5. 일반 적은 HP 30% 이하면 즉사',dm:(l,a)=>a*2.5*(1+.25*(l-1)),cast(){const t=nearestVisible();if(!t)return false;const spot=DIR4.map(([a,b])=>[t.x+a,t.y+b]).filter(([x,y])=>walk(x,y)&&!enemyAt(x,y)).sort((a,b)=>Math.hypot(a[0]-P.x,a[1]-P.y)-Math.hypot(b[0]-P.x,b[1]-P.y))[0];if(spot){addFx({type:'ghost',x0:P.x,y0:P.y,x1:spot[0],y1:spot[1],face:P.face,life:.4});P.x=spot[0];P.y=spot[1];}sfx('dash');if(!t.boss&&t.hp<=t.maxHp*.3){ft(t.x,t.y,'처형','#c9a0ff',true);dmgEnemy(t,t.hp,'#c9a0ff',true);}else hitEnemy(t,AWK.shadow.dm(awkLv(),S().atk)*S().critM*spellMul(),{silent:true});burst(t.x,t.y,'#c9a0ff',20,4);return true;}},
- ward:{n:'불괴',g:'壁',cd:14,d:'3턴 동안 받는 피해 0, 보호막 최대치',cast(){P.invul=3;P.shield=shieldCap();sfx('guard');ring(P.x,P.y,2,'#7cc7ff');flash('#7cc7ff',.35);ft(P.x,P.y,'불괴','#7cc7ff',true);return true;}},
+ ward:{n:'불괴',g:'壁',cd:14,d:'3걸음 동안 받는 피해 0, 보호막 최대치',cast(){P.invul=3;P.shield=shieldCap();sfx('guard');ring(P.x,P.y,2,'#7cc7ff');flash('#7cc7ff',.35);ft(P.x,P.y,'불괴','#7cc7ff',true);return true;}},
  arcane:{n:'시간 왜곡',g:'時',cd:15,d:'다른 스킬 재사용 대기 초기화, MP 50% 회복',cast(){for(const k in P.cds)P.cds[k]=0;P.mp=Math.min(S().maxMp,P.mp+Math.round(S().maxMp*.5));sfx('level');ring(P.x,P.y,2.2,'#b8a0ff');flash('#b8a0ff',.35);ft(P.x,P.y,'시간 왜곡','#b8a0ff',true);return true;}},
  light:{n:'성역',g:'域',cd:14,d:'HP 40% 회복, 상태이상 해제, 주변 3칸 언데드에게 공격력×2 피해',dm:(l,a)=>a*2*(1+.25*(l-1)),cast(){healP(Math.round(S().maxHp*.4));P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};sfx('level');ring(P.x,P.y,3.5,'#ffe9a8');flash('#fff3c4',.4);lightAt(P.x,P.y,5,'#ffe9a8',.8);awkHit(near(P.x,P.y,3).filter(e=>!e.dormant&&undead(e)),AWK.light.dm(awkLv(),S().atk),{pierce:true});return true;}},
- earth:{n:'대지 붕괴',g:'崩',cd:13,d:'반경 3 적 2턴 기절(면역 무시, 보스 1턴), 공격력×1.2 피해',dm:(l,a)=>a*1.2*(1+.25*(l-1)),cast(){const ts=near(P.x,P.y,3).filter(e=>!e.dormant);if(!ts.length)return false;sfx('heavy');shake=Math.max(shake,1.4);ring(P.x,P.y,3.6,'#c8a46a');burst(P.x,P.y,'#a88a5a',40,6,.3);for(const e of ts)if(!hasTr(e,'unstoppable')){e.st.stun=e.boss?1:2;e.st.simm=e.st.stun+4;}awkHit(ts,AWK.earth.dm(awkLv(),S().atk),{canCrit:true});return true;}},
- wind:{n:'폭풍의 눈',g:'眼',cd:13,d:'4턴 동안 회피 75%',cast(){P.eye=4;sfx('dash');ring(P.x,P.y,2,'#9ff0d0');addFx({type:'cloud',x:P.x,y:P.y,r:2,color:'#bff7e4',life:.8});ft(P.x,P.y,'폭풍의 눈','#9ff0d0',true);return true;}},
+ earth:{n:'대지 붕괴',g:'崩',cd:13,d:'반경 3 적 2걸음 기절(면역 무시, 보스 1걸음), 공격력×1.2 피해',dm:(l,a)=>a*1.2*(1+.25*(l-1)),cast(){const ts=near(P.x,P.y,3).filter(e=>!e.dormant);if(!ts.length)return false;sfx('heavy');shake=Math.max(shake,1.4);ring(P.x,P.y,3.6,'#c8a46a');burst(P.x,P.y,'#a88a5a',40,6,.3);for(const e of ts)if(!hasTr(e,'unstoppable')){e.st.stun=e.boss?1:2;e.st.simm=e.st.stun+4;}awkHit(ts,AWK.earth.dm(awkLv(),S().atk),{canCrit:true});return true;}},
+ wind:{n:'폭풍의 눈',g:'眼',cd:13,d:'4걸음 동안 회피 75%',cast(){P.eye=4;sfx('dash');ring(P.x,P.y,2,'#9ff0d0');addFx({type:'cloud',x:P.x,y:P.y,r:2,color:'#bff7e4',life:.8});ft(P.x,P.y,'폭풍의 눈','#9ff0d0',true);return true;}},
  void:{n:'소멸',g:'滅',cd:14,d:'시야 안 적에게 최대 HP의 15% 피해 (보스 5%)',cast(){const vs=visFoes();if(!vs.length)return false;sfx('boom');flash('#7a5cff',.4);for(const e of vs){addFx({type:'cloud',x:e.x,y:e.y,r:1.2,color:'#7a5cff',life:.8});dmgEnemy(e,e.maxHp*(e.boss?.05:.15),'#b8a0ff',true);}return true;}},
  chaos:{n:'혼돈 폭주',g:'暴',cd:12,d:'시야 안 적에게 모든 상태이상 +4 (원소 반응 유발)',cast(){const vs=visFoes();if(!vs.length)return false;sfx('react');flash('#ff5ac8',.35);for(const e of vs){for(const k of RAND_ST)addSt(e,k,4);burst(e.x,e.y,'#ff5ac8',10,3);}return true;}}
 });
-function castAwk(){if(dead||modalOpen||!P||!P.awk)return;const a=AWK[P.awk];if(!a)return;if((P.awkCd||0)>0){log(`${a.n} 재사용 대기 ${P.awkCd}턴`,'dim');sfx('deny');return;}if(!canAct())return;
+function castAwk(){if(dead||modalOpen||!P||!P.awk)return;const a=AWK[P.awk];if(!a)return;if((P.awkCd||0)>0){log(`${a.n} 재사용 대기 ${P.awkCd}걸음`,'dim');sfx('deny');return;}if(!canAct())return;
  castingId=null;const ok=a.cast();if(!ok){log('대상이 없다','dim');sfx('deny');return;}awkCut(P.awk,a.n,SCH[P.awk].job[Math.min(4,rt(P.awk))-1]);P.awkCd=a.cd+1;endTurn();}
 function awkCheck(silent){const p=primary();if(!P.awk&&p&&rt(p)>=3){P.awk=p;metaFind('awk_'+p);if(!silent){log(`각성 스킬 해금: ${AWK[p].n} (7번 칸)`,'gold');banner('각성',AWK[p].n,SCH[p].c);}}}
 /* 승급 보상: 그 계열 카드 3장 중 1장 */
@@ -826,7 +838,7 @@ function showPromo(p){const sc=p.s,t=p.tier,SCx=SCH[sc],ids=promoCards(sc),art=j
   {num:ids.map(id=>()=>takeCard(id)),esc:()=>closeModal(),enter:ids.length?null:()=>closeModal()});
  bindPicks(takeCard);$('promoOk').onclick=()=>closeModal();}
 function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)return;const def=SK[id],l=P.ups[id];
- if((P.cds[id]||0)>0){log(`${def.n} 재사용 대기 ${P.cds[id]}턴`,'dim');sfx('deny');return;}
+ if((P.cds[id]||0)>0){log(`${def.n} 재사용 대기 ${P.cds[id]}걸음`,'dim');sfx('deny');return;}
  const cost=skCost(id);if(P.mp<cost){log('MP가 부족하다','dim');sfx('deny');return;}
  if(!canAct())return;
  const prev=P.combo;P.combo=(P.lastSkill&&P.lastSkill!==id&&P.comboT<=2)?Math.min(4,P.combo+1):0;
@@ -1021,10 +1033,10 @@ function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>
 /* ================= 안내 ================= */
 function helpMobile(){const d=document.createElement('div');d.innerHTML=HELP_HTML();d.querySelector('.keys').outerHTML='';let h=`<details class="hacc" open><summary>터치 조작</summary>${TOUCH_HELP}</details>`;
  d.querySelectorAll('.hsec').forEach(sec=>{let body='',n=sec.nextElementSibling;while(n&&!n.classList.contains('hsec')){body+=n.outerHTML;n=n.nextElementSibling;}h+=`<details class="hacc"><summary>${sec.innerHTML}</summary>${body}</details>`;});return h;}
-const TOUCH_HELP=`<div class="tkeys"><div><b>화면 탭</b><span>옆 칸은 이동·공격, 먼 칸은 그곳까지 자동 이동(적이 보이면 멈춤)</span></div><div><b>길게 누르기</b><span>적·칸·스킬·카드 정보 보기</span></div><div><b>방향키</b><span>한 칸 이동 · 적 쪽이면 근접 공격. 설정에서 숨길 수 있음</span></div><div><b>스킬 칸</b><span>가장 가까운 적에게 자동 조준</span></div><div><b>대기·탐색</b><span>한 턴 쉬고 주변 2칸 함정 탐색</span></div><div><b>자동 탐색</b><span>안 가본 곳으로 이동, 적이 보이면 멈춤</span></div><div><b>빌드·정보</b><span>능력치 · 장비 · 계열 공명 · 기록</span></div><div><b>≡ 메뉴</b><span>설정 · 설명집 · 도감 · 메인 화면</span></div></div>`;
+const TOUCH_HELP=`<div class="tkeys"><div><b>화면 탭</b><span>옆 칸은 이동·공격, 먼 칸은 그곳까지 자동 이동(적이 보이면 멈춤)</span></div><div><b>길게 누르기</b><span>적·칸·스킬·카드 정보 보기</span></div><div><b>방향키</b><span>한 칸 이동 · 적 쪽이면 근접 공격. 설정에서 숨길 수 있음</span></div><div><b>스킬 칸</b><span>가장 가까운 적에게 자동 조준</span></div><div><b>대기·탐색</b><span>한 걸음 쉬고 주변 2칸 함정 탐색</span></div><div><b>자동 탐색</b><span>안 가본 곳으로 이동, 적이 보이면 멈춤</span></div><div><b>빌드·정보</b><span>능력치 · 장비 · 계열 공명 · 기록</span></div><div><b>≡ 메뉴</b><span>설정 · 설명집 · 도감 · 메인 화면</span></div></div>`;
 const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>7</kbd><span>각성 스킬 (주 계열 III단계)</span><kbd>R</kbd><span>카드 다시 뽑기 (상점 강화)</span><kbd>C</kbd><span>도감</span><kbd>M</kbd><span>전체 소리 켬/끔 (음량은 상단 「설정」)</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
-<div class="hsec">계열 공명 · 직업</div><div class="legend wide"><div><span>카드마다 계열이 있습니다. 같은 계열을 <b>2·4·7·10장</b> 모으면 공명 I~IV단계</span></div><div><span>단계마다 계열 효과 2종 + 그 계열 스킬 위력 +12%</span></div><div><span>가장 깊은 계열이 직업이 되고, 단계가 오르면 승급 (최대 HP +6)</span></div><div><span>IV단계 = 마스터 고유 효과. 특정 계열 조합은 <b>히든 직업</b>, 조건을 채우면 <b>히든 계열</b></span></div></div><div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 턴 8%씩 줄어듦</div><div>빙결·기절 후 3턴 면역 — 무한 빙결 불가</div></div>
-<div class="hsec">상태이상 · 원소 반응</div><div class="legend">${Object.keys(STC).map(k=>`<div><span class="dot" style="background:${STC[k]}"></span><span><b>${STN[k]}</b> ${{burn:'매 턴 스택만큼 피해',poison:'매 턴 스택만큼, 천천히 감소',chill:'3스택이면 빙결',bleed:'움직일 때마다 피해',shock:'받는 피해 스택당 +8%'}[k]}</span></div>`).join('')}<div><b>증발</b>&nbsp;화상+냉기 → 큰 폭발</div><div><b>점화</b>&nbsp;독 3+에 화상 → 주변 폭발</div><div><b>초전도</b>&nbsp;빙결에 감전 → 빙결 연장</div><div><b>부식</b>&nbsp;독 3+에 감전 → 방어 -2</div><div><b>스킬 연계</b>&nbsp;다른 스킬을 2턴 안에 이어 쓰면 단계당 +15%</div></div>
+<div class="hsec">계열 공명 · 직업</div><div class="legend wide"><div><span>카드마다 계열이 있습니다. 같은 계열을 <b>2·4·7·10장</b> 모으면 공명 I~IV단계</span></div><div><span>단계마다 계열 효과 2종 + 그 계열 스킬 위력 +12%</span></div><div><span>가장 깊은 계열이 직업이 되고, 단계가 오르면 승급 (최대 HP +6)</span></div><div><span>IV단계 = 마스터 고유 효과. 특정 계열 조합은 <b>히든 직업</b>, 조건을 채우면 <b>히든 계열</b></span></div></div><div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 걸음 8%씩 줄어듦</div><div>빙결·기절 후 3걸음 면역 — 무한 빙결 불가</div></div>
+<div class="hsec">상태이상 · 원소 반응</div><div class="legend">${Object.keys(STC).map(k=>`<div><span class="dot" style="background:${STC[k]}"></span><span><b>${STN[k]}</b> ${{burn:'매 걸음 스택만큼 피해',poison:'매 걸음 스택만큼, 천천히 감소',chill:'3스택이면 빙결',bleed:'움직일 때마다 피해',shock:'받는 피해 스택당 +8%'}[k]}</span></div>`).join('')}<div><b>증발</b>&nbsp;화상+냉기 → 큰 폭발</div><div><b>점화</b>&nbsp;독 3+에 화상 → 주변 폭발</div><div><b>초전도</b>&nbsp;빙결에 감전 → 빙결 연장</div><div><b>부식</b>&nbsp;독 3+에 감전 → 방어 -2</div><div><b>스킬 연계</b>&nbsp;다른 스킬을 2걸음 안에 이어 쓰면 단계당 +15%</div></div>
 <div class="hsec">함정 · 지형</div><div class="legend">${Object.values(TRAPS).map(t=>`<div><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}${['lava','mire','frost'].map(k=>`<div><b>${HAZ[k].n}</b>&nbsp;${HAZ[k].d}</div>`).join('')}</div>
 <div class="hsec">몬스터 특성</div><div class="legend">${Object.values(TR).map(t=>`<div><span class="dot" style="background:${t.c}"></span><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}</div>
 <div class="hsec">만난 몬스터 ${seenFoes.size?'':'<small style="font-size:12px;color:var(--muted)">— 아직 없음</small>'}</div><div class="legend">${[...seenFoes].map(k=>{const b=k.startsWith('B:')?[...BOSSES,...BOSSES2].find(x=>'B:'+x.spr===k):null,d=b||EN[k];return d?`<div><img src="${sIcon(b?b.spr:k)}" alt=""><span><b>${esc(d.n)}</b>&nbsp;${esc(d.d)}</span></div>`:'';}).join('')}</div>`;
@@ -1085,7 +1097,7 @@ function renderCodex(){const TN=CT.TIER_NAME;const tabs=isMobile()?[['school','�
  else if(cxTab==='mon'){h=`<div class="lab2" style="margin:4px 0 8px">BOSS</div><div class="cxgrid boss">${BS.map(b=>`<button class="cxboss${b.found?' on':''}${b.k===cxSel?' sel':''}" data-k="${b.k}"><img src="${(window.BOSSIMG||{})[b.spr]||''}" alt=""><b>${b.found?esc(b.n):'???'}</b>${b.evo?'<em>진화체</em>':''}</button>`).join('')}</div><div class="lab2" style="margin:14px 0 8px">MONSTER</div><div class="cxgrid mon">${MON.map(m=>`<button class="cxmon${m.found?' on':''}${m.k===cxSel?' sel':''}" data-k="${m.k}"><img src="${m.img}" alt=""><b>${m.found?esc(m.n):'???'}</b></button>`).join('')}</div>`;
   const b=BS.find(x=>x.k===cxSel),m=MON.find(x=>x.k===cxSel);if(b)det=`<div class="lab2">BOSS${b.evo?' · 진화체':''}</div><div class="cpt ${b.found?'on':'sil'} boss" style="--c:#ff6a3a"><canvas class="cfx"></canvas><img src="${(window.BOSSIMG||{})[b.spr]||''}" alt="">${b.found?'':'<div class="cq">?</div>'}</div><div class="cdn"><div class="ttl2">${b.found?esc(b.n):'???'}</div><small>${b.found?esc(b.d):'아직 만나지 못했습니다'}</small></div>`;
   else if(m)det=`<div class="lab2">MONSTER</div><div class="cmon ${m.found?'on':'sil'}"><img src="${m.img}" alt=""></div><div class="cdn"><div class="ttl2">${m.found?esc(m.n):'???'}</div><small>${m.found?esc(m.d):'아직 만나지 못했습니다'}</small></div>`;else det='<div class="lab2">MONSTER</div><p class="sdr">항목을 고르세요</p>';}
- else{const hs=META.hist||[];h=`<div class="cxrec"><div class="rs"><span>최고 기록<b>${best?'B'+best:'—'}</b></span><span>도전<b>${META.runs||0}회</b></span><span>특전<b>${pkF}/${pkN}</b></span><span>직업 발견<b>${jobsF}/${jobsAll}</b></span></div><p class="sdd">기록 내보내기·불러오기는 <b>설정</b>에 있습니다.</p></div><div class="lab2" style="margin:18px 0 8px">HISTORY · 최근 도전</div><div class="legend cxhist">${hs.map(r=>`<div><b>B${r.f}</b>&nbsp;Lv${r.lv} · ${esc(r.job)} · 처치 ${r.k} · ${r.t}턴${r.c?' · '+esc(r.c):''} · ${new Date(r.d).toLocaleDateString('ko-KR')}</div>`).join('')||'<div class="none">아직 기록이 없습니다</div>'}</div>`;det='';}
+ else{const hs=META.hist||[];h=`<div class="cxrec"><div class="rs"><span>최고 기록<b>${best?'B'+best:'—'}</b></span><span>도전<b>${META.runs||0}회</b></span><span>특전<b>${pkF}/${pkN}</b></span><span>직업 발견<b>${jobsF}/${jobsAll}</b></span></div><p class="sdd">기록 내보내기·불러오기는 <b>설정</b>에 있습니다.</p></div><div class="lab2" style="margin:18px 0 8px">HISTORY · 최근 도전</div><div class="legend cxhist">${hs.map(r=>`<div><b>B${r.f}</b>&nbsp;Lv${r.lv} · ${esc(r.job)} · 처치 ${r.k} · ${r.t}걸음${r.c?' · '+esc(r.c):''} · ${new Date(r.d).toLocaleDateString('ko-KR')}</div>`).join('')||'<div class="none">아직 기록이 없습니다</div>'}</div>`;det='';}
  $('codexScr').classList.toggle('nodet',!det);
  if(det){const ttl=(det.match(/<div class="ttl2">([^<]*)<\/div>/)||[])[1]||'',lb=(det.match(/<div class="lab2">([^<]*)<\/div>/)||[])[1]||'';det=sheetHead('cx',ttl,lb)+det;}
  $('cxBody').innerHTML=h;$('cxDet').innerHTML=det;sheetSync('cx',$('cxDet'));
@@ -1272,7 +1284,7 @@ function showTitle(){menuMode=true;stopTravel();hideTip();$('modal').classList.r
  tSel=tSV?0:1;renderTitle();t.classList.add('on');titleFx();}
 function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF);modalOpen=false;}
 function renderTitle(){const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
- const sub={cont:SV?`B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}턴`:'저장된 도전 없음',start:SV?'진행 중인 도전은 사라집니다':'새로운 도전',codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',shop:`심연석 ${(META.stone||0).toLocaleString()}`};
+ const sub={cont:SV?`B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:SV?'진행 중인 도전은 사라집니다':'새로운 도전',codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',shop:`심연석 ${(META.stone||0).toLocaleString()}`};
  $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${a==='cont'&&!SV?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
  $('tFoot').innerHTML=`최고 기록 <b>${best?'B'+best:'—'}</b> · 도전 ${META.runs||0}회 · v10`;
  $('tConfirm').classList.toggle('on',tConfirm);}
@@ -1300,7 +1312,7 @@ function titleFx(){const c=$('tFx'),g=c.getContext('2d'),dpr=Math.min(2,devicePi
  cancelAnimationFrame(tRAF);tRAF=requestAnimationFrame(loop);}
 function showHelp(back){if(modalOpen)return;const close=()=>{closeModal();if(back)setTimeout(back,160);};openModal(`<h2>설명집</h2>${isMobile()?helpMobile():HELP_HTML()}<div class="mrow">${back?'':'<button class="btn" id="mainH">메인 화면</button>'}<button class="btn" id="cxH">도감 · 특전 (C)</button><button class="btn pri" id="okB">닫기 (Esc)</button></div>`,{enter:close,esc:close},{back:1});$('okB').onclick=close;$('cxH').onclick=()=>{closeModal();setTimeout(()=>showCodex(back||null),160);};if(!back)$('mainH').onclick=()=>{saveGame();closeModal();setTimeout(showTitle,160);};}
 function showDeath(){if(!dead||!P)return;const ids=Object.keys(P.ups);
- openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}최고 기록 B${best}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>턴</small></div></div>${P.stoneRun?`<div class="stoneget"><i></i>심연석 <b>+${P.stoneRun}</b><small>보유 ${META.stone}</small></div>`:''}<div class="hsec">직업 · 공명</div><div class="blist"><span class="bchip r2"><span>${esc(jobName())}</span></span>${SCHK.filter(k=>rc(k)>0).sort((a,b)=>rc(b)-rc(a)).map(k=>`<span class="sch" style="--c:${SCH[k].c}">${emb(k,"schi")}${esc(SCH[k].n)} ${rt(k)?CT.TIER_NAME[rt(k)]+'단계 · ':''}${rc(k)}장</span>`).join('')}</div>${(P.newPerks||[]).length?`<div class="hsec">이번 도전에서 달성한 특전</div><div class="legend">${P.newPerks.map(id=>{const p=CT.PERKS.find(x=>x.id===id);return p?`<div><b>${esc(p.n)}</b>&nbsp;다음 도전부터 ${esc(p.d)}</div>`:'';}).join('')}</div>`:''}<div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn" id="mainD">메인 화면</button><button class="btn" id="codexD">도감</button><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:startRun});
+ openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}최고 기록 B${best}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>걸음</small></div></div>${P.stoneRun?`<div class="stoneget"><i></i>심연석 <b>+${P.stoneRun}</b><small>보유 ${META.stone}</small></div>`:''}<div class="hsec">직업 · 공명</div><div class="blist"><span class="bchip r2"><span>${esc(jobName())}</span></span>${SCHK.filter(k=>rc(k)>0).sort((a,b)=>rc(b)-rc(a)).map(k=>`<span class="sch" style="--c:${SCH[k].c}">${emb(k,"schi")}${esc(SCH[k].n)} ${rt(k)?CT.TIER_NAME[rt(k)]+'단계 · ':''}${rc(k)}장</span>`).join('')}</div>${(P.newPerks||[]).length?`<div class="hsec">이번 도전에서 달성한 특전</div><div class="legend">${P.newPerks.map(id=>{const p=CT.PERKS.find(x=>x.id===id);return p?`<div><b>${esc(p.n)}</b>&nbsp;다음 도전부터 ${esc(p.d)}</div>`:'';}).join('')}</div>`:''}<div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn" id="mainD">메인 화면</button><button class="btn" id="codexD">도감</button><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:startRun});
  $('againB').onclick=startRun;$('codexD').onclick=()=>showCodex(showDeath);$('mainD').onclick=()=>{closeModal();setTimeout(showTitle,160);};}
 function startRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle();clearSave();stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
  P={x:0,y:0,dx:0,dy:0,face:1,fdir:[1,0],hp:45,mp:24,lv:1,xp:0,xpNext:19,lvHp:0,lvAtk:0,lvDef:0,shield:0,rage:0,pst:{burn:0,poison:0,bleed:0,chill:0,pT:0},pot:{hp:2,mp:1},skills:[],cds:{},ups:{},kills:0,acc:{hp:0,mp:0,leech:0},hurtT:0,hurtD:0,weapon:null,anim:null,combo:0,lastSkill:null,comboT:9,storm:0,stormLv:1,phoenixUsed:false,notified:{},regUsed:0,mpUsed:0,skip:0,skipImm:0,res:{},hid:{},prim:null,jobMax:0,jobHp:0,hjob:null,reacts:0,lastMove:-9,sbReady:false,cycl:0,turnKills:0};
@@ -1323,7 +1335,7 @@ function stTxt(e){return['burn','poison','chill','bleed','shock'].filter(k=>e.st
 function foeTip(e){return`<b>${esc(e.name)}</b>\nHP ${Math.max(0,e.hp)} / ${e.maxHp} · 공격 ${e.atk} · 방어 ${e.def}\n${esc(e.desc||'')}${e.tr.length?'\n특성: '+e.tr.map(t=>`${TR[t].n}(${TR[t].d})`).join(', '):''}${stTxt(e)?'\n상태: '+stTxt(e):''}`;}
 function updateUI(){if(!P)return;const st=S();P.hp=Math.min(P.hp,st.maxHp);P.mp=Math.min(P.mp,st.maxMp);$('stage').classList.toggle('lowhp',!dead&&P.hp>0&&P.hp<=st.maxHp*.3);
  const onSt=P.x===stairs.x&&P.y===stairs.y,w=P.weapon,wt=WT[w.type],bf=floor%5===0;
- $('hFloor').textContent='B'+floor;$('hTheme').innerHTML=esc(theme().name)+(bf?` · <span class="boss">${stairsLocked?'보스층':'봉인 해제'}</span>`:'');$('hTurn').textContent='TURN '+String(turn).padStart(3,'0');
+ $('hFloor').textContent='B'+floor;$('hTheme').innerHTML=esc(theme().name)+(bf?` · <span class="boss">${stairsLocked?'보스층':'봉인 해제'}</span>`:'');$('hTurn').textContent='걸음 '+String(turn).padStart(3,'0');
  $('comboTxt').textContent=P.combo>0&&P.comboT<=2?`연계 ×${P.combo+1} · +${15*P.combo}%`:'';
  const hpP=100*Math.max(0,P.hp)/st.maxHp,shP=Math.min(100,100*P.shield/st.maxHp),mpP=100*P.mp/st.maxMp;
  $('hpF').style.width=$('mHpF').style.width=hpP+'%';$('shF').style.width=$('mShF').style.width=shP+'%';$('mpF').style.width=$('mMpF').style.width=mpP+'%';
@@ -1340,7 +1352,7 @@ function updateUI(){if(!P)return;const st=S();P.hp=Math.min(P.hp,st.maxHp);P.mp=
  const fs=visFoes().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));$('foeN').textContent=fs.length?fs.length+'마리':'';
  $('foes').innerHTML=fs.length?fs.slice(0,6).map((e,i)=>`<div class="foe" data-foe="${i}"><img src="${sIcon(e.spr)}" alt=""><div><div class="fn"><b style="color:${e.boss?'#ff7a6a':e.elite?'#f7d98e':'inherit'}">${esc(e.name)}</b><span>${Math.max(0,e.hp)}/${e.maxHp}</span></div><div class="hb2"><i style="width:${100*Math.max(0,e.hp)/e.maxHp}%"></i></div><div>${e.tr.map(t=>`<span class="tr" style="color:${TR[t].c}">${TR[t].n}</span>`).join('')}${stTxt(e)?`<span class="tr" style="color:#a39eb2;border-color:transparent">${stTxt(e)}</span>`:''}</div></div></div>`).join(''):'<p class="none">—</p>';
  $('foes').querySelectorAll('[data-foe]').forEach(r=>{const e=fs[+r.dataset.foe];r.dataset.tip=foeTip(e);});
- $('skills').innerHTML=[0,1,2,3,4,5].map(i=>{const id=P.skills[i];if(!id)return`<button class="sk empty" disabled>빈 칸 ${i+1}</button>`;const d=SK[id],cd=P.cds[id]||0,no=P.mp<skCost(id),mx=skCd(id)+1;return`<button class="sk r${d.r}${no?' nomp':''}${d.combo?' combo':''}" data-i="${i}" data-tip="${esc(`<b>${esc(d.n)} Lv${P.ups[id]}</b>${skRange(id,P.ups[id])?' · 피해 '+skRange(id,P.ups[id]):''}\n[${RAR[d.r].n}${d.combo?' 연계':''}] ${esc(d.d(P.ups[id]))}`)}"><span class="key">${i+1}</span>${glyph(id)}<span class="t"><b>${esc(d.n)}</b><small><span class="lvp">Lv${P.ups[id]} · </span><i class="mpl">MP </i>${skCost(id)}</small></span>${cd>0?`<span class="cd" style="--p:${Math.round(100*cd/mx)}%">${cd}</span>`:''}</button>`;}).join('')+(P.awk?(()=>{const A=AWK[P.awk],cd=P.awkCd||0;return`<button class="sk awk" style="--c:${SCH[P.awk].c}" data-awk="1" data-tip="${esc(`<b>${esc(A.n)}</b> · 각성 (7)${A.dm?' · 피해 '+rng(A.dm(awkLv(),S().atk)*spellMul()):''}\n${esc(A.d)}\n재사용 대기 ${A.cd}턴 · MP 소모 없음`)}"><span class="key">7</span>${emb(P.awk,'awi')}<span class="t"><b>${esc(A.n)}</b><small>${cd>0?cd+'턴':'각성'}</small></span>${cd>0?`<span class="cd" style="--p:${Math.round(100*cd/(A.cd+1))}%">${cd}</span>`:''}</button>`;})():'');
+ $('skills').innerHTML=[0,1,2,3,4,5].map(i=>{const id=P.skills[i];if(!id)return`<button class="sk empty" disabled>빈 칸 ${i+1}</button>`;const d=SK[id],cd=P.cds[id]||0,no=P.mp<skCost(id),mx=skCd(id)+1;return`<button class="sk r${d.r}${no?' nomp':''}${d.combo?' combo':''}" data-i="${i}" data-tip="${esc(`<b>${esc(d.n)} Lv${P.ups[id]}</b>${skRange(id,P.ups[id])?' · 피해 '+skRange(id,P.ups[id]):''}\n[${RAR[d.r].n}${d.combo?' 연계':''}] ${esc(d.d(P.ups[id]))}`)}"><span class="key">${i+1}</span>${glyph(id)}<span class="t"><b>${esc(d.n)}</b><small><span class="lvp">Lv${P.ups[id]} · </span><i class="mpl">MP </i>${skCost(id)}</small></span>${cd>0?`<span class="cd" style="--p:${Math.round(100*cd/mx)}%">${cd}</span>`:''}</button>`;}).join('')+(P.awk?(()=>{const A=AWK[P.awk],cd=P.awkCd||0;return`<button class="sk awk" style="--c:${SCH[P.awk].c}" data-awk="1" data-tip="${esc(`<b>${esc(A.n)}</b> · 각성 (7)${A.dm?' · 피해 '+rng(A.dm(awkLv(),S().atk)*spellMul()):''}\n${esc(A.d)}\n재사용 대기 ${A.cd}걸음 · MP 소모 없음`)}"><span class="key">7</span>${emb(P.awk,'awi')}<span class="t"><b>${esc(A.n)}</b><small>${cd>0?cd+'걸음':'각성'}</small></span>${cd>0?`<span class="cd" style="--p:${Math.round(100*cd/(A.cd+1))}%">${cd}</span>`:''}</button>`;})():'');
  $('nHp').textContent=P.pot.hp;$('nMp').textContent=P.pot.mp;
  {const wi=!dead&&items.find(i=>i.kind==='weapon'&&i.x===P.x&&i.y===P.y),ch=$('wChip');if(wi){ch.style.setProperty('--rc',RAR[wi.w.r].c);ch.innerHTML=`<img src="${wIcon(wi.w.type)}" alt=""><span><b>${esc(wi.w.name)}</b><small>${RAR[wi.w.r].n} · 공격력 ${wi.w.atk}${wi.w.atk>P.weapon.atk?' ▲':''}</small></span><em>${isMobile()?'보기':'보기 G'}</em>`;ch.onclick=()=>{if(!modalOpen)showWeapon(wi);};}ch.classList.toggle('on',!!wi);}
  const ad=!!adjDoor()&&bossState==='closed';$('bDownT').textContent=ad?'문 열기':'내려가기';$('bDown').disabled=!((onSt&&!stairsLocked)||ad)||dead;$('bShoot').disabled=!wt.range;
