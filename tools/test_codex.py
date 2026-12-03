@@ -14,7 +14,7 @@ async def main():
             await pg.click('.cxn[data-k="steel"]');await pg.wait_for_timeout(600);await pg.screenshot(path=f'/tmp/cx_{t}_steel.png')
             for tab in ['hidden','perk','mon','rec']:
                 await pg.click(f'#cxTabs [data-t="{tab}"]');await pg.wait_for_timeout(700);await pg.screenshot(path=f'/tmp/cx_{t}_{tab}.png')
-            await pg.click('#cxClose');await pg.wait_for_timeout(300)
+            await pg.click('#cxBack');await pg.wait_for_timeout(300)
             print(t,'title back',await pg.evaluate("window.__abyss.titleOn()"))
         print('ERR',errs);await b.close()
 asyncio.run(main())

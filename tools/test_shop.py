@@ -21,7 +21,7 @@ async def main():
             await pg.click('.shn[data-id="b_fire"]');await pg.wait_for_timeout(300)
             await pg.screenshot(path=f'/tmp/shop_{t}_1.png')
             r=await pg.evaluate("()=>{const G=window.__abyss;return {stone:G.META.stone,shop:G.META.shop,once:G.META.once}}");print(t,r)
-            await pg.click('#shopClose');await pg.wait_for_timeout(300)
+            await pg.click('#shopBack');await pg.wait_for_timeout(300)
             await pg.evaluate("performance.now=(()=>{let t=0;return()=>(t+=1000)})()")
             await pg.click('.t-mi[data-i="1"]');await pg.wait_for_timeout(400);await pg.keyboard.press('Escape');await pg.wait_for_timeout(500)
             await pg.screenshot(path=f'/tmp/shop_{t}_bless.png')
