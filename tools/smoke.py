@@ -21,6 +21,7 @@ async def main():
                 await pg.wait_for_timeout(1100);await pg.keyboard.press('Enter');continue
             if st['m']:
                 await pg.keyboard.press(random.choice(['1','2','3','Enter','Escape']));continue
+            if i%120==119: await pg.evaluate("f=>{const G=window.__abyss;G.P.lvHp+=40;G.P.hp+=40;G.setFloor(f)}",random.randint(2,40))
             await pg.keyboard.press(random.choice(keys))
         await pg.screenshot(path='/tmp/smoke.png')
         print('maxFloor',maxf,'ERR',errs[:10]);await b.close()

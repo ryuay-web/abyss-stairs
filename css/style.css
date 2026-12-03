@@ -88,7 +88,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .sk .cd{position:absolute;inset:0;background:conic-gradient(#07060bd0 var(--p),#07060b70 0);display:grid;place-items:center;font-family:'Do Hyeon',sans-serif;font-size:22px;text-shadow:0 1px 3px #000}
 .sk.empty{justify-content:center;color:var(--dim);font-size:11px;border-style:dashed}
 .ctrl{display:flex;gap:10px;align-items:stretch}
-#acts{display:grid;grid-template-columns:repeat(5,minmax(64px,auto));gap:6px}
+#acts{display:grid;grid-template-columns:repeat(6,minmax(64px,auto));gap:6px}
+.act.on{border-color:#c4b0ff;box-shadow:inset 0 0 0 1px #c4b0ff66,0 0 10px #8f6cff55;color:#e9e0ff}
 .act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;border:1px solid #4a4360;background:linear-gradient(#2a2537,#1b1824);box-shadow:inset 0 1px 0 #ffffff12;font-size:12px;font-weight:700;white-space:nowrap;min-height:56px}
 .act img{width:16px;height:16px;image-rendering:pixelated}
 .act small{font-size:10px;color:#8d879e;font-weight:500}

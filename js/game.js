@@ -70,7 +70,7 @@ const urlCache={};
 function cURL(c,key,size=48){if(urlCache[key])return urlCache[key];const o=mkC(size,size),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,size,size);return urlCache[key]=o.toDataURL();}
 const wIcon=t=>cURL(WSPR[t],'w'+t);const sIcon=t=>cURL(SPR[t],'s'+t);
 const iIcon=k=>cURL(mkS(ISRC[k],null,9),'i'+k,27);
-[['icHeart','heart'],['icHp','heart'],['icMp','drop'],['icXp','star'],['icEye','eye'],['icBook','book'],['icScroll','scroll'],['icSearch','search'],['icStair','stair'],['miHp','heart'],['miMp','drop']].forEach(([id,k])=>$(id).src=iIcon(k));
+[['icHeart','heart'],['icHp','heart'],['icMp','drop'],['icXp','star'],['icEye','eye'],['icBook','book'],['icScroll','scroll'],['icSearch','search'],['icExplore','eye'],['icStair','stair'],['miHp','heart'],['miMp','drop']].forEach(([id,k])=>$(id).src=iIcon(k));
 $('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');
 
 /* ================= 테마 ================= */
@@ -403,7 +403,7 @@ function hurtRaw(d,color,cause){if(dead)return;P.hp-=d;ft(P.x,P.y,'-'+d,color);i
 function addPSt(k,n){if(n<=0||dead)return;if(k==='chill'){if(P.skipImm>0){P.pst.chill=Math.min(2,P.pst.chill+n);return;}P.pst.chill+=n;if(P.pst.chill>=3){P.pst.chill=0;P.skip=Math.min(1,(P.skip||0)+1);ft(P.x,P.y,'빙결!','#8fe0ff',true);addFx({type:'ice',x:P.x,y:P.y,life:.8});}}else P.pst[k]=(P.pst[k]||0)+n;}
 function die(cause){if(dead)return;
  if(u('phoenix')&&!P.phoenixUsed){P.phoenixUsed=true;P.hp=Math.round(S().maxHp*.5);P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};burst(P.x,P.y,'#ffb43a',40,4,1);flash('#ffb43a',.45);ring(P.x,P.y,2.5,'#ffb43a');banner('부활','불사조의 깃털이 타올랐다','#ffb43a');log('불사조의 깃털로 되살아났다','gold');return;}
- dead=true;P.hp=0;deathCause=cause||'';burst(P.x,P.y,'#ff5a5a',30,4);log(`쓰러졌다${cause?' — '+cause:''}`,'warn');if(floor>best){best=floor;try{localStorage.setItem('abyss_best',best);}catch(e){}}setTimeout(showDeath,1000);}
+ dead=true;P.hp=0;deathCause=cause||'';stopTravel();clearSave();burst(P.x,P.y,'#ff5a5a',30,4);log(`쓰러졌다${cause?' — '+cause:''}`,'warn');if(floor>best){best=floor;try{localStorage.setItem('abyss_best',best);}catch(e){}}setTimeout(showDeath,1000);}
 function enemyDmg(e,mul=1){const a=e.atk*mul*(hasTr(e,'berserk')&&e.hp<e.maxHp*.4?1.5:1),def=S().def;return Math.max(1,Math.round(a*rnd(.85,1.15)*22/(22+def)));}
 function onEnemyHit(e,dealt){if(dead)return;if(e.poison||hasTr(e,'venomous'))addPSt('poison',e.poison||2);if(e.burn||hasTr(e,'fiery'))addPSt('burn',e.burn||2);if(e.chill||hasTr(e,'frosty'))addPSt('chill',e.chill||1);if(hasTr(e,'vamp')&&dealt){e.hp=Math.min(e.maxHp,e.hp+Math.ceil(dealt*.4));}}
 
@@ -495,6 +495,46 @@ function showBossIntro(e){const m=INTRO[e.spr]||INTRO.lord,el=$('bossIntro');el.
  modalOpen=true;MK={enter:closeBossIntro,esc:closeBossIntro,num:[]};introT=performance.now();hideTip();sfx('intro');
  setTimeout(()=>{if(el.classList.contains('on')){sfx('slam');st.classList.add('shake');}},760);biLoop(m.fx,m.c1,m.c2);}
 function closeBossIntro(){const el=$('bossIntro');if(!el.classList.contains('on')||performance.now()-introT<650)return;el.classList.remove('on');cancelAnimationFrame(biRAF);modalOpen=false;MK={};updateUI();openNext();}
+
+/* ================= 저장 · 자동 이동 ================= */
+const SAVE_KEY='abyss_save_v1';let curOpen=null,travel=null;
+const b64=a=>{let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);};
+const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
+function saveGame(){if(!P||dead)return;try{
+ const strip=e=>Object.assign({},e,{anim:null,lunge:null,flash:0,hitT:0,dx:e.x,dy:e.y,kx:0,ky:0});
+ const pend=[...(curOpen?[curOpen]:[]),...pending].filter(p=>typeof p==='string'||(p&&p.t==='combo'));
+ const d={v:1,floor,turn,P:Object.assign({},P,{anim:null,dx:P.x,dy:P.y,hurtT:0}),map:b64(map),seen:b64(seen),rooms,enemies:enemies.filter(e=>!e.dead).map(strip),items,torches,traps,haz:[...haz],stairs,stairsLocked,tele,bossDoors,bossState,pending:pend,log:LOG.slice(-30),seenFoes:[...seenFoes],t:Date.now()};
+ localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
+function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);const d=s?JSON.parse(s):null;return d&&d.v===1&&d.P?d:null;}catch(e){return null;}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function resumeRun(){const d=loadSave();if(!d){startRun();return;}
+ stopTravel();$('modal').classList.remove('on');modalOpen=false;MK={};dead=false;fx=[];parts=[];fts=[];projs=[];banners=[];corpses=[];curOpen=null;
+ floor=d.floor;turn=d.turn;P=d.P;map=unb64(d.map);seen=unb64(d.seen);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());
+ rooms=d.rooms;enemies=d.enemies;items=d.items;torches=d.torches;traps=d.traps;haz=new Map(d.haz);stairs=d.stairs;stairsLocked=d.stairsLocked;tele=d.tele||[];bossDoors=d.bossDoors||[];bossState=d.bossState||'none';
+ pending=d.pending||[];LOG.length=0;LOG.push(...(d.log||[]));seenFoes=new Set(d.seenFoes||[]);stairHint=true;
+ for(const it of items)if(it.kind==='weapon'&&it.x===P.x&&it.y===P.y)pending.push({t:'weapon',it});
+ if(typeof onResume==='function')onResume();
+ bfs();computeFOV();renderLog();log(`이어하기 — B${floor} · ${turn}턴`,'floor');banner(`B${floor}`,'이어하기','#c4b4ff');updateUI();openNext();}
+function stopTravel(){if(travel){clearInterval(travel.h);travel=null;}const b=$('bExplore');if(b)b.classList.remove('on');}
+const knownDanger=(x,y)=>{const t=trapAt(x,y);return(t&&!t.hidden)||haz.has(idx(x,y));};
+function nextStep(goal){const N=MW*MH,prev=new Int32Array(N).fill(-1),q=new Int32Array(N),s=idx(P.x,P.y);prev[s]=s;let h=0,t=0;q[t++]=s;
+ while(h<t){const c=q[h++],cx=c%MW,cy=(c/MW)|0;if(c!==s&&goal(cx,cy)){let k=c;while(prev[k]!==s)k=prev[k];return[(k%MW)-P.x,((k/MW)|0)-P.y];}
+  for(const[a,b]of DIR4){const nx=cx+a,ny=cy+b;if(!walk(nx,ny))continue;const n=idx(nx,ny);if(prev[n]>=0||!seen[n]||enemyAt(nx,ny))continue;if(knownDanger(nx,ny)&&!goal(nx,ny))continue;prev[n]=c;q[t++]=n;}}
+ return null;}
+const isFront=(x,y)=>DIR4.some(([a,b])=>{const nx=x+a,ny=y+b;return nx>=0&&ny>=0&&nx<MW&&ny<MH&&!seen[idx(nx,ny)]&&map[idx(nx,ny)]!==0;});
+function exploreStep(){
+ let d=nextStep((x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'));if(d)return d;
+ if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){if(P.x===stairs.x&&P.y===stairs.y){log('탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}d=nextStep((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
+ if(bossState==='closed'&&bossDoors.some(o=>seen[idx(o.x,o.y)])){if(adjDoor()){log('보스 문 앞 — Enter(모바일: 문 열기)로 연다','floor');return null;}d=nextStep((x,y)=>bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));if(d)return d;}
+ log('더 탐색할 곳이 없다','dim');return null;}
+function travelStep(){if(!travel)return;if(!P||dead){stopTravel();return;}if(modalOpen){if(travel.mode!=='explore')stopTravel();return;}
+ if(visFoes().length){stopTravel();log('적이 보여 멈췄다','warn');return;}
+ if(P.hp<travel.hp){stopTravel();return;}
+ let d;if(travel.mode==='go'){if(P.x===travel.x&&P.y===travel.y){stopTravel();return;}d=nextStep((x,y)=>x===travel.x&&y===travel.y);}else d=exploreStep();
+ if(!d){stopTravel();return;}const tr=travel;tryMove(d[0],d[1]);if(travel===tr)travel.hp=P.hp;}
+function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;if(visFoes().length){log('적이 보이는 동안은 자동 이동할 수 없다','dim');sfx('deny');return;}
+ travel={mode,x,y,hp:P.hp,h:setInterval(travelStep,115)};if(mode==='explore'){const b=$('bExplore');if(b)b.classList.add('on');}travelStep();}
+function toggleExplore(){if(travel&&travel.mode==='explore'){stopTravel();return;}startTravel('explore');}
 function waitTurn(){if(!canAct())return;search();endTurn();}
 function usePot(k){if(!canAct())return;const st=S();if(P.pot[k]<=0){log(k==='hp'?'회복약이 없다':'마나약이 없다','dim');sfx('deny');return;}
  if(k==='hp'){if(P.hp>=st.maxHp&&!P.pst.burn&&!P.pst.poison&&!P.pst.bleed){log('HP가 가득 차 있다','dim');return;}P.pot.hp--;healP(Math.round(st.maxHp*.4));P.pst.burn=0;P.pst.bleed=0;P.pst.poison=Math.floor(P.pst.poison/2);burst(P.x,P.y,'#7be36a',12,2,1);}
@@ -563,7 +603,7 @@ function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs
 
 /* ================= 턴 ================= */
 function cycle(){turn++;playerUpkeep();if(!dead)tickHazards();if(!dead)resolveTele();if(!dead)enemyPhase();computeFOV();}
-function endTurn(){cycle();let g=0;while(!dead&&P.skip>0&&g++<2){P.skip--;P.skipImm=3;log('몸이 움직이지 않는다!','warn');ft(P.x,P.y,'행동 불가','#8fe0ff');cycle();}updateUI();openNext();}
+function endTurn(){cycle();let g=0;while(!dead&&P.skip>0&&g++<2){P.skip--;P.skipImm=3;log('몸이 움직이지 않는다!','warn');ft(P.x,P.y,'행동 불가','#8fe0ff');cycle();}updateUI();openNext();saveGame();}
 function playerUpkeep(){const st=S();
  for(const k in P.cds)if(P.cds[k]>0)P.cds[k]--;
  P.comboT++;if(P.comboT>2)P.combo=0;
@@ -646,8 +686,8 @@ function roll(n,onlySkills){const p=pool(onlySkills),res=[];const rw=onlySkills?
 function cardHTML(id,i){const c=CARDS[id],cur=P.ups[id]||0;
  return`<button class="pick r${c.r}" data-id="${id}">${i!=null?`<kbd>${i+1}</kbd>`:''}<div class="top">${glyph(id)}<span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span></div><div class="nm">${esc(c.n)}</div><div class="lv">${c.skill?(cur?`Lv ${cur} → <b>Lv ${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>')}</div><div class="ds">${esc(c.d(cur+1))}</div>${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}</button>`;}
 function openModal(html,mk){modalOpen=true;$('mbox').innerHTML=html;$('modal').classList.add('on');MK=mk||{};hideTip();$('side').classList.remove('open');}
-function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};updateUI();setTimeout(openNext,140);}
-function openNext(){if(modalOpen||dead||!pending.length)return;const p=pending.shift();
+function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};curOpen=null;updateUI();saveGame();setTimeout(openNext,140);}
+function openNext(){if(modalOpen||dead||!pending.length)return;const p=pending.shift();curOpen=p;
  if(typeof p==='string')showChoice(p);
  else if(p.t==='combo'){if(P.ups[p.id])openNext();else showCombo(p.id);}
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
@@ -681,18 +721,18 @@ function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>
  $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;}
 
 /* ================= 안내 ================= */
-const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
+const HELP_HTML=()=>`<div class="keys"><kbd>방향키 / WASD</kbd><span>이동 · 적 쪽으로 이동하면 근접 공격 (모바일: 방향키 버튼, 화면 탭)</span><kbd>1 – 6</kbd><span>스킬 · 가장 가까운 적 자동 조준</span><kbd>F</kbd><span>사격 · 활·지팡이 장착 시</span><kbd>Space</kbd><span>대기 + 주변 2칸 함정 탐색</span><kbd>X · 먼 칸 탭</kbd><span>자동 탐색 · 그 칸까지 자동 이동 (적이 보이면 멈춤)</span><kbd>Q / E · Enter</kbd><span>회복약 / 마나약 · 계단 내려가기</span></div>
 <div class="hsec">회복 규칙</div><div class="legend"><div>재생 카드는 <b>전투 중</b>에만, 층마다 정해진 양까지만 회복</div><div>MP 자연 회복도 층마다 최대 MP의 120%까지</div><div>보호막은 최대 HP의 60%까지, 매 턴 8%씩 줄어듦</div><div>빙결·기절 후 3턴 면역 — 무한 빙결 불가</div></div>
 <div class="hsec">상태이상 · 원소 반응</div><div class="legend">${Object.keys(STC).map(k=>`<div><span class="dot" style="background:${STC[k]}"></span><span><b>${STN[k]}</b> ${{burn:'매 턴 스택만큼 피해',poison:'매 턴 스택만큼, 천천히 감소',chill:'3스택이면 빙결',bleed:'움직일 때마다 피해',shock:'받는 피해 스택당 +8%'}[k]}</span></div>`).join('')}<div><b>증발</b>&nbsp;화상+냉기 → 큰 폭발</div><div><b>점화</b>&nbsp;독 3+에 화상 → 주변 폭발</div><div><b>초전도</b>&nbsp;빙결에 감전 → 빙결 연장</div><div><b>부식</b>&nbsp;독 3+에 감전 → 방어 -2</div><div><b>스킬 연계</b>&nbsp;다른 스킬을 2턴 안에 이어 쓰면 단계당 +15%</div></div>
 <div class="hsec">함정 · 지형</div><div class="legend">${Object.values(TRAPS).map(t=>`<div><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}${['lava','mire','frost'].map(k=>`<div><b>${HAZ[k].n}</b>&nbsp;${HAZ[k].d}</div>`).join('')}</div>
 <div class="hsec">몬스터 특성</div><div class="legend">${Object.values(TR).map(t=>`<div><span class="dot" style="background:${t.c}"></span><b>${t.n}</b>&nbsp;${t.d}</div>`).join('')}</div>
 <div class="hsec">만난 몬스터 ${seenFoes.size?'':'<small style="font-size:12px;color:var(--muted)">— 아직 없음</small>'}</div><div class="legend">${[...seenFoes].map(k=>{const b=k.startsWith('B:')?[...BOSSES,...BOSSES2].find(x=>'B:'+x.spr===k):null,d=b||EN[k];return d?`<div><img src="${sIcon(b?b.spr:k)}" alt=""><span><b>${esc(d.n)}</b>&nbsp;${esc(d.d)}</span></div>`:'';}).join('')}</div>`;
-function showTitle(){openModal(`<h2 class="title">심연의 계단</h2><p class="sub">한 층씩 내려가는 턴제 로그라이크. 카드를 겹쳐 빌드를 키우고, 스킬을 엮어 연계를 만들고, 더 강한 무기를 찾으세요. 깊이 내려갈수록 함정과 특성 몬스터가 늘고, 5층마다 보스가 계단을 막습니다.${best?` 최고 기록 B${best}.`:''}</p>${HELP_HTML()}<div class="mrow"><button class="btn pri" id="startB">시작하기 (Enter)</button></div>`,{enter:startRun});$('startB').onclick=startRun;}
+function showTitle(){const SV=loadSave();openModal(`<h2 class="title">심연의 계단</h2><p class="sub">한 층씩 내려가는 턴제 로그라이크. 카드를 겹쳐 빌드를 키우고, 스킬을 엮어 연계를 만들고, 더 강한 무기를 찾으세요. 깊이 내려갈수록 함정과 특성 몬스터가 늘고, 5층마다 보스가 계단을 막습니다.${best?` 최고 기록 B${best}.`:''}</p><div class="mrow">${SV?`<button class="btn" id="startB">새로 시작</button><button class="btn pri" id="contB">이어하기 · B${SV.floor} (Enter)</button>`:'<button class="btn pri" id="startB">시작하기 (Enter)</button>'}</div>${HELP_HTML()}`,{enter:SV?resumeRun:startRun});$('startB').onclick=startRun;if(SV)$('contB').onclick=resumeRun;}
 function showHelp(){if(modalOpen)return;openModal(`<h2>조작 · 규칙 · 도감</h2>${HELP_HTML()}<div class="mrow"><button class="btn pri" id="okB">닫기 (Esc)</button></div>`,{enter:()=>closeModal(),esc:()=>closeModal()});$('okB').onclick=MK.esc;}
 function showDeath(){if(!dead||!P)return;const ids=Object.keys(P.ups);
  openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}최고 기록 B${best}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>턴</small></div></div><div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:startRun});
  $('againB').onclick=startRun;}
-function startRun(){$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
+function startRun(){clearSave();stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
  P={x:0,y:0,dx:0,dy:0,face:1,fdir:[1,0],hp:45,mp:24,lv:1,xp:0,xpNext:19,lvHp:0,lvAtk:0,lvDef:0,shield:0,rage:0,pst:{burn:0,poison:0,bleed:0,chill:0,pT:0},pot:{hp:2,mp:1},skills:[],cds:{},ups:{},kills:0,acc:{hp:0,mp:0,leech:0},hurtT:0,hurtD:0,weapon:null,anim:null,combo:0,lastSkill:null,comboT:9,storm:0,stormLv:1,phoenixUsed:false,notified:{},regUsed:0,mpUsed:0,skip:0,skipImm:0};
  P.weapon=makeWeapon('sword',0,true);
  genFloor();banner('B1','지하 묘지','#c4b4ff');log('B1 · 지하 묘지 — 계단을 찾아 내려가라. 대기(Space)로 주변 함정을 살필 수 있다','floor');pending.push('start');updateUI();openNext();}
@@ -911,6 +951,7 @@ function drawPlayer(camX,camY){const a=P.anim,melee=a&&['swing','cleave','stab',
 /* ================= 입력 ================= */
 const KM={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 document.addEventListener('keydown',ev=>{const k=ev.key.toLowerCase();
+ if(travel&&!modalOpen&&k!=='shift'){stopTravel();if(k==='x')return;}
  if(modalOpen){if(k===' '&&$('bossIntro').classList.contains('on')){ev.preventDefault();closeBossIntro();return;}if(/^[1-9]$/.test(k)&&MK.num&&MK.num[+k-1]){ev.preventDefault();MK.num[+k-1]();return;}if(k==='enter'&&MK.enter){ev.preventDefault();MK.enter();return;}if(k==='escape'&&MK.esc){MK.esc();}return;}
  if(!P)return;
  if(KM[k]){ev.preventDefault();tryMove(...KM[k]);return;}
@@ -919,15 +960,17 @@ document.addEventListener('keydown',ev=>{const k=ev.key.toLowerCase();
  if(k==='f'){shoot();return;}if(k==='q'){usePot('hp');return;}if(k==='e'){usePot('mp');return;}
  if(k==='enter'||k==='>'){ev.preventDefault();if(!openBossDoor())descend();return;}
  if(k==='m'){$('sndBtn').click();return;}
+ if(k==='x'){toggleExplore();return;}
  if(k==='?'||k==='h'){showHelp();}});
 $('skills').addEventListener('click',ev=>{const b=ev.target.closest('.sk[data-i]');if(b)castSkill(+b.dataset.i);});
-$('bHp').onclick=()=>usePot('hp');$('bMp').onclick=()=>usePot('mp');$('bWait').onclick=waitTurn;$('bDown').onclick=()=>{if(!openBossDoor())descend();};$('bossIntro').addEventListener('click',closeBossIntro);for(const k in(window.BOSSIMG||{})){const im=new Image();im.src=BOSSIMG[k];}$('bShoot').onclick=shoot;
+$('bHp').onclick=()=>usePot('hp');$('bMp').onclick=()=>usePot('mp');$('bWait').onclick=waitTurn;$('bDown').onclick=()=>{if(!openBossDoor())descend();};$('bossIntro').addEventListener('click',closeBossIntro);for(const k in(window.BOSSIMG||{})){const im=new Image();im.src=BOSSIMG[k];}$('bShoot').onclick=shoot;$('bExplore').onclick=toggleExplore;
+window.addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 $('helpBtn').onclick=showHelp;$('drawerBtn').onclick=()=>{$('side').classList.toggle('open');updateUI();};$('closeD').onclick=()=>$('side').classList.remove('open');
 $('sndBtn').onclick=()=>{muted=!muted;$('sndBtn').textContent=muted?'소리 끔':'소리 켬';};
 const DP={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};let hold=null;const stopHold=()=>{if(hold){clearInterval(hold);hold=null;}};
-document.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdown',ev=>{ev.preventDefault();const d=b.dataset.d;const go=()=>{if(d==='w')waitTurn();else tryMove(...DP[d]);};go();stopHold();if(d!=='w')hold=setInterval(go,170);});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stopHold));});
-cv.addEventListener('pointerdown',ev=>{if(!P||modalOpen)return;$('side').classList.remove('open');const[tx,ty]=tileAt(ev);{const dd=adjDoor();if(dd&&dd.x===tx&&dd.y===ty&&bossState==='closed'){openBossDoor();return;}}const dx=tx-P.x,dy=ty-P.y;if(!dx&&!dy){if(P.x===stairs.x&&P.y===stairs.y)descend();else waitTurn();return;}if(Math.abs(dx)>=Math.abs(dy))tryMove(Math.sign(dx),0);else tryMove(0,Math.sign(dy));});
+document.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdown',ev=>{ev.preventDefault();stopTravel();const d=b.dataset.d;const go=()=>{if(d==='w')waitTurn();else tryMove(...DP[d]);};go();stopHold();if(d!=='w')hold=setInterval(go,170);});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stopHold));});
+cv.addEventListener('pointerdown',ev=>{if(!P||modalOpen)return;$('side').classList.remove('open');const[tx,ty]=tileAt(ev);{const dd=adjDoor();if(dd&&dd.x===tx&&dd.y===ty&&bossState==='closed'){openBossDoor();return;}}if(travel){stopTravel();return;}const dx=tx-P.x,dy=ty-P.y;if(cheb(tx,ty,P.x,P.y)>1&&tx>=0&&ty>=0&&tx<MW&&ty<MH&&seen[idx(tx,ty)]&&walk(tx,ty)&&!enemyAt(tx,ty)&&!visFoes().length){startTravel('go',tx,ty);return;}if(!dx&&!dy){if(P.x===stairs.x&&P.y===stairs.y)descend();else waitTurn();return;}if(Math.abs(dx)>=Math.abs(dy))tryMove(Math.sign(dx),0);else tryMove(0,Math.sign(dy));});
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(stage);
 resize();requestAnimationFrame(draw);showTitle();renderLog();
-window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
+window.__abyss={get P(){return P},get enemies(){return enemies},get items(){return items},get traps(){return traps},get haz(){return haz},get floor(){return floor},get dead(){return dead},get modalOpen(){return modalOpen},get stairs(){return stairs},get stairsLocked(){return stairsLocked},get MK(){return MK},get bossDoors(){return bossDoors},get bossState(){return bossState},get travel(){return travel},saveGame,loadSave,resumeRun,startTravel,toggleExplore,openBossDoor,closeBossIntro,tryMove,castSkill,descend,shoot,waitTurn,startRun,applyCard,makeWeapon,makeEnemy,setFloor:f=>{floor=f;genFloor();updateUI();},walk,updateUI,S,regenCap,mpCap};
 }
