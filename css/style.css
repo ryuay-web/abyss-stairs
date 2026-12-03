@@ -845,3 +845,49 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 @keyframes cardFlipX{0%{transform:rotateX(80deg);opacity:0;filter:brightness(2)}60%{opacity:1}100%{transform:none;opacity:1;filter:none}}
 .pick.r3.mk:after{display:block;content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffe7b026 47%,transparent 60%);background-size:260% 100%;animation:shine 3s linear infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pick,.cards.cmp .pick,#awkCut.go,#awkCut.go img,#awkCut.go .at,#fTrans.go{animation-duration:.01s}}
+
+/* ================= 무기 칩 · 모바일 압축 (v10.1) ================= */
+#wChip{position:absolute;left:50%;bottom:12px;z-index:4;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:6px 8px 6px 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#b9b4c8) 16%,#140b0c),#140b0cf2);border:1px solid color-mix(in srgb,var(--rc,#b9b4c8) 70%,#3e2a1c);box-shadow:0 6px 20px #000c,0 0 14px color-mix(in srgb,var(--rc,#b9b4c8) 30%,transparent);opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .2s,transform .2s;text-align:left}
+#wChip.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#wChip img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+#wChip span{display:flex;flex-direction:column;min-width:0}
+#wChip b{font-family:'Hahmlet',serif;font-weight:700;font-size:14px;color:#f4e6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wChip small{font-size:11.5px;color:#b9a98f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wChip em{flex:none;font-style:normal;font-family:'Hahmlet',serif;font-weight:700;font-size:13px;color:#1a0e08;background:linear-gradient(#ecd29a,#c9a25c);padding:6px 10px}
+
+@media (max-width:860px),(max-aspect-ratio:5/6){
+ /* 상단: 한 덩어리로 낮게 */
+ #top{padding:6px 10px 7px;gap:6px 8px;background:linear-gradient(#170c0d,#120909)}
+ .floorbox{padding:2px 9px;height:32px;align-items:center}.floorbox b{font-size:19px}.floorbox span{font-size:11.5px}
+ .hb button{height:32px;font-size:13px;padding:0 10px}
+ #menuBtn{min-width:36px}
+ .mb .meter{height:10px}
+ .mb>span{font-size:12px;min-width:44px}
+ /* 맵 틀: 얇게 */
+ #stageWrap{padding:3px 4px}
+ .frame{padding:2px;box-shadow:0 0 0 1px #11090a,0 0 0 2px #4a3133}
+ .frame>i{width:9px;height:9px}
+ /* 스킬: MP는 그림 오른쪽 위 작은 표시로, 칸 높이 낮춤 */
+ #bar{gap:5px;padding:4px 6px calc(5px + env(safe-area-inset-bottom))}
+ #skills{gap:4px}
+ .sk{min-height:54px;padding:4px 2px 3px;gap:3px;position:relative}
+ .sk.empty{min-height:54px}
+ .sk .gl,.sk .awi{width:22px;height:22px;font-size:12px}
+ .sk .t{gap:0}
+ .sk .t b{font-size:11px;line-height:1.12;min-height:2.24em}
+ .sk .t small{position:absolute;top:2px;right:2px;min-width:14px;font-size:10px;line-height:1;padding:2px 3px;text-align:center;background:#16234acc;color:#cfe0ff;border:1px solid #3d5aa0;border-radius:2px}
+ .sk .t small .mpl{display:none}
+ .sk.awk .t small{display:none}
+ .sk .gl{margin-right:12px}
+ .sk .t small{top:1px;right:1px;font-size:9.5px;padding:2px 2px}
+ .sk.awk .t small{color:var(--c)}
+ .sk .cd{font-size:17px}
+ /* 조작부: 낮게 */
+ #dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,38px);gap:3px}
+ #dpad button{font-size:14px}
+ #acts{gap:4px;max-width:none}
+ .act{min-height:38px;font-size:12px;gap:2px}
+ .act img{width:14px;height:14px}
+ body.nodpad .act{min-height:44px}
+}
+.mpl{font-style:normal}
