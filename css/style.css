@@ -362,3 +362,15 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 .xchk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13.5px;cursor:pointer}
 .xchk input{margin-top:3px;accent-color:#c9a25c}.xchk small{color:#8d7b62}.xchk.dis{opacity:.55;cursor:default}
 .xfile{display:inline-flex;align-items:center;cursor:pointer}
+
+/* 메인 키 비주얼 (v7.4): GPT 일러스트 배경, 왼쪽 40%는 메뉴 공간 */
+#title .t-bg{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;image-rendering:auto;filter:none;animation:tPan 24s ease-in-out infinite alternate}
+@keyframes tPan{from{transform:scale(1.02)}to{transform:scale(1.07) translate(-.6%,.4%)}}
+#title .t-shade{background:linear-gradient(90deg,#070406f2 0,#070406b0 28%,#07040620 48%,transparent 60%),linear-gradient(#0704068c,transparent 18%,transparent 78%,#070406c8)}
+#title .t-boss{display:none}
+#title .t-glow{opacity:.55}
+@media (max-width:760px),(max-aspect-ratio:5/6){
+ #title .t-bg{height:60%;object-position:64% 45%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+ #title .t-shade{background:linear-gradient(#07040630 0,transparent 25%,#070406a0 48%,#070406f0 62%,#070406 100%)}
+}
+@media (prefers-reduced-motion:reduce){#title .t-bg{animation:none}}
