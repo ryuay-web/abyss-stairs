@@ -15,8 +15,8 @@ let lastSt=null;const stFlash={};
 /* ================= 카드 ================= */
 const LOCKED_CARDS=new Set(CT.SHOP_CARDS?CT.SHOP_CARDS.map(x=>x.id):[]);
 const cardAvail=id=>!LOCKED_CARDS.has(id)||!!(META.shop&&META.shop['card_'+id]);
-function pool(onlySkills){const out=[];for(const id in CARDS){const c=CARDS[id],cur=P.ups[id]||0;if(cur>=c.max)continue;if(c.req&&!c.req())continue;if(c.skill&&!c.combo&&!cur&&P.skills.length>=SLOTS)continue;if(c.hs&&!(P.hid&&P.hid[c.hs]))continue;if(!cardAvail(id))continue;
-  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;}out.push({id,w,r:c.r});}return out;}
+function pool(onlySkills){const out=[];for(const id in CARDS){const c=CARDS[id],cur=P.ups[id]||0;if(cur>=c.max)continue;if(c.req&&!c.req())continue;if(c.skill&&!c.combo&&!cur&&P.skills.length>=SLOTS)continue;if(c.hs&&!(P.hid&&P.hid[c.hs]))continue;if(!cardAvail(id))continue;if(!cardLockOK(id))continue;
+  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(ss.some(x=>schKind(x)==='el'))w*=BAL.rider.elemW;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;}out.push({id,w,r:c.r});}return out;}
 function roll(n,onlySkills,lucky){const p=pool(onlySkills),res=[];const rw=onlySkills?[3,2,0,0]:rarWeights().map((w,i)=>lucky&&i>=1?w*(1+.6*lucky):w);
  while(res.length<n&&p.length){const tier=wpick(rw);let cand=p.filter(x=>x.r===tier);for(let d=1;!cand.length&&d<4;d++){cand=p.filter(x=>x.r===tier-d);if(!cand.length)cand=p.filter(x=>x.r===tier+d);}
   const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}return res;}
@@ -76,7 +76,7 @@ function showReplace(id){openModal(`<h2>스킬 칸이 가득 찼습니다</h2><p
   {num:P.skills.map(s=>()=>doReplace(s,id)),esc:()=>closeModal()});
  $('mbox').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>doReplace(b.dataset.s,id));$('cancelR').onclick=MK.esc;}
 function doReplace(old,id){P.skills.splice(P.skills.indexOf(old),1);delete P.ups[old];recalcRes();delete P.cds[old];if(P.lastSkill===old)P.lastSkill=null;log(`${SK[old].n}을(를) 잊었다`,'dim');applyCard(id);}
-function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;
+function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;lockOn(id);
  if(c.skill&&!P.skills.includes(id))P.skills.push(id);
  if(id==='vit')P.hp+=15;if(id==='titan')P.hp+=30;if(id==='mind')P.mp+=10;if(id==='tremor')P.hp+=8;checkJobs();
  log(`${c.n} ${c.skill?'Lv '+P.ups[id]:'×'+P.ups[id]}`,c.r>=2?'gold':'good');sfx(c.r>=1?'r'+c.r:'card');

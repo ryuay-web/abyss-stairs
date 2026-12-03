@@ -23,11 +23,11 @@ window.ABYSS_CONTENT = {
               res: '감전 스택당 피해 증가 +1%p/단계 · 감전 최대 스택 +2/단계',
               job: ['전기술사', '뇌전술사', '폭풍술사', '뇌제'], master: '감전 피해 증가 효과 ×1.5' },
     venom:  { n: '맹독', c: '#7be36a', g: '毒', d: '오래 남는 독으로 갉아먹는다',
-              res: '독 피해 +20%/단계 · II단계부터 독 감소 속도 3걸음 → 5걸음',
-              job: ['독술사', '맹독술사', '역병술사', '독왕'], master: '독이 줄어들지 않음' },
+              res: '퍼짐 양 +20%/단계 · 조합: 원소 상태 걸린 적 처치 시 주변으로 퍼짐',
+              job: ['독술사', '맹독술사', '역병술사', '독왕'], master: '퍼짐 반경 +1' },
     blood:  { n: '선혈', c: '#ff4d6a', g: '血', d: '출혈을 내고 피를 빨아들인다',
-              res: '출혈 피해 +20%/단계 · 흡혈 +1%p/단계',
-              job: ['혈투사', '선혈검사', '혈마검사', '혈제'], master: '출혈 중인 적 처치 시 HP +5' },
+              res: '흡혈 +1%p/단계 (근접·사격) · 조합: 원소 상태 걸린 적에게 흡혈 추가',
+              job: ['혈투사', '선혈검사', '혈마검사', '혈제'], master: '원소 상태 걸린 적 처치 시 HP +5 (층 한도)' },
     steel:  { n: '강철', c: '#d8d2e6', g: '鋼', d: '무기를 단련해 정직하게 벤다',
               res: '공격력 +2/단계 · 근접 피해 +4%/단계',
               job: ['검사', '검객', '검호', '검성'], master: '근접 공격 20% 확률로 한 번 더 타격(60%)' },
@@ -60,13 +60,22 @@ window.ABYSS_CONTENT = {
               job: ['혼돈 견습', '혼돈술사', '혼돈 마도사', '혼돈의 화신'], master: '원소 반응 피해 ×2' }
   },
 
+  /* 원소 × 속성 조합 이름 (명세 v1.0) */
+  COMBO_NAMES: {
+    fire:  { venom: '독화', blood: '혈염', shadow: '흑염', light: '정화염', arcane: '마염', ward: '화염 장벽' },
+    frost: { venom: '부식수', blood: '혈빙', shadow: '심해', light: '성수', arcane: '빙결진', ward: '빙벽' },
+    storm: { venom: '독뢰', blood: '혈뢰', shadow: '흑뢰', light: '신뢰', arcane: '마뢰', ward: '뇌전 장벽' },
+    earth: { venom: '독진', blood: '혈석', shadow: '매장', light: '성역', arcane: '지맥', ward: '요새' },
+    wind:  { venom: '독풍', blood: '혈풍', shadow: '암풍', light: '성풍', arcane: '마풍', ward: '풍벽' },
+    steel: { venom: '독날', blood: '혈검', shadow: '흑철', light: '성철', arcane: '마검', ward: '철벽' }
+  },
   /* 카드 → 계열. 연계 스킬은 재료 계열 모두에 1장씩 더해진다 */
   CARD_SCHOOL: {
     ember: 'fire', combust: 'fire', fireball: 'fire', meteor: 'fire',
     frost: 'frost', shatter: 'frost', nova: 'frost',
     static: 'storm', conduct: 'storm', chain: 'storm',
     venom: 'venom', plague: 'venom', toxic: 'venom', neuro: 'venom',
-    serrate: 'blood', hemo: 'blood', leech: 'blood', bloodrite: 'blood',
+    serrate: 'steel', hemo: 'steel', leech: 'blood', bloodrite: 'blood',
     atk: 'steel', rage: 'steel', whirl: 'steel', mastery: 'steel',
     crit: 'shadow', luck: 'shadow', execute: 'shadow', dash: 'shadow',
     def: 'ward', thorns: 'ward', titan: 'ward', guard: 'ward',

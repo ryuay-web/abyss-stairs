@@ -20,9 +20,9 @@ CHECK = r"""()=>{const G=window.__abyss,P=G.P,out={};
  if(!e){out.leech='no enemy';return out;}
  e.hp=e.maxHp=99999;e.def=0;
  P.hp=10;hitEnemy(e,200,{melee:true,silent:true});const afterMelee=P.hp;
- P.hp=10;P.acc.leech=0;hitEnemy(e,200,{melee:true,ranged:true,silent:true});const afterShot=P.hp;
- P.hp=10;P.acc.leech=0;hitEnemy(e,200,{melee:true,ranged:true,silent:true,type:DT.SPELL});const afterSpell=P.hp;
- P.hp=10;P.acc.leech=0;hitEnemy(e,200,{pierce:true,silent:true});const afterSkill=P.hp;
+ P.hp=10;P.acc.leech=0;P.leechStep=0;hitEnemy(e,200,{melee:true,ranged:true,silent:true});const afterShot=P.hp;
+ P.hp=10;P.acc.leech=0;P.leechStep=0;hitEnemy(e,200,{melee:true,ranged:true,silent:true,type:DT.SPELL});const afterSpell=P.hp;
+ P.hp=10;P.acc.leech=0;P.leechStep=0;hitEnemy(e,200,{pierce:true,silent:true});const afterSkill=P.hp;
  out.leech={melee:afterMelee,shot:afterShot,spell:afterSpell,skill:afterSkill,ok:afterMelee>10&&afterShot>10&&afterSpell===10&&afterSkill===10};
  // 3) 소환 적 경험치
  const xp0=P.xp,lv0=P.lv;const s=spawnNear('rat',P.x,P.y,{summoned:true});

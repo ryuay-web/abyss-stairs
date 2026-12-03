@@ -3,8 +3,8 @@
 /* ================= 전투 ================= */
 const frozenOK=e=>!hasTr(e,'unstoppable')&&e.st.fimm<=0;
 function freeze(e,turns){if(e.dead||!frozenOK(e))return false;e.st.frozen=Math.max(e.st.frozen,e.boss?1:turns+(rt('frost')>=3?1:0)+(hasM('frost')?1:0));e.st.chill=0;e.st.fimm=e.st.frozen+3;ft(e.x,e.y,'빙결','#8fe0ff');return true;}
-function addSt(e,k,n){if(!e||e.dead||n<=0)return;if(hj('chaoslord'))n+=1;
- if(k==='chill'){if(!frozenOK(e)){e.st.chill=Math.min(2,e.st.chill+n);}else{e.st.chill+=n;if(e.st.chill>=3)freeze(e,2);}}else e.st[k]+=n;react(e,k);}
+function addSt(e,k,n){if(!e||e.dead||n<=0)return;if(hj('chaoslord'))n+=1;const B=BAL.st;
+ if(k==='chill'){if(!frozenOK(e)){e.st.chill=Math.min(2,e.st.chill+n);}else{e.st.chill+=n;if(e.st.chill>=3)freeze(e,2);}}else{e.st[k]+=n;/* 상한 */const mx=k==='burn'?(rt('fire')>=3?B.burnMaxFire3:B.burnMax):k==='bleed'?B.bleedMax:k==='poison'?B.poisonMax:k==='shock'?BAL.status.shockMax+BAL.status.shockMaxPerStorm*rt('storm'):0;if(mx)e.st[k]=Math.min(mx,e.st[k]);}react(e,k);}
 function react(e,k){if(reacting||e.dead)return;const s=e.st;reacting=true;
  try{
  if((k==='burn'||k==='chill')&&s.burn>=2&&(s.chill>=2||s.frozen)){const d=(s.burn+s.chill+(s.frozen?4:0))*3*reactMul();s.burn=0;s.chill=0;s.frozen=0;ft(e.x,e.y,'증발!','#e8f4ff',true);addFx({type:'cloud',x:e.x,y:e.y,r:1.2,color:'#e8f4ff',life:.8});sfx('react');onReact();hitEnemy(e,d,{pierce:true,silent:true,spell:true});}
@@ -18,7 +18,8 @@ function hitEnemy(e,raw,o={}){
  if(e.ai==='phase'&&o.melee&&Math.random()<.3){ft(e.x,e.y,'회피','#c9c2d6');return 0;}
  if(o.melee&&u('execute')&&!e.boss&&e.hp<=e.maxHp*(.08+.04*u('execute'))){ft(e.x,e.y,'처형','#ff3b3b',true);sfx('crit');burst(e.x,e.y,'#ff3b3b',14);return dmgEnemy(e,e.hp,'#ff3b3b',true);}
  let m=1,crit=false;
- if(o.canCrit&&Math.random()<S().crit+(o.critAdd||0)){crit=true;m*=S().critM;}
+ if(riderExecute(e,o))return e.hp;
+ if(o.canCrit&&Math.random()<S().crit+(o.critAdd||0)+riderCrit(e)){crit=true;m*=S().critM;}
  if(e.st.shock)m*=1+(BAL.status.shockPer+BAL.status.shockPerStorm*rt('storm'))*(hasM('storm')?1.5:1)*Math.min(e.st.shock,BAL.status.shockMax+BAL.status.shockMaxPerStorm*rt('storm'));
  if((e.st.chill>0||e.st.frozen>0)&&rt('frost'))m*=1+.08*rt('frost');
  if(e.st.stun>0)m*=1+.1*rt('earth')+.25*u('aftershock')+(hasM('earth')?.5:0);
@@ -31,13 +32,13 @@ function hitEnemy(e,raw,o={}){
  if(!o.melee&&hasTr(e,'armored'))m*=.7;
  if(o.melee&&u('hemo')&&e.st.bleed)raw+=e.st.bleed*u('hemo');
  const shockBefore=e.st.shock;
- const d=Math.max(1,Math.round(raw*dmgRoll()*m-(o.pierce?0:e.def*BAL.dmg.defMul)));
- if(o.melee){const fb=(rt('fire')>=2?1:0)+(rt('fire')>=4?1:0);const rs=u('entropy')+(rt('chaos')>=2?1:0)+(rt('chaos')>=4?1:0);if(rs>0)addSt(e,pick(RAND_ST),rs);if(!e.dead&&Math.random()<.06*u('stone')+.04*rt('earth'))stunE(e,1);addSt(e,'burn',u('ember')+aff('burn')+fb);addSt(e,'poison',u('venom')+aff('poison'));addSt(e,'chill',u('frost')+aff('chill'));addSt(e,'bleed',u('serrate')+aff('bleed'));addSt(e,'shock',u('static')+aff('shock'));}
+ const d=Math.max(1,Math.round(raw*dmgRoll()*m-(o.pierce?0:e.def*BAL.dmg.defMul*(rt('steel')>=3?1-BAL.st.steelPierce3:1))));
+ if(o.melee){const fb=(rt('fire')>=2?1:0)+(rt('fire')>=4?1:0);const rs=u('entropy')+(rt('chaos')>=2?1:0)+(rt('chaos')>=4?1:0);if(rs>0)addSt(e,pick(RAND_ST),rs);if(!e.dead&&Math.random()<.06*u('stone')+.04*rt('earth'))stunE(e,1);addSt(e,'burn',u('ember')+aff('burn')+fb);addSt(e,'poison',aff('poison'));addSt(e,'chill',u('frost')+aff('chill'));addSt(e,'bleed',u('serrate')+aff('bleed'));addSt(e,'shock',u('static')+aff('shock'));elemOnHit(e,o);}
  if(e.dead)return 0;
  const dealt=dmgEnemy(e,d,crit?'#ffe14d':'#ffffff',crit);
  if(!o.silent)sfx(crit?'crit':'hit');
  if(crit){burst(e.x,e.y,'#ffe14d',8,4);if(hj('poisoner')&&!e.dead)addSt(e,'poison',4);}
- if(o.melee){const st=S();if(st.leech&&dealt&&BAL.dtype.leech.includes(dtypeOf(o))){P.acc.leech+=dealt*st.leech;if(P.acc.leech>=1){const g=Math.floor(P.acc.leech);P.acc.leech-=g;healP(g,false);}}
+ if(o.melee){const st=S(),lee=Math.min(BAL.cap.leech,st.leech+riderLeech(e));if(lee&&dealt&&BAL.dtype.leech.includes(dtypeOf(o))){/* 한 걸음 흡혈 회복 상한 */const room=Math.max(0,Math.round(S().maxHp*BAL.cap.leechStep)-(P.leechStep||0));P.acc.leech+=Math.min(dealt*lee,room);if(P.acc.leech>=1){const g=Math.floor(P.acc.leech);P.acc.leech-=g;P.leechStep=(P.leechStep||0)+g;healP(g,false);}}
   if(hasTr(e,'thorny')&&dealt&&!o.ranged){const r=Math.max(1,Math.round(dealt*.25));hurtPlayer(r,null,'가시 반사');}}
  if(u('conduct')&&shockBefore>0&&!o.noChain&&Math.random()<.3*u('conduct')){const t=near(e.x,e.y,3,e).sort((a,b)=>cheb(a.x,a.y,e.x,e.y)-cheb(b.x,b.y,e.x,e.y))[0];if(t){zapfx(e.x,e.y,t.x,t.y);hitEnemy(t,shockBefore*2+2,{noChain:true,pierce:true,silent:true});addSt(t,'shock',1);}}
  return dealt;}
@@ -49,10 +50,10 @@ function kill(e){
  e.dead=true;P.kills++;sfx('kill');burst(e.x,e.y,e.boss?'#ff4a3a':'#e8e0f0',e.boss?34:12,3.5);
  corpses.push({spr:e.dormant?'chest':e.spr,dx:e.dx,dy:e.dy,t:0,delay:fxDelay,flip:e.x>P.x,sc:sprSc(e.dormant?'chest':e.spr)});
  const st=e.st,w=P.weapon,summoned=e.summoned;
- if(!summoned){if(rt('void'))P.mp=Math.min(S().maxMp,P.mp+rt('void'));if(hj('voidwalker'))for(const k in P.cds)if(P.cds[k]>1)P.cds[k]--;if(hasM('blood')&&st.bleed>0)healP(5);if(hj('plaguedoc')&&st.poison>0)healP(3);P.turnKills=(P.turnKills||0)+1;if(u('manaflow'))P.mp=Math.min(S().maxMp,P.mp+3*u('manaflow'));if(aff('mana'))P.mp=Math.min(S().maxMp,P.mp+aff('mana'));if(w.spec==='vamp')healP(4);if(w.spec==='frenzy')for(const k in P.cds)if(P.cds[k]>1)P.cds[k]--;}
+ if(!summoned){if(rt('void'))P.mp=Math.min(S().maxMp,P.mp+rt('void'));if(hj('voidwalker'))for(const k in P.cds)if(P.cds[k]>1)P.cds[k]--;if(hasM('blood')&&hasElemSt(e)){const cap=Math.round(S().maxHp*BAL.rider.lightCap),g=Math.min(5,cap-(P.lightUsed||0));if(g>0){P.lightUsed=(P.lightUsed||0)+g;healP(g);}}if(hj('plaguedoc')&&st.poison>0)healP(3);P.turnKills=(P.turnKills||0)+1;if(u('manaflow'))P.mp=Math.min(S().maxMp,P.mp+3*u('manaflow'));if(aff('mana'))P.mp=Math.min(S().maxMp,P.mp+aff('mana'));if(w.spec==='vamp')healP(4);if(w.spec==='frenzy')for(const k in P.cds)if(P.cds[k]>1)P.cds[k]--;}
  if(w.spec==='nova'){ring(e.x,e.y,1.6,'#fff2c0');for(const t of near(e.x,e.y,1,e))hitEnemy(t,S().atk*.6,{pierce:true,silent:true});}
  if(u('combust')&&st.burn>0){const dmg=st.burn*2*u('combust'),tr=Math.ceil(st.burn/2);ring(e.x,e.y,1.6,'#ff8a3a');burst(e.x,e.y,'#ff8a3a',18,5);lightAt(e.x,e.y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.6);for(const t of near(e.x,e.y,1,e)){addSt(t,'burn',tr);hitEnemy(t,dmg,{pierce:true,silent:true,spell:true});}}
- if(u('plague')&&st.poison>0){const amt=Math.ceil(st.poison*.4*u('plague'));ring(e.x,e.y,2.5,'#7be36a');for(const t of near(e.x,e.y,2,e)){addSt(t,'poison',amt);burst(t.x,t.y,'#7be36a',5,1.5);}}
+ riderOnKill(e);
  if(u('shatter')&&st.frozen>0){ring(e.x,e.y,1.6,'#8fe0ff');burst(e.x,e.y,'#cfefff',14,4);for(const t of near(e.x,e.y,1,e))addSt(t,'chill',2);}
  if(hasTr(e,'volatile')||e.ai==='bomb')explodeAt(e.x,e.y,Math.round(e.atk*(e.ai==='bomb'?1.4:1)),e.name);
  if(hasTr(e,'split')&&!e.isSplit){for(let i=0;i<2;i++){const m=spawnNear(e.type,e.x,e.y,{isSplit:true,summoned:true});if(m){m.hp=m.maxHp=Math.max(4,Math.round(e.maxHp*.35));m.tr=e.tr.filter(t=>t!=='split');m.name=e.name.replace('정예 ','')+' 조각';m.xp=Math.round(e.xp*.25);m.summoned=false;m.noDrop=true;}}log(`${e.name}이(가) 둘로 갈라졌다`,'warn');}

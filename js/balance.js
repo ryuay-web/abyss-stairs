@@ -12,7 +12,8 @@ window.ABYSS_BAL = {
   cap: {
     shield: 0.60,       // 보호막 상한: 최대 HP 비율. 어떤 효과로도 넘지 않는다
     shieldDecay: 0.08,  // 보호막 매 걸음 감소
-    evade: 0.50,        // 회피 합계 상한 (설계표 v2: 0.35, 4단계에서 전환)
+    evade: 0.35,        // 회피 합계 상한 (시뮬: 바람 조합 과강으로 50% → 35%)
+    leech: 0.15, leechStep: 0.03,  // 흡혈 합계 상한, 한 걸음 흡혈 회복 상한(최대 HP 비율)
     regenBase: 0.15, regenPerCard: 0.10,  // 재생 층 한도: 최대 HP × (base + 카드당)
     mpNatural: 1.2      // MP 자연 회복 층 한도: 최대 MP × 이 값
   },
@@ -31,7 +32,13 @@ window.ABYSS_BAL = {
   /* 피해 공식: 적 → 나 = 공격 × k/(k+방어), 나 → 적 = 피해 − 적 방어 × defMul */
   dmg: { enemyK: 22, defMul: 0.7 },
   /* 상태이상 */
-  status: { shockPer: 0.08, shockPerStorm: 0.01, shockMax: 10, shockMaxPerStorm: 2 },
+  status: { shockPer: 0.08, shockPerStorm: 0.01, shockMax: 8, shockMaxPerStorm: 2 },
+  /* 상태이상 상한·바람·쇠 (4단계) */
+  st: { burnMax: 20, burnMaxFire3: 25, bleedMax: 15, poisonMax: 30, windKnock: 0.10, windKnockTier: 0.05, windWall: 0.5, steelPierce3: 0.30 },
+  /* 조합 부가효과 (원소 II + 속성 II = 1단계, 둘 다 III = 2, 둘 다 IV = 3) */
+  rider: { elemW: 1.5, ward: [1, 2, 3], shadowCrit: [0.06, 0.10, 0.15], execute: 0.12, bloodLeech: [0.03, 0.05, 0.08],
+           venomPct: [0.4, 0.6, 0.8], venomRad: [1, 1, 2], light: [3, 5, 8], lightCap: 0.35,
+           arcaneMp: [1, 1, 2], arcaneCap: 0.5, arcaneSkill: [0.07, 0.14, 0.21] },
   /* 난이도: 슬롯을 만들 때 고르고 그 도전 동안 바꿀 수 없다. 적 체력·공격 배수, 엘리트 확률 배수, 심연석 배수 */
   diff: {
     easy:   { n: '쉬움',   hp: 0.75, atk: 0.75, elite: 1.0, stone: 0.5 },
