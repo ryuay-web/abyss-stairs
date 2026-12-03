@@ -58,7 +58,7 @@ function showChoice(src,keep){let ids=src==='start'?roll(META.perks.deep10?4:3,t
 function showWpick(){const types=Object.keys(WT),r=META.perks.smith?1:0;
  openModal(`<h2>무기 선택</h2><div class="wpk">${types.map((t,i)=>`<button class="wp" data-t="${t}"><kbd>${i+1}</kbd><img src="${wIcon(t)}" alt=""><b>${esc(WT[t].n)}</b><small>${esc(WT[t].d)}</small></button>`).join('')}</div><div class="mrow"><button class="btn" id="wpSkip">검 유지 (Esc)</button></div>`,
   {num:types.map(t=>()=>pickW(t)),esc:()=>closeModal()});
- const pickW=t=>{P.weapon=makeWeapon(t,r,true);log(`${P.weapon.name} 장착`,'good');closeModal();};
+ const pickW=t=>{equipWeapon(makeWeapon(t,r,true),true);log(`${P.weapon.name} 장착`,'good');closeModal();};
  $('mbox').querySelectorAll('.wp').forEach(b=>b.onclick=()=>pickW(b.dataset.t));$('wpSkip').onclick=()=>closeModal();}
 function showBless(){const L=id=>META.shop[id]||0,own=(CT.SHOP||[]).filter(x=>x.cat==='bless'&&L(x.id)),slots=perkCount()>=7?2:1;const sel=new Set();
  const draw=()=>{openModal(`<h2>가호 선택</h2><p class="sub">${slots}개 장착 · 시작 카드 1장 + 그 계열 카드 등장 증가</p><div class="bless">${own.map((b,i)=>`<button class="bl${sel.has(b.s)?' on':''}" data-s="${b.s}" style="--c:${SCH[b.s].c}">${emb(b.s,'ble')}<b>${esc(SCH[b.s].n)}의 가호</b><small>${esc(CARDS[b.card].n)}</small><kbd>${i+1}</kbd></button>`).join('')}</div><div class="mrow"><button class="btn" id="blSkip">가호 없이 (Esc)</button><button class="btn pri" id="blGo">${sel.size?'장착':'선택하세요'} (Enter)</button></div>`,
@@ -82,10 +82,11 @@ function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;
  log(`${c.n} ${c.skill?'Lv '+P.ups[id]:'×'+P.ups[id]}`,c.r>=2?'gold':'good');sfx(c.r>=1?'r'+c.r:'card');
  for(const k of COMBOS){if(!P.notified[k]&&!P.ups[k]&&cardAvail(k)&&SK[k].req.every(x=>P.skills.includes(x))){P.notified[k]=true;pending.unshift({t:'combo',id:k});log(`연계 스킬 해금: ${SK[k].n}`,'gold');banner('연계 해금',SK[k].n,'#ffb43a');}}
  closeModal();}
-function showWeapon(it){const cur=P.weapon,nw=it.w,diff=nw.atk-cur.atk;sfx(nw.r>=1?'r'+nw.r:'pick');
- const card=(w,label,isNew)=>`<div class="wcard r${w.r}${isNew?' new':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${esc(w.name)}</div><div class="k">${RAR[w.r].n} · ${WT[w.type].n}</div></div></div><ul>${wLines(w).map((s,i)=>`<li>${esc(s)}${i===0&&isNew?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}${w.spec?`<li class="sp">★ ${esc(SPEC[w.spec])}</li>`:''}</ul></div>`;
- openModal(`<h2${nw.r===3?' class="gold"':''}>무기 발견</h2><div class="cmp">${card(cur,'지금 무기',false)}${card(nw,'발견한 무기',true)}</div><div class="mrow"><button class="btn" id="leaveW">두고 가기 (Esc)</button><button class="btn pri" id="equipW">장착 (Enter)</button></div>`,
-  {enter:()=>{it.w=cur;P.weapon=nw;if(nw.r===3)earnPerk('smith');P.hp=Math.min(P.hp,S().maxHp);log(`${nw.name} 장착`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,RAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
+function showWeapon(it){const nw=it.w,k=wSlotOf(nw),cur=P[k]||null,diff=nw.atk-(cur?cur.atk:0);sfx(nw.r>=2?'r'+Math.min(3,nw.r-1):'pick');
+ const card=(w,label,isNew)=>w?`<div class="wcard wr${w.r}${isNew?' new':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${esc(w.name)}</div><div class="k">${WRAR[w.r].n} · ${WT[w.type].n} · ${wCls(w.type)==='ranged'?'원거리':'근접'}</div></div></div><ul>${wLines(w).map((s,i)=>`<li${i>=2+w.aff.length?' class="sp"':''}>${i>=2+w.aff.length?'★ ':''}${esc(s)}${i===0&&isNew?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}</ul></div>`
+  :`<div class="wcard wr0"><div class="k">${label}</div><div class="h"><div><div class="nm">빈 칸</div><div class="k">${k==='wR'?'원거리':'근접'} 칸이 비어 있습니다</div></div></div></div>`;
+ openModal(`<h2${nw.r>=4?' class="gold"':''}>무기 발견</h2><p class="sub">${k==='wR'?'원거리':'근접'} 칸 무기와 비교합니다. 근접 1개 + 원거리 1개를 들고 무기 바꾸기(${isMobile()?'⇄ 버튼':'Tab'})로 전환합니다.</p><div class="cmp">${card(cur,k==='wR'?'지금 원거리':'지금 근접',false)}${card(nw,'발견한 무기',true)}</div><div class="mrow"><button class="btn" id="leaveW">두고 가기 (Esc)</button><button class="btn pri" id="equipW">장착 (Enter)</button></div>`,
+  {enter:()=>{const old=equipWeapon(nw,false);if(old)it.w=old;else items.splice(items.indexOf(it),1);if(nw.r>=4)earnPerk('smith');log(`${nw.name} 장착 (${k==='wR'?'원거리':'근접'} 칸)`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,WRAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
  $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;}
 
 /* ================= 안내 ================= */

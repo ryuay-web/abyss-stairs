@@ -21,7 +21,7 @@ window.ABYSS_BAL = {
   /* 적 성장 곡선: 배수 = 1 + a×(층-1) + b×(층-1)² */
   curve: { hp: [0.22, 0.012], atk: [0.13, 0.006], defEvery: 3, xpPerFloor: 0.12 },
   /* 엘리트 */
-  elite: { hp: 2.2, atk: 1.3, xp: 3, rateBase: 0.06, ratePerFloor: 0.02, rateMax: 0.50, weaponDrop: 0.45 },
+  elite: { hp: 2.2, atk: 1.3, xp: 3, rateBase: 0.06, ratePerFloor: 0.02, rateMax: 0.50, weaponDrop: 0.30 },
   /* 일반 적 특성: 확률 = min(max, (층-from)×per) */
   trait: { from: 3, per: 0.045, max: 0.35 },
   /* 층 구성 */
@@ -41,6 +41,14 @@ window.ABYSS_BAL = {
   /* 진행 슬롯 수, 이전 저장(v1) 진행 판 정산: 도달 층 × floorStone */
   slots: 3,
   migrate: { floorStone: 1, blessRefund: 100 },
+  /* 무기 등급 0일반 1고급 2희귀 3영웅 4전설 5신화: 공격력 배수, 옵션 수, 옵션 수치 단계, 고유 효과 수 */
+  wtier: { atk: [1.0, 1.1, 1.2, 1.35, 1.5, 1.7], aff: [0, 1, 1, 2, 3, 3], affLv: [0, 0, 1, 1, 2, 3], spec: [0, 0, 0, 0, 1, 2], floorAtk: 0.6 },
+  /* 무기 드롭 표 (층 구간별 일반/고급/희귀/영웅/전설 %). 신화는 진화 보스(B25~)·이벤트만. 보스 +1단계, 엘리트 30% +1단계 */
+  wdrop: { bands: [[60, 30, 9, 1, 0], [45, 33, 16, 5, 1], [32, 32, 22, 11, 3], [22, 30, 27, 16, 5], [15, 27, 30, 20, 8]],
+           luckShift: 3, eliteBonusRate: 0.30, mythFrom: 25, rangedShare: 0.4 },
+  /* 무기 스위칭: 적이 보이면 1걸음, 아니면 무료. 바꾼 뒤 첫 유효 공격에 효과, 다시 차려면 rearm 걸음 */
+  swap: { rearm: 3, crit: { sword: 0.15, dagger: 0.25 }, dmg: { gauntlet: 0.4, crossbow: 0.4, musket: 0.3, bow: 0.3, flail: 0.2 },
+          reach: { flail: 1, sling: 2, chakram: 2 }, guardCut: 0.30, staffMp: 0.30 },
   /* 몬스터 공격 예고: 패턴별 피해 배수(적 공격력 기준), 아군 오폭 배수, 부가 효과 */
   tg: {
     mul: { rat: 1.3, slime: 1.5, bat: 1.4, thief: 1.0, skel: 1.6, archer: 1.3, spider: 0.8, mimic: 1.5, healer: 0,

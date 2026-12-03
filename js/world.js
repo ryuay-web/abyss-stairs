@@ -1,14 +1,22 @@
 /* 심연의 계단 — 무기 생성·던전 생성·적 생성·시야
  * js 파일들은 index.html 순서대로 읽히며 최상위 선언을 서로 공유한다 (빌드 단계 없음). */
 /* ================= 무기 ================= */
-function affVal(id,r){const f=floor;switch(id){case'burn':case'poison':case'chill':case'bleed':case'shock':return 1+(r>=2?1:0)+(f>=10?1:0);case'leech':return 3+2*r;case'crit':return 4+3*r;case'atk':return 2+r+Math.floor(f/4);case'mana':return 2+r;case'hp':return 10+5*r+f;}return 1;}
-function makeWeapon(type,r,starter){const wt=WT[type];const w={type,r,atk:wt.atk+(starter?0:Math.floor(floor*.6))+[0,1,3,5][r],aff:[],spec:null};
- const ids=Object.keys(AFX).sort(()=>Math.random()-.5).slice(0,r);w.aff=ids.map(id=>({id,v:affVal(id,r)}));
- if(r===3){w.name=LEG[type][0];w.spec=LEG[type][1];}else if(starter)w.name='낡은 '+wt.n;else w.name=(w.aff[0]?AFX[w.aff[0].id].n+'의 ':pick(['평범한 ','튼튼한 ','손때 묻은 ']))+wt.n;
+/* 무기 등급 r: 0일반 1고급 2희귀 3영웅 4전설 5신화 (BAL.wtier). 옵션 수치는 affLv 단계로 */
+function affVal(id,r){const f=floor,L=BAL.wtier.affLv[r]||0;switch(id){case'burn':case'poison':case'chill':case'bleed':case'shock':return 1+(L>=1?1:0)+(L>=3?1:0)+(f>=10?1:0);case'leech':return 3+2*L;case'crit':return 4+3*L;case'atk':return 2+L+Math.floor(f/4);case'mana':return 2+L;case'hp':return 10+5*L+f;}return 1;}
+function makeWeapon(type,r,starter){const wt=WT[type],T=BAL.wtier;r=Math.max(0,Math.min(5,r|0));
+ const w={type,r,atk:Math.round((wt.atk+(starter?0:Math.floor(floor*T.floorAtk)))*T.atk[r]),aff:[],spec:null,spec2:null};
+ const ids=Object.keys(AFX).sort(()=>Math.random()-.5).slice(0,T.aff[r]);w.aff=ids.map(id=>({id,v:affVal(id,r)}));
+ if(T.spec[r]>=1&&LEG[type]){w.name=(r>=5?'심연의 ':'')+LEG[type][0];w.spec=LEG[type][1];if(T.spec[r]>=2)w.spec2=pick(Object.keys(SPEC).filter(k=>k!==w.spec));}
+ else if(starter)w.name='낡은 '+wt.n;else w.name=(w.aff[0]?AFX[w.aff[0].id].n+'의 ':pick(['평범한 ','튼튼한 ','손때 묻은 ']))+wt.n;
  return w;}
-function randWeapon(bonus=0){return makeWeapon(pick(Object.keys(WT)),Math.min(3,wpick(rarWeights())+bonus));}
-function wLines(w){return[`공격력 +${w.atk}`,WT[w.type].d,...w.aff.map(a=>AFX[a.id].d(a.v))];}
-function dropWeapon(x,y,bonus){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!items.some(i=>i.x===nx&&i.y===ny)&&!(nx===stairs.x&&ny===stairs.y)&&!trapAt(nx,ny)){items.push({x:nx,y:ny,kind:'weapon',w:randWeapon(bonus)});return;}}}
+/* 무기 등급 추첨: 층 구간 표 + 행운 카드 보정. 신화는 allowMyth일 때만 */
+function wTierRoll(bonus=0,allowMyth=false){const D=BAL.wdrop,band=D.bands[Math.min(D.bands.length-1,Math.floor((floor-1)/5))].slice(),L=u('luck');
+ for(let i=0;i<L;i++){band[0]=Math.max(5,band[0]-D.luckShift);band[2]+=D.luckShift*.6;band[3]+=D.luckShift*.4;}
+ return Math.min(allowMyth?5:4,wpick(band)+bonus);}
+function randWeapon(bonus=0,allowMyth=false){const ks=Object.keys(WT),rg=ks.filter(k=>wCls(k)==='ranged'),ml=ks.filter(k=>wCls(k)==='melee');
+ return makeWeapon(pick(Math.random()<BAL.wdrop.rangedShare?rg:ml),wTierRoll(bonus,allowMyth));}
+function wLines(w){return[`공격력 +${w.atk}`,WT[w.type].d,...w.aff.map(a=>AFX[a.id].d(a.v)),...(w.spec?[SPEC[w.spec]]:[]),...(w.spec2?[SPEC[w.spec2]]:[])];}
+function dropWeapon(x,y,bonus,allowMyth=false){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!items.some(i=>i.x===nx&&i.y===ny)&&!(nx===stairs.x&&ny===stairs.y)&&!trapAt(nx,ny)){items.push({x:nx,y:ny,kind:'weapon',w:randWeapon(bonus,allowMyth)});return;}}}
 
 /* ================= 던전 ================= */
 /* 맵 소품: 큰 소품은 길을 막는 엄폐물(map=3, 시야는 통과·사격은 막음), 바닥 소품은 지나갈 수 있음 */

@@ -911,3 +911,17 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 /* 이스터에그 쪽지 */
 .notep{font-size:16px;line-height:1.7;color:#e8dcc0;background:linear-gradient(#2a2016,#1a140e);border:1px solid #6a5434;padding:14px 16px;margin:12px 0;font-style:normal;letter-spacing:.01em}
 .notep b{color:#ffe7b0}
+
+/* ===== 무기 등급 6단계 · 무기 바꾸기 (3단계) ===== */
+.wr0{--rc:#9a96a6}.wr1{--rc:#5fd068}.wr2{--rc:#4fa3ff}.wr3{--rc:#b86cff}.wr4{--rc:#ffb43a}.wr5{--rc:#ff5a3a}
+.wcard.wr4,.wcard.wr5{box-shadow:0 0 18px color-mix(in srgb,var(--rc) 35%,transparent)}
+.weap .wo{display:inline-block;margin-top:4px;color:var(--muted);font-size:12px}
+.weap .wo small{color:var(--dim)}
+#wSwap{position:absolute;left:10px;bottom:10px;z-index:4;display:none;align-items:center;gap:4px;padding:4px 6px;background:#140b0ce8;border:1px solid #6b4a2a;border-radius:6px;cursor:pointer}
+#wSwap.on{display:flex}
+#wSwap i{display:block;width:30px;height:30px;border:1px solid #3e2a1c;background:#0c0708;opacity:.45;border-radius:3px}
+#wSwap i.on{opacity:1;border-color:var(--rc);box-shadow:0 0 8px color-mix(in srgb,var(--rc) 45%,transparent)}
+#wSwap i img{width:100%;height:100%;image-rendering:pixelated}
+#wSwap b{color:#d9b46a;font-size:14px;font-weight:700}
+#wSwap u{position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 6px #ffe9a8}
+@media (max-width:700px){#wSwap{left:6px;bottom:6px}#wSwap i{width:34px;height:34px}}

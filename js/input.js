@@ -11,7 +11,7 @@ document.addEventListener('keydown',ev=>{const k=ev.key.toLowerCase();
  if(/^[1-6]$/.test(k)){castSkill(+k-1);return;}
  if(k==='7'){castAwk();return;}
  if(k===' '||k==='.'){ev.preventDefault();waitTurn();return;}
- if(k==='f'){shoot();return;}if(k==='q'){usePot('hp');return;}if(k==='e'){usePot('mp');return;}
+ if(k==='f'){shoot();return;}if(k==='tab'||k==='r'){ev.preventDefault();swapWeapon();return;}if(k==='q'){usePot('hp');return;}if(k==='e'){usePot('mp');return;}
  if(k==='enter'||k==='>'){ev.preventDefault();if(!openBossDoor())descend();return;}
  if(k==='m'){SND.mute=!SND.mute;sndApply();banner(SND.mute?'소리 끔':'소리 켬','M','#c9a25c');return;}
  if(k==='escape'&&$('side').classList.contains('open')){$('side').classList.remove('open');return;}
@@ -19,7 +19,7 @@ document.addEventListener('keydown',ev=>{const k=ev.key.toLowerCase();
  if(k==='c'){if(!modalOpen)showCodex();return;}
  if(k==='?'||k==='h'){showHelp();}});
 $('skills').addEventListener('click',ev=>{if(ev.target.closest('.sk[data-awk]')){castAwk();return;}const b=ev.target.closest('.sk[data-i]');if(b)castSkill(+b.dataset.i);});
-$('bHp').onclick=()=>usePot('hp');$('bMp').onclick=()=>usePot('mp');$('bWait').onclick=waitTurn;$('bDown').onclick=()=>{if(!openBossDoor())descend();};$('bossIntro').addEventListener('click',closeBossIntro);for(const k in(window.BOSSIMG||{})){const im=new Image();im.src=BOSSIMG[k];}$('bShoot').onclick=shoot;$('bExplore').onclick=toggleExplore;
+$('wSwap').onclick=()=>swapWeapon();$('bHp').onclick=()=>usePot('hp');$('bMp').onclick=()=>usePot('mp');$('bWait').onclick=waitTurn;$('bDown').onclick=()=>{if(!openBossDoor())descend();};$('bossIntro').addEventListener('click',closeBossIntro);for(const k in(window.BOSSIMG||{})){const im=new Image();im.src=BOSSIMG[k];}$('bShoot').onclick=shoot;$('bExplore').onclick=toggleExplore;
 window.addEventListener('pagehide',saveGame);$('cxBack').onclick=()=>MK.esc&&MK.esc();window.addEventListener('resize',()=>{if($('codexScr').classList.contains('on'))fitCodex();});$('shopBack').onclick=()=>MK.esc&&MK.esc();window.addEventListener('resize',()=>{if($('shopScr').classList.contains('on'))fitShop();});$('tMenu').addEventListener('click',ev=>{const b=ev.target.closest('.t-mi');if(b)titleAct(+b.dataset.i);});$('tYes').onclick=()=>{tConfirm=false;hideTitle();startRun(META.lastDiff);};$('tNo').onclick=()=>{tConfirm=false;renderTitle();};document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
 $('helpBtn').onclick=showHelp;$('drawerBtn').onclick=()=>{$('side').classList.toggle('open');updateUI();};$('closeD').onclick=()=>$('side').classList.remove('open');
 $('sndBtn').onclick=()=>showSettings();$('menuBtn').onclick=showMenu;applyDpad();$('sndBtn').classList.toggle('mute',!!SND.mute);$('tCfg').onclick=()=>{hideTitle();showSettings(showTitle);};

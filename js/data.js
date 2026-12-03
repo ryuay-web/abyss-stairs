@@ -49,10 +49,23 @@ const WT={
  sword:{n:'검',atk:2,anim:'swing',d:'균형 잡힌 휘두르기'},axe:{n:'도끼',atk:4,anim:'cleave',d:'크게 베기 · 양옆 적도 50% 피해'},
  dagger:{n:'단검',atk:1,anim:'stab',crit:.12,d:'두 번 찌르기 (각 65%) · 치명 +12%'},spear:{n:'창',atk:2,anim:'thrust',d:'찌르기 · 바로 뒤의 적까지 관통 (70%)'},
  hammer:{n:'망치',atk:5,anim:'slam',d:'내려찍기 · 25% 확률로 1걸음 기절'},bow:{n:'활',atk:2,anim:'bow',range:6,d:'F 사격 (사거리 6) · 근접은 60%'},
- staff:{n:'지팡이',atk:1,anim:'staff',range:5,spell:.2,d:'F 마력탄 (사거리 5) · 스킬 피해 +20%'}
+ staff:{n:'지팡이',atk:1,anim:'staff',range:5,spell:.2,d:'F 마력탄 (사거리 5) · 스킬 피해 +20%'},
+ /* 3단계 신규: 근접 4 · 원거리 4 */
+ scythe:{n:'대낫',atk:3,anim:'cleave',d:'앞쪽 휩쓸기 · 정면과 양 대각 3칸 (옆 70%)'},
+ flail:{n:'사슬추',atk:3,anim:'swing',reach:2,d:'2칸 앞의 적까지 닿음 (사이가 비어 있을 때) · 맞은 적을 1칸 끌어옴'},
+ gauntlet:{n:'건틀릿',atk:2,anim:'stab',d:'두 번 치기 (각 60%) · 10% 확률 기절 · 흡혈·상태이상은 첫 타만'},
+ shield:{n:'전투 방패',atk:1,anim:'slam',d:'방패 치기 · 친 뒤 1걸음 동안 받는 피해 -30%'},
+ crossbow:{n:'석궁',atk:4,anim:'bow',range:7,reload:1,shotMul:1.3,d:'F 정밀 사격 (사거리 7, 피해 130%) · 쏜 뒤 1걸음 장전'},
+ sling:{n:'투석구',atk:2,anim:'staff',range:5,arc:true,d:'F 투척 (사거리 5, 장애물 너머) · 15% 기절 · 1칸 밀어냄'},
+ chakram:{n:'차크람',atk:2,anim:'staff',range:4,line:true,shotMul:.7,d:'F 직선 투척 (사거리 4) · 길 위의 모든 적 70%, 같은 적은 한 번만'},
+ musket:{n:'화승총',atk:5,anim:'bow',range:7,reload:2,shotMul:1.6,loud:true,d:'F 강한 사격 (사거리 7, 피해 160%) · 쏜 뒤 2걸음 장전 · 소리에 적이 깸'}
 };
+/* 무기 분류: 근접 칸 / 원거리 칸 */
+const wCls=t=>WT[t]&&WT[t].range?'ranged':'melee';
+/* 무기 등급 6단계 (계승·저주는 8단계에서). 카드 등급 RAR과 따로 쓴다 */
+const WRAR=[{n:'일반',c:'#9a96a6'},{n:'고급',c:'#5fd068'},{n:'희귀',c:'#4fa3ff'},{n:'영웅',c:'#b86cff'},{n:'전설',c:'#ffb43a'},{n:'신화',c:'#ff5a3a'}];
 const AFX={burn:{n:'화염',d:v=>`공격 시 화상 +${v}`},poison:{n:'맹독',d:v=>`공격 시 독 +${v}`},chill:{n:'서리',d:v=>`공격 시 냉기 +${v}`},bleed:{n:'톱니',d:v=>`공격 시 출혈 +${v}`},shock:{n:'뇌전',d:v=>`공격 시 감전 +${v}`},leech:{n:'흡혈',d:v=>`흡혈 +${v}% (근접·사격)`},crit:{n:'예리함',d:v=>`치명타 +${v}%`},atk:{n:'강철',d:v=>`공격력 +${v}`},mana:{n:'마나',d:v=>`처치 시 MP +${v}`},hp:{n:'생명',d:v=>`최대 HP +${v}`}};
-const LEG={sword:['여명의 검','nova'],axe:['피의 도끼','vamp'],dagger:['그림자 송곳니','frenzy'],spear:['폭풍 창','thunder'],hammer:['지진의 망치','nova'],bow:['천둥의 활','thunder'],staff:['별무리 지팡이','frenzy']};
+const LEG={scythe:['수확자의 대낫','vamp'],flail:['종지기의 사슬','nova'],gauntlet:['거인의 주먹','frenzy'],shield:['맹세의 방패','nova'],crossbow:['저격자의 석궁','thunder'],sling:['별똥 투석구','frenzy'],chakram:['달무리 차크람','thunder'],musket:['용의 숨결','nova'],sword:['여명의 검','nova'],axe:['피의 도끼','vamp'],dagger:['그림자 송곳니','frenzy'],spear:['폭풍 창','thunder'],hammer:['지진의 망치','nova'],bow:['천둥의 활','thunder'],staff:['별무리 지팡이','frenzy']};
 const SPEC={nova:'처치 시 빛의 파동 (주변에 공격력 60%)',thunder:'공격 시 25% 확률 낙뢰 (공격력 80% + 감전 3)',vamp:'흡혈 +6%, 처치 시 HP +4',frenzy:'처치 시 모든 스킬 재사용 대기 -1'};
 const CATN={stat:'강화',effect:'상태이상',synergy:'시너지',skill:'스킬',combo:'연계 스킬'};
 const has=k=>(P.ups[k]||0)>0;

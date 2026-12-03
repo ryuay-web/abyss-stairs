@@ -28,7 +28,8 @@ function resumeRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle()
  for(const it of items)if(it.kind==='weapon'&&it.x===P.x&&it.y===P.y&&!it.asked){it.asked=1;pending.push({t:'weapon',it});}
  if(typeof onResume==='function')onResume();
  bfs();computeFOV();renderLog();log(`이어하기 — B${floor} · ${turn}걸음`,'floor');banner(`B${floor}`,'이어하기','#c4b4ff');updateUI();openNext();}
-function onResume(){if(!P.res)Object.assign(P,{res:{},hid:{},jobMax:0,jobHp:0,reacts:0,lastMove:-9});checkJobs(true);}
+function onResume(){if(!P.res)Object.assign(P,{res:{},hid:{},jobMax:0,jobHp:0,reacts:0,lastMove:-9});
+ /* 무기 슬롯: 저장에서 불러오면 P.weapon과 슬롯이 다른 객체가 되므로 다시 묶음 */if(!P.wM&&!P.wR&&P.weapon){P[wSlotOf(P.weapon)]=P.weapon;P.wAct=wSlotOf(P.weapon);}P.wAct=P.wAct&&P[P.wAct]?P.wAct:(P.wM?'wM':'wR');P.weapon=P[P.wAct];checkJobs(true);}
 /* 적 발견: 방향을 글과 화살표로 알림 */
 let foeHint=null;const DIRN=(dx,dy)=>{const h=dx>0?'오른쪽':dx<0?'왼쪽':'',v=dy>0?'아래':dy<0?'위':'';return(h&&v)?`${h} ${v}`:(h||v);};
 function foeAlert(){const fs=visFoes();if(!fs.length)return;fs.sort((a,b)=>cheb(a.x,a.y,P.x,P.y)-cheb(b.x,b.y,P.x,P.y));const e=fs[0],d=cheb(e.x,e.y,P.x,P.y);
@@ -184,13 +185,13 @@ function showPromo(p){const sc=p.s,t=p.tier,SCx=SCH[sc],ids=promoCards(sc),art=j
  bindPicks(takeCard);$('promoOk').onclick=()=>closeModal();}
 function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)return;const def=SK[id],l=P.ups[id];
  if((P.cds[id]||0)>0){log(`${def.n} 재사용 대기 ${P.cds[id]}걸음`,'dim');sfx('deny');return;}
- const cost=skCost(id);if(P.mp<cost){log('MP가 부족하다','dim');sfx('deny');return;}
+ const staffCut=P.swapBuff==='staff'&&P.weapon.type==='staff',cost=Math.max(1,Math.round(skCost(id)*(staffCut?1-BAL.swap.staffMp:1)));if(P.mp<cost){log('MP가 부족하다','dim');sfx('deny');return;}
  if(!canAct())return;
  const prev=P.combo;P.combo=(P.lastSkill&&P.lastSkill!==id&&P.comboT<=2)?Math.min(4,P.combo+1):0;
  castingId=id;const ok=CAST[id](l);castingId=null;
  if(!ok){P.combo=prev;if(id!=='guard')log(id==='whirl'||id==='thunderspin'?'주변에 적이 없다':id==='toxicfire'?'독에 걸린 적이 보이지 않는다':'시야에 적이 없다','dim');sfx('deny');return;}
  if(P.combo>0){ft(P.x,P.y,`연계 ×${P.combo+1}`,'#ffd36a',true);sfx('combo');}
- P.lastSkill=id;P.comboT=0;if(hasM('void')&&Math.random()<.25)ft(P.x,P.y,'공허: MP 0','#7a5cff',true);else P.mp-=cost;P.cds[id]=skCd(id)+1;P.sbReady=true;
+ P.lastSkill=id;P.comboT=0;if(hasM('void')&&Math.random()<.25)ft(P.x,P.y,'공허: MP 0','#7a5cff',true);else P.mp-=cost;if(staffCut)P.swapBuff=null;P.cds[id]=skCd(id)+1;P.sbReady=true;
  if(u('echo')&&id!=='bladestorm'&&id!=='guard'&&id!=='icecage'&&Math.random()<.2*u('echo')){fxDelay=.4;ft(P.x,P.y,'메아리','#ffb43a',true);castingId=id;CAST[id](l);castingId=null;fxDelay=0;}
  endTurn();}
 
@@ -210,7 +211,7 @@ function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs
 /* ================= 턴 ================= */
 function cycle(){turn++;playerUpkeep();if(!dead)tickHazards();if(!dead)resolveTele();if(!dead)enemyPhase();computeFOV();}
 function endTurn(){cycle();let g=0;while(!dead&&P.skip>0&&g++<2){P.skip--;P.skipImm=3;log('몸이 움직이지 않는다!','warn');ft(P.x,P.y,'행동 불가','#8fe0ff');cycle();}updateUI();openNext();saveGame();}
-function playerUpkeep(){if(P.awkCd>0)P.awkCd--;if(P.invul>0)P.invul--;if(P.eye>0)P.eye--;if((P.turnKills||0)>=4)earnPerk('slayer');P.turnKills=0;if(P.cycl>0)P.cycl--;const st=S();
+function playerUpkeep(){if(P.reload>0)P.reload--;if(P.guardT>0)P.guardT--;if(P.awkCd>0)P.awkCd--;if(P.invul>0)P.invul--;if(P.eye>0)P.eye--;if((P.turnKills||0)>=4)earnPerk('slayer');P.turnKills=0;if(P.cycl>0)P.cycl--;const st=S();
  for(const k in P.cds)if(P.cds[k]>0)P.cds[k]--;
  P.comboT++;if(P.comboT>2)P.combo=0;
  if(P.skipImm>0)P.skipImm--;

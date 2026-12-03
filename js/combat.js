@@ -18,7 +18,7 @@ function hitEnemy(e,raw,o={}){
  if(e.ai==='phase'&&o.melee&&Math.random()<.3){ft(e.x,e.y,'회피','#c9c2d6');return 0;}
  if(o.melee&&u('execute')&&!e.boss&&e.hp<=e.maxHp*(.08+.04*u('execute'))){ft(e.x,e.y,'처형','#ff3b3b',true);sfx('crit');burst(e.x,e.y,'#ff3b3b',14);return dmgEnemy(e,e.hp,'#ff3b3b',true);}
  let m=1,crit=false;
- if(o.canCrit&&Math.random()<S().crit){crit=true;m*=S().critM;}
+ if(o.canCrit&&Math.random()<S().crit+(o.critAdd||0)){crit=true;m*=S().critM;}
  if(e.st.shock)m*=1+(BAL.status.shockPer+BAL.status.shockPerStorm*rt('storm'))*(hasM('storm')?1.5:1)*Math.min(e.st.shock,BAL.status.shockMax+BAL.status.shockMaxPerStorm*rt('storm'));
  if((e.st.chill>0||e.st.frozen>0)&&rt('frost'))m*=1+.08*rt('frost');
  if(e.st.stun>0)m*=1+.1*rt('earth')+.25*u('aftershock')+(hasM('earth')?.5:0);
@@ -58,10 +58,10 @@ function kill(e){
  if(hasTr(e,'split')&&!e.isSplit){for(let i=0;i<2;i++){const m=spawnNear(e.type,e.x,e.y,{isSplit:true,summoned:true});if(m){m.hp=m.maxHp=Math.max(4,Math.round(e.maxHp*.35));m.tr=e.tr.filter(t=>t!=='split');m.name=e.name.replace('정예 ','')+' 조각';m.xp=Math.round(e.xp*.25);m.summoned=false;m.noDrop=true;}}log(`${e.name}이(가) 둘로 갈라졌다`,'warn');}
  if(e.stolen.length){for(const k of e.stolen)P.pot[k]++;log(`도둑에게서 물약 ${e.stolen.length}개를 되찾았다`,'good');}
  if(!summoned)gainXP(e.xp);
- if(e.boss){slowMo=.5;fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,2);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
+ if(e.boss){slowMo=.5;fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
  else if(e.ai==='mimic'){items.push({x:e.x,y:e.y,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
- else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<BAL.elite.weaponDrop)dropWeapon(e.x,e.y,1);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
+ else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<BAL.elite.weaponDrop)dropWeapon(e.x,e.y,Math.random()<BAL.wdrop.eliteBonusRate?1:0);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
  else{const r=Math.random(),D=BAL.drop;if(r<D.hp)items.push({x:e.x,y:e.y,kind:'hp'});else if(r<D.hp+D.mp)items.push({x:e.x,y:e.y,kind:'mp'});else if(r<D.hp+D.mp+D.weapon)dropWeapon(e.x,e.y,0);}}
 function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
@@ -73,7 +73,7 @@ function hurtPlayer(d,src,cause){
  if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade){lastDodge=true;ft(P.x,P.y,'회피','#9ff0d0');if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
  if((P.invul||0)>0){ft(P.x,P.y,'불괴','#7cc7ff');return 0;}
  if(src&&P.bossFight)P.bossHit=true;
- let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)));
+ let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
  if(P.shield>0){const a=Math.min(P.shield,dmg);P.shield-=a;dmg-=a;if(a)ft(P.x,P.y,'막음 '+a,'#7cc7ff');}
  if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
  if(src&&!src.dead&&u('thorns')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,3*u('thorns')*(hj('fortress')?2:1),{pierce:true,silent:true});
@@ -115,32 +115,60 @@ let lastAct=0;
 function canAct(){if(dead||modalOpen||!P)return false;const n=performance.now();if(n-lastAct<85)return false;lastAct=n;return true;}
 function tryMove(ox,oy){if(!canAct())return;if(ox)P.face=ox;P.fdir=[ox,oy];const nx=P.x+ox,ny=P.y+oy;const e=enemyAt(nx,ny);
  if(e){playerMelee(e,ox,oy);endTurn();return;}
+ /* 사슬추: 사이가 비어 있으면 2칸(전환 효과 3칸) 앞의 적을 치고 1칸 끌어옴 */
+ {const wt=WT[P.weapon.type];if(wt.reach&&walk(nx,ny)){const sb=P.swapBuff===P.weapon.type?BAL.swap.reach[P.weapon.type]||0:0;for(let r=2;r<=wt.reach+sb;r++){const tx=P.x+ox*r,ty=P.y+oy*r;if(!walk(tx,ty))break;const t=enemyAt(tx,ty);if(t){if(t.dormant)break;const S2=takeSwap(P.weapon.type);playerMelee(t,ox,oy,S2||{crit:0,dmg:0});if(!t.dead){const px=t.x-ox,py=t.y-oy;if(walk(px,py)&&!enemyAt(px,py)&&!(px===P.x&&py===P.y)){t.x=px;t.y=py;}}endTurn();return;}}}}
  {const dr=bossDoors.find(d=>d.x===nx&&d.y===ny);if(dr&&map[idx(nx,ny)]===2){if(bossState==='closed'){log(isMobile()?'거대한 문이 앞을 막고 있다. 「문 열기」를 누르세요':'거대한 문이 앞을 막고 있다. Enter로 연다','floor');ft(nx,ny,'Enter','#f7d98e');}else log('문이 봉인되어 있다. 보스를 쓰러뜨려야 열린다','dim');return;}}
  if(!walk(nx,ny))return;P.x=nx;P.y=ny;P.lastMove=turn;if(P.trapSense)for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=1&&Math.random()<.25){t.hidden=false;ft(t.x,t.y,'함정!','#ffd23a');}if(hj('stormblade'))for(const t of near(P.x,P.y,1))if(!t.dormant&&Math.random()<.3){addFx({type:'bolt',x:t.x,y:t.y,life:.3});sfx('zap');hitEnemy(t,S().atk*.5,{pierce:true,silent:true});addSt(t,'shock',2);}if(P.pst.bleed>0)hurtRaw(P.pst.bleed,'#ff4d6a','출혈');pickup();if(!dead)playerEnter();endTurn();}
-function playerMelee(e,ox,oy){const st=S(),w=P.weapon,wt=WT[w.type],kind=wt.range?'bash':wt.anim;
+/* ===== 무기 슬롯 (3단계): 근접 칸 wM + 원거리 칸 wR, 들고 있는 칸 wAct ===== */
+const wSlotOf=w=>wCls(w.type)==='ranged'?'wR':'wM';
+function setActive(k){if(!P[k])return;P.wAct=k;P.weapon=P[k];}
+/* 장착: 같은 분류 칸에 넣고 원래 무기를 돌려줌. 들고 있던 칸이면 바로 손에 듦 */
+function equipWeapon(w,activate){const k=wSlotOf(w),old=P[k]||null;P[k]=w;if(activate||!P.wAct||P.wAct===k||!P[P.wAct])setActive(k);P.hp=Math.min(P.hp,S().maxHp);return old;}
+const swapReady=()=>turn-(P.swapAt??-99)>=BAL.swap.rearm;
+/* 바꾸기: 적이 보이면 1걸음, 아니면 무료. 준비된 상태(rearm 걸음 지남)면 다음 유효 공격에 무기별 효과 */
+function swapWeapon(){if(dead||modalOpen||!P)return;const k=P.wAct==='wR'?'wM':'wR';if(!P[k]){log(k==='wR'?'원거리 칸이 비어 있다 — 활·석궁 같은 무기를 찾아보자':'근접 칸이 비어 있다','dim');sfx('deny');return;}
+ const fight=visFoes().length>0;if(fight&&!canAct())return;const ready=swapReady();setActive(k);P.swapAt=turn;P.swapBuff=ready?P.weapon.type:null;
+ sfx('equip');ft(P.x,P.y,P.weapon.name.length>8?WT[P.weapon.type].n:P.weapon.name,ready?'#ffe9a8':'#c9c2d6');addFx({type:'ring',x:P.x,y:P.y,r:1.1,color:ready?'#ffe9a8':'#9a96a6',life:.35,delay:0});
+ if(ready)log(`${WT[P.weapon.type].n}(으)로 전환 — 다음 공격 강화`,'good');updateUI();if(fight)endTurn();}
+/* 전환 효과를 이번 공격에 쓰기 (유효 공격일 때만 호출) */
+function takeSwap(type){if(!P.swapBuff||P.swapBuff!==type)return null;P.swapBuff=null;const B=BAL.swap;return{crit:(B.crit||{})[type]||0,dmg:(B.dmg||{})[type]||0,reach:(B.reach||{})[type]||0,type};}
+function playerMelee(e,ox,oy,sbIn){const st=S(),w=P.weapon,wt=WT[w.type],kind=wt.range?'bash':wt.anim,sb=sbIn||(!wt.range?takeSwap(w.type):null),cA=sb?sb.crit:0;
  P.anim={kind,ang:Math.atan2(oy,ox),t:0,dur:{swing:.2,cleave:.26,stab:.2,thrust:.2,slam:.26,bash:.18}[kind]};
  sfx(kind==='slam'||kind==='cleave'?'heavy':'swing');fxDelay=kind==='slam'?.14:.07;
  if(e.dormant){wake(e);}
- const base=st.atk*(wt.range?.6:1);
- if(w.type==='dagger'){hitEnemy(e,base*.65,{melee:true,canCrit:true});fxDelay=.15;if(!e.dead)hitEnemy(e,base*.65,{melee:true,canCrit:true,silent:true});}
- else hitEnemy(e,base,{melee:true,canCrit:true});
- if(w.type==='axe')for(const t of near(P.x,P.y,1,e))if(cheb(t.x,t.y,e.x,e.y)<=1&&!t.dormant)hitEnemy(t,base*.5,{melee:true,silent:true});
+ const base=st.atk*(wt.range?.6:1)*(1+(sb?sb.dmg:0));
+ /* 연타(단검·건틀릿): 두 번째 타격은 추가 발동(PROC) — 흡혈·상태이상은 첫 타만 */
+ if(w.type==='dagger'||w.type==='gauntlet'){const m=w.type==='dagger'?.65:.6;hitEnemy(e,base*m,{melee:true,canCrit:true,critAdd:cA});fxDelay=.15;if(!e.dead)hitEnemy(e,base*m,{canCrit:true,critAdd:cA,silent:true,type:DT.PROC,noChain:true});
+  if(w.type==='gauntlet'&&!e.dead&&(sb||Math.random()<.10)&&!hasTr(e,'unstoppable')&&e.st.simm<=0&&!(e.boss&&Math.random()<.5)){e.st.stun=1;e.st.simm=4;ft(e.x,e.y,'기절','#ffe9a0');tgCancel(e);}}
+ else hitEnemy(e,base,{melee:true,canCrit:true,critAdd:cA});
+ if(w.type==='axe')for(const t of near(P.x,P.y,1,e))if(cheb(t.x,t.y,e.x,e.y)<=1&&!t.dormant)hitEnemy(t,base*(sb?1:.5),{melee:true,silent:true});
+ if(w.type==='scythe'){const side=ox?[[e.x,e.y-1],[e.x,e.y+1]]:[[e.x-1,e.y],[e.x+1,e.y]];if(sb)side.push(...(ox?[[P.x,P.y-1],[P.x,P.y+1]]:[[P.x-1,P.y],[P.x+1,P.y]]));for(const[x,y]of side){const t=enemyAt(x,y);if(t&&!t.dormant)hitEnemy(t,base*.7,{melee:true,silent:true});}}
+ if(w.type==='shield'){P.guardT=sb?2:1;ft(P.x,P.y,'막기','#c9c2d6');}
  if(w.type==='spear'){const t=enemyAt(e.x+ox,e.y+oy);if(t)hitEnemy(t,base*.7,{melee:true,silent:true});}
- if(w.type==='hammer'){shake=Math.max(shake,.5);ring(e.x,e.y,1.1,'#e8dcc0');burst(e.x,e.y,'#bdb3a0',8,2.5);if(!e.dead&&Math.random()<.25&&!hasTr(e,'unstoppable')&&e.st.simm<=0){e.st.stun=1;e.st.simm=4;ft(e.x,e.y,'기절','#ffe9a0');}}
+ if(w.type==='hammer'){shake=Math.max(shake,.5);ring(e.x,e.y,1.1,'#e8dcc0');burst(e.x,e.y,'#bdb3a0',8,2.5);if(!e.dead&&(sb||Math.random()<.25)&&!hasTr(e,'unstoppable')&&e.st.simm<=0){e.st.stun=1;e.st.simm=4;ft(e.x,e.y,'기절','#ffe9a0');tgCancel(e);}}
  if(hasM('steel')&&!e.dead&&Math.random()<.2){fxDelay=.16;hitEnemy(e,base*.6,{melee:true,silent:true});ft(e.x,e.y,'연타','#d8d2e6');}
  P.sbReady=false;
  legendThunder(e);
  if(u('rage'))P.rage=Math.min(P.rage+1,4*u('rage'));
  fxDelay=0;}
 function shoot(){if(dead||modalOpen||!P)return;const w=P.weapon,wt=WT[w.type];
- if(!wt.range){log('원거리 무기가 아니다 — 활이나 지팡이를 찾아보자','dim');sfx('deny');return;}
- const t=enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]&&Math.hypot(e.x-P.x,e.y-P.y)<=wt.range+.5&&los(P.x,P.y,e.x,e.y)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
- if(!t){log(`사거리 ${wt.range}칸 안에 보이는 적이 없다`,'dim');sfx('deny');return;}
- if(!canAct())return;
- const ang=Math.atan2(t.y-P.y,t.x-P.x);P.face=Math.cos(ang)<0?-1:1;P.anim={kind:wt.anim,ang,t:0,dur:.3};
- const dd=Math.hypot(t.x-P.x,t.y-P.y),dur=.07+dd*.035,draw=.13;
- sfx(w.type==='bow'?'bow':'zap');proj(P.x,P.y,t.x,t.y,w.type==='bow'?'arrow':'bolt',dur,draw);
- fxDelay=draw+dur;hitEnemy(t,S().atk*(w.type==='bow'?1:.9),{melee:true,canCrit:true,silent:true,ranged:true});burst(t.x,t.y,w.type==='bow'?'#e8dcc0':'#a6e6ff',6,2);legendThunder(t);fxDelay=0;endTurn();}
+ if(!wt.range){if(P.wR){log('근접 무기를 들고 있다 — 무기 바꾸기(Tab) 후 사격','dim');}else log('원거리 무기가 없다 — 활·석궁 같은 무기를 찾아보자','dim');sfx('deny');return;}
+ if((P.reload||0)>0){log(`장전 중 — ${P.reload}걸음 남음`,'dim');sfx('deny');return;}
+ const sbR=P.swapBuff===w.type?(BAL.swap.reach[w.type]||0):0,R=wt.range+sbR;
+ const t=enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]&&Math.hypot(e.x-P.x,e.y-P.y)<=R+.5&&(wt.arc||los(P.x,P.y,e.x,e.y))).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
+ if(!t){log(`사거리 ${R}칸 안에 보이는 적이 없다`,'dim');sfx('deny');return;}
+ if(!canAct())return;const sb=takeSwap(w.type),cA=sb?sb.crit:0,mul=(wt.shotMul||1)*(w.type==='staff'?.9:1)*(1+(sb?sb.dmg:0));
+ const ang=Math.atan2(t.y-P.y,t.x-P.x);P.face=Math.cos(ang)<0?-1:1;P.anim={kind:wt.anim==='bow'?'bow':'staff',ang,t:0,dur:.3};
+ const dd=Math.hypot(t.x-P.x,t.y-P.y),dur=.07+dd*.035,draw=.13,pk={bow:'arrow',crossbow:'arrow',musket:'arrow',sling:'rock',chakram:'bolt'}[w.type]||'bolt';
+ sfx(w.type==='bow'||w.type==='crossbow'?'bow':w.type==='musket'?'boom':w.type==='sling'?'swing':'zap');
+ if(wt.line){/* 차크람: 목표 방향 직선의 적 모두 (같은 적은 한 번) */const hit=new Set();const n=R;for(let i=1;i<=n;i++){const x=Math.round(P.x+(t.x-P.x)/dd*i),y=Math.round(P.y+(t.y-P.y)/dd*i);if(!walk(x,y))break;const e=enemyAt(x,y);if(e&&!e.dormant&&!hit.has(e)){hit.add(e);}}
+  const end=[...hit].pop()||t;proj(P.x,P.y,end.x,end.y,'bolt',dur,draw);fxDelay=draw+dur;for(const e of hit)hitEnemy(e,S().atk*mul,{melee:true,canCrit:true,critAdd:cA,silent:true,ranged:true});}
+ else{proj(P.x,P.y,t.x,t.y,pk==='rock'?'arrow':pk,dur,draw);fxDelay=draw+dur;hitEnemy(t,S().atk*mul,{melee:true,canCrit:true,critAdd:cA,silent:true,ranged:true});
+  if(w.type==='sling'&&!t.dead){if((sb||Math.random()<.15)&&!hasTr(t,'unstoppable')&&t.st.simm<=0&&!(t.boss&&Math.random()<.5)){t.st.stun=1;t.st.simm=4;ft(t.x,t.y,'기절','#ffe9a0');tgCancel(t);}if(!t.boss)pushE(t,Math.sign(t.x-P.x),Math.sign(t.y-P.y),1);}}
+ burst(t.x,t.y,w.type==='bow'||w.type==='crossbow'?'#e8dcc0':w.type==='musket'?'#ffb070':'#a6e6ff',6,2);
+ if(w.type==='musket'){shake=Math.max(shake,.5);burst(P.x,P.y,'#9a9088',8,1.5,.6);for(const e of near(P.x,P.y,6))if(e.dormant&&e.ai!=='mimic')wake(e);else e.alert=true;}
+ if(wt.reload)P.reload=wt.reload+1;/* 이번 걸음 끝에 1 줄어듦 */
+ legendThunder(t);fxDelay=0;endTurn();}
 function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
   if(it.kind==='weapon'){if(!it.asked){it.asked=1;pending.push({t:'weapon',it});}continue;}
   items.splice(items.indexOf(it),1);sfx('pick');
