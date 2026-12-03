@@ -146,6 +146,12 @@ function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
   items.splice(items.indexOf(it),1);sfx('pick');
   if(it.kind==='hp'){P.pot.hp++;log('회복약을 주웠다','good');ft(P.x,P.y,'회복약','#ff7a7a');}
   else if(it.kind==='mp'){P.pot.mp++;log('마나약을 주웠다','good');ft(P.x,P.y,'마나약','#6aa3ff');}
+  else if(it.kind==='note'){metaFind('note_'+it.note);pending.push({t:'note',i:it.note});}
+  else if(it.kind==='shrine'){const E=BAL.egg.shrine,st=S(),k=pick(['heal','mp','shield']);sfx('level');lightAt(P.x,P.y,3,'#a6e6ff',.6);burst(P.x,P.y,'#a6e6ff',16,2,1);
+   if(k==='heal')healP(Math.round(st.maxHp*E.heal));else if(k==='mp'){P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*E.mp));ft(P.x,P.y,'MP','#6aa3ff');}else addShield(Math.round(st.maxHp*E.shield));
+   log(`작은 제단 — ${(CT.SHRINE||{})[k]||'축복'}`,'gold');metaFind('egg_shrine');}
+  else if(it.kind==='grave'){const G=BAL.egg.grave,g=it.g||{};metaFind('egg_grave');let got;if(Math.random()<G.potion){P.pot.hp++;got='회복약 1개';}else{gainStone(G.stone,'egg');got=`심연석 ${G.stone}`;}
+   pending.push({t:'note',grave:g,got});}
   else{pending.push('chest');log('보물상자를 열었다','gold');burst(P.x,P.y,'#f2c14e',18,3,1);lightAt(P.x,P.y,3,'#ffd36a',.6);if(Math.random()<.3){dropWeapon(P.x,P.y,0);log('상자 안에 무기가 들어 있었다','gold');}}}
  if(P.x===stairs.x&&P.y===stairs.y&&!stairHint){stairHint=true;log(stairsLocked?'계단이 봉인되어 있다. 보스를 쓰러뜨려야 한다.':(isMobile()?'계단 발견 — 「내려가기」를 누르세요':'계단 발견 — Enter 또는 내려가기'),'floor');}}
 function adjDoor(){return bossDoors.find(d=>Math.abs(d.x-P.x)+Math.abs(d.y-P.y)===1);}

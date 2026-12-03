@@ -73,7 +73,7 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
  for(const it of items){const k=idx(it.x,it.y);if(!seen[k])continue;const[px,py]=sp(it.x,it.y);const bob=Math.round(Math.sin(T*2.4+it.x)*K*1.2);ctx.globalAlpha=vis[k]?1:.45;
   if(it.kind==='weapon'){const r=it.w.r;if(r>=1&&vis[k]){const gr=ctx.createLinearGradient(0,py-TILE*1.2,0,py+TILE);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,RAR[r].c+'66');ctx.fillStyle=gr;ctx.fillRect(px+TILE*.3,py-TILE*1.2,TILE*.4,TILE*2.1);}
    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(px+4*K,py+13*K,8*K,K);ctx.drawImage(WSPR[it.w.type],px+2*K,py+bob-K,12*K,12*K);}
-  else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(px+4*K,py+13*K,8*K,K);sprite(it.kind,px,py+(it.kind==='chest'?0:bob));}ctx.globalAlpha=1;}
+  else{ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(px+4*K,py+13*K,8*K,K);sprite(it.kind,px,py+(it.kind==='chest'||it.kind==='grave'||it.kind==='shrine'?0:bob));}ctx.globalAlpha=1;}
  for(const t of tele){const[px,py]=sp(t.x,t.y);ctx.fillStyle=t.chill?`rgba(150,220,255,${.2+.14*Math.sin(T*6)})`:`rgba(255,70,40,${.22+.14*Math.sin(T*6)})`;ctx.fillRect(px,py,TILE,TILE);ctx.strokeStyle=t.chill?'rgba(200,240,255,.9)':'rgba(255,140,70,.9)';ctx.lineWidth=K;ctx.strokeRect(px+K,py+K,TILE-2*K,TILE-2*K);}
  for(const e of enemies){if(e.dead||!vis[idx(e.x,e.y)])continue;const warn=e.charge?e.charge:e.fuse?[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(([a,b])=>[e.x+a,e.y+b]):null;if(!warn)continue;for(const[x,y]of warn){const[px,py]=sp(x,y);ctx.fillStyle=`rgba(255,${e.fuse?140:60},40,${.2+.15*Math.sin(T*9)})`;ctx.fillRect(px,py,TILE,TILE);ctx.strokeStyle=e.fuse?'#ffb040':'#ff5a5a';ctx.lineWidth=Math.max(1,K*.7);ctx.strokeRect(px+K,py+K,TILE-2*K,TILE-2*K);}}
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=idx(x,y);if(seen[k]&&!vis[k]){const[px,py]=sp(x,y);ctx.fillStyle='rgba(3,2,8,.55)';ctx.fillRect(px,py,TILE,TILE);}}
@@ -126,6 +126,7 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
  for(const p of parts){if(p.delay>0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy=p.vy*.9+dt*1.2;ctx.globalAlpha=Math.min(1,p.life*3);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x*TILE-camX-K/2),Math.round(p.y*TILE-camY-K/2),K,K);}ctx.globalAlpha=1;
  for(const tc of torches)if(seen[idx(tc.x,tc.y)])lights.push({x:tc.x+.5,y:tc.y+.7,r:3.4+.12*Math.sin(T*2.2+tc.seed),a:.95,col:th.lt});
  for(const it of items)if(it.kind==='weapon'&&it.w.r>=1&&vis[idx(it.x,it.y)])lights.push({x:it.x+.5,y:it.y+.5,r:1.4,a:.7,col:RAR[it.w.r].c});
+ for(const it of items)if(it.kind==='shrine'&&vis[idx(it.x,it.y)])lights.push({x:it.x+.5,y:it.y+.3,r:1.8,a:.6+.15*Math.sin(performance.now()/400),col:'#a6e6ff'});
  if(seen[idx(stairs.x,stairs.y)])lights.push({x:stairs.x+.5,y:stairs.y+.5,r:1.6,a:.6,col:stairsLocked?'#ff4a5a':'#c4b4ff'});
  for(const f of fx)if(f.delay<=0&&f.type==='light')lights.push({x:f.x+.5,y:f.y+.5,r:f.r,a:Math.min(1,f.life/f.max*1.4),col:f.col});
  for(const e of ents)if(e.boss)lights.push({x:e.dx+.5,y:e.dy,r:e.evo?3.4:2.6,a:.7,col:{lord:'#ff4a3a',queen:'#9be36a',giant:'#9fe0ff',king:'#c49aff'}[e.kind]});

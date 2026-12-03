@@ -41,6 +41,10 @@ window.ABYSS_BAL = {
   /* 진행 슬롯 수, 이전 저장(v1) 진행 판 정산: 도달 층 × floorStone */
   slots: 3,
   migrate: { floorStone: 1, blessRefund: 100 },
+  /* 이스터에그: 낡은 쪽지(층당 확률, B1은 확정), 작은 제단(B2~), 이전 도전의 흔적(그 층에서 쓰러진 기록이 있을 때) */
+  egg: { noteRate: 0.35, shrineRate: 0.06, shrineFrom: 2,
+         shrine: { heal: 0.25, mp: 0.40, shield: 0.15 },
+         grave: { potion: 0.5, stone: 2, recent: 3 } },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

@@ -908,3 +908,6 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
 .dtag.d-hard{color:#ff9a8a;border-color:#a33a30}
 .dlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:6px}
 .dlegend b{color:var(--ink);font-weight:600}
+/* 이스터에그 쪽지 */
+.notep{font-size:16px;line-height:1.7;color:#e8dcc0;background:linear-gradient(#2a2016,#1a140e);border:1px solid #6a5434;padding:14px 16px;margin:12px 0;font-style:normal;letter-spacing:.01em}
+.notep b{color:#ffe7b0}

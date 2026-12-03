@@ -78,6 +78,11 @@ function genFloor(){
  const put=(kind,n)=>{for(let i=0;i<n;i++){const p=free(pick(rooms));if(p)items.push({x:p.x,y:p.y,kind});}};
  put('hp',ri(1,2));put('mp',ri(0,1));
  const nChest=1+(Math.random()<BAL.floor.chestExtra?1:0);for(let i=0;i<nChest;i++){const p=free(pick(others));if(!p)continue;if(floor>=BAL.floor.mimicFrom&&Math.random()<BAL.floor.mimicRate)enemies.push(makeEnemy('mimic',p.x,p.y));else items.push({x:p.x,y:p.y,kind:'chest'});}
+ /* 이스터에그: 낡은 쪽지 · 작은 제단 · 이전 도전의 흔적 */
+ {const E=BAL.egg,NS=(CT.NOTES||[]).map((n,i)=>Object.assign({i},n)).filter(n=>floor>=n.min&&floor<=n.max);
+  if(NS.length&&(floor===1||Math.random()<E.noteRate)){const fresh=NS.filter(n=>!META.found['note_'+n.i]),n=pick(fresh.length?fresh:NS),p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'note',note:n.i});}
+  if(floor>=E.shrineFrom&&Math.random()<E.shrineRate){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'shrine'});}
+  const g=(META.hist||[]).slice(0,E.grave.recent).find(h=>h.f===floor);if(g&&!bossF){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'grave',g:{job:g.job,c:g.c,lv:g.lv}});}}
  if(floor===1||Math.random()<.45){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'weapon',w:randWeapon(floor===1?1:0)});}
  if(P.mapTo&&floor<=P.mapTo)seen.fill(1);
  computeFOV();
