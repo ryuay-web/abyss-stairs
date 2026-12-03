@@ -25,9 +25,11 @@
 - 새 기능을 넣을 때 위 규칙을 우회하는 경로가 생기지 않는지 확인한다.
 
 ## 저장 데이터 (localStorage)
-- `abyss_best` 최고 층, `abyss_save_v1` 진행 중 런, `abyss_meta_v1` 특전·도감 발견 기록·심연석(`stone`)·상점 강화(`shop`)·1회성 보유(`once`).
+- `abyss_save_v2` 진행 슬롯 3개 `{v:2, slots:[{diff, run}|null], last}` — 판은 자기 슬롯(`P.slot`)에만 저장.
+- `abyss_meta_v2` 특전·도감·심연석(`stone`)·상점(`shop`)·1회성(`once`)·난이도별 최고 층(`best`)·최근 난이도(`lastDiff`). 슬롯끼리 공유.
+- v1 키(`abyss_meta_v1`·`abyss_best`·`abyss_save_v1`)는 첫 실행 때 한 번만 옮기고(진행 판은 도달 층만큼 심연석 정산) 이후 읽지 않는다.
 - 저장 구조를 바꾸면 키 버전을 올리고 이전 키는 무시한다.
-- 기록 코드(`ABYSS1.`)는 다른 기기에서 만든 것도 읽혀야 한다. 코드 구조를 바꾸면 `ABYSS2.`로 올리고 `ABYSS1.` 읽기는 유지한다. 검증: `python3 tools/test_transfer.py`.
+- 기록 코드는 `ABYSS2.`(메타 + 슬롯). 다른 기기의 `ABYSS1.` 코드도 계속 읽는다(진행 판은 심연석 정산). 구조를 또 바꾸면 `ABYSS3.`으로 올리고 이전 읽기를 유지한다. 검증: `python3 tools/test_transfer.py`, `python3 tools/test_slots.py`.
 
 ## 그림 추가 절차
 - 도트 시트(초록 배경 격자): 원본을 `assets/raw/`에 두고 `tools/px/build_atlas.py`의 `add(...)`에 이름·격자를 적은 뒤 `python3 tools/px/build_atlas.py` → `assets/px/atlas.png`·`js/px_atlas.js` 재생성. 이름이 `SPR` 키(적 type·보스 spr·hp·mp·chest·stairs·doorC/doorS·p<테마><번호>)와 같으면 자동 교체, `w_<무기>`는 무기.

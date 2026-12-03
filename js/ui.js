@@ -29,7 +29,7 @@ function renderCodex(){const TN=CT.TIER_NAME;const tabs=isMobile()?[['school','�
  const jobsAll=SCHK.length*4,jobsF=SCHK.reduce((n,k)=>n+[1,2,3,4].filter(t=>jobFound(k,t)).length,0),hjF=HJ.filter(h=>META.found['hj_'+h.id]).length,pkF=perkCount(),pkN=(CT.PERKS||[]).length;
  const MON=Object.keys(EN).map(k=>({k,n:EN[k].n,d:EN[k].d,img:sIcon(k),found:!!META.found['mon_'+k]})),BS=[...BOSSES,...BOSSES2].map(b=>({k:'B:'+b.spr,spr:b.spr,n:b.n,d:b.d,evo:b.evo,found:!!META.found['mon_B:'+b.spr]||!!META.found['boss_'+b.spr]}));const monF=MON.filter(m=>m.found).length+BS.filter(b=>b.found).length,monN=MON.length+BS.length;
  $('cxTabs').innerHTML=tabs.map(([k,n])=>`<button class="${cxTab===k?'on':''}" data-t="${k}">${n}</button>`).join('');
- $('cxProg').innerHTML={school:`직업 발견 ${cxPct(jobsF,jobsAll)}`,hidden:`히든 직업 ${cxPct(hjF,HJ.length)}`,perk:`특전 ${cxPct(pkF,pkN)}`,mon:`몬스터 ${cxPct(monF,monN)}`,rec:`도전 <b>${META.runs||0}</b>회 · 최고 <b>${best?'B'+best:'—'}</b>`}[cxTab];
+ $('cxProg').innerHTML={school:`직업 발견 ${cxPct(jobsF,jobsAll)}`,hidden:`히든 직업 ${cxPct(hjF,HJ.length)}`,perk:`특전 ${cxPct(pkF,pkN)}`,mon:`몬스터 ${cxPct(monF,monN)}`,rec:`도전 <b>${META.runs||0}</b>회 · 최고 <b>${bestAll()?'B'+bestAll():'—'}</b>`}[cxTab];
  let h='',det='';
  if(cxTab==='school'){const CXc=430,CYc=400,R=262;let svg=`<circle cx="${CXc}" cy="${CYc}" r="${R}" fill="none" stroke="#c9a25c" stroke-opacity=".16"/><circle cx="${CXc}" cy="${CYc}" r="${R+86}" fill="none" stroke="#c9a25c" stroke-opacity=".07" stroke-dasharray="2 6"/>`;let nodes='';
   const main=SCHK.filter(k=>!SCH[k].hidden),hid=SCHK.filter(k=>SCH[k].hidden);
@@ -56,7 +56,7 @@ function renderCodex(){const TN=CT.TIER_NAME;const tabs=isMobile()?[['school','�
  else if(cxTab==='mon'){h=`<div class="lab2" style="margin:4px 0 8px">BOSS</div><div class="cxgrid boss">${BS.map(b=>`<button class="cxboss${b.found?' on':''}${b.k===cxSel?' sel':''}" data-k="${b.k}"><img src="${(window.BOSSIMG||{})[b.spr]||''}" alt=""><b>${b.found?esc(b.n):'???'}</b>${b.evo?'<em>진화체</em>':''}</button>`).join('')}</div><div class="lab2" style="margin:14px 0 8px">MONSTER</div><div class="cxgrid mon">${MON.map(m=>`<button class="cxmon${m.found?' on':''}${m.k===cxSel?' sel':''}" data-k="${m.k}"><img src="${m.img}" alt=""><b>${m.found?esc(m.n):'???'}</b></button>`).join('')}</div>`;
   const b=BS.find(x=>x.k===cxSel),m=MON.find(x=>x.k===cxSel);if(b)det=`<div class="lab2">BOSS${b.evo?' · 진화체':''}</div><div class="cpt ${b.found?'on':'sil'} boss" style="--c:#ff6a3a"><canvas class="cfx"></canvas><img src="${(window.BOSSIMG||{})[b.spr]||''}" alt="">${b.found?'':'<div class="cq">?</div>'}</div><div class="cdn"><div class="ttl2">${b.found?esc(b.n):'???'}</div><small>${b.found?esc(b.d):'아직 만나지 못했습니다'}</small></div>`;
   else if(m)det=`<div class="lab2">MONSTER</div><div class="cmon ${m.found?'on':'sil'}"><img src="${m.img}" alt=""></div><div class="cdn"><div class="ttl2">${m.found?esc(m.n):'???'}</div><small>${m.found?esc(m.d):'아직 만나지 못했습니다'}</small></div>`;else det='<div class="lab2">MONSTER</div><p class="sdr">항목을 고르세요</p>';}
- else{const hs=META.hist||[];h=`<div class="cxrec"><div class="rs"><span>최고 기록<b>${best?'B'+best:'—'}</b></span><span>도전<b>${META.runs||0}회</b></span><span>특전<b>${pkF}/${pkN}</b></span><span>직업 발견<b>${jobsF}/${jobsAll}</b></span></div><p class="sdd">기록 내보내기·불러오기는 <b>설정</b>에 있습니다.</p></div><div class="lab2" style="margin:18px 0 8px">HISTORY · 최근 도전</div><div class="legend cxhist">${hs.map(r=>`<div><b>B${r.f}</b>&nbsp;Lv${r.lv} · ${esc(r.job)} · 처치 ${r.k} · ${r.t}걸음${r.c?' · '+esc(r.c):''} · ${new Date(r.d).toLocaleDateString('ko-KR')}</div>`).join('')||'<div class="none">아직 기록이 없습니다</div>'}</div>`;det='';}
+ else{const hs=META.hist||[];h=`<div class="cxrec"><div class="rs"><span>최고 기록<b>${bestAll()?'B'+bestAll():'—'}</b></span><span>도전<b>${META.runs||0}회</b></span><span>특전<b>${pkF}/${pkN}</b></span><span>직업 발견<b>${jobsF}/${jobsAll}</b></span></div><p class="sdd">기록 내보내기·불러오기는 <b>설정</b>에 있습니다.</p></div><div class="lab2" style="margin:18px 0 8px">HISTORY · 최근 도전</div><div class="legend cxhist">${hs.map(r=>`<div><b>B${r.f}</b>&nbsp;Lv${r.lv} · ${esc(r.job)} · 처치 ${r.k} · ${r.t}걸음${r.c?' · '+esc(r.c):''} · ${new Date(r.d).toLocaleDateString('ko-KR')}</div>`).join('')||'<div class="none">아직 기록이 없습니다</div>'}</div>`;det='';}
  $('codexScr').classList.toggle('nodet',!det);
  if(det){const ttl=(det.match(/<div class="ttl2">([^<]*)<\/div>/)||[])[1]||'',lb=(det.match(/<div class="lab2">([^<]*)<\/div>/)||[])[1]||'';det=sheetHead('cx',ttl,lb)+det;}
  $('cxBody').innerHTML=h;$('cxDet').innerHTML=det;sheetSync('cx',$('cxDet'));
@@ -71,7 +71,7 @@ function closeCodexSilent(){cancelAnimationFrame(cxRAF);$('codexScr').classList.
 const portraitMini=(sc,f)=>`<span class="cpm ${f?'on':'sil'}" style="--c:${SCH[sc].c}"><img src="${AS('assets/hero/hero.webp')}" alt=""></span>`;
 function fitCodex(){const z=$('cxSz'),m=$('cxMap');if(!z)return;const w=z.parentElement;if(isMobile()){/* 모바일: 여백을 잘라 내용 영역(x 50~810, y 40~780)에 맞추고 세로 가운데 */const X0=50,Y0=40,CW=760,CH=740,sc=Math.min(w.clientWidth/CW,(w.clientHeight-8)/CH);m.style.transform=`translate(${(-X0*sc).toFixed(1)}px,${(-Y0*sc).toFixed(1)}px) scale(${sc})`;z.style.width=Math.round(CW*sc)+'px';z.style.height=Math.round(CH*sc)+'px';z.style.margin=`${Math.max(0,(w.clientHeight-CH*sc)/2).toFixed(0)}px auto 0`;z.style.overflow='hidden';return;}let sc=Math.min(w.clientWidth/860,(w.clientHeight||600)/800);m.style.transform=`scale(${sc})`;z.style.width=Math.round(860*sc)+'px';z.style.height=Math.round(800*sc)+'px';z.style.margin='0 auto';z.style.overflow='';}
 
-const TITLE_ACTS=[['cont','이어하기'],['start','시작하기'],['codex','도감'],['shop','상점'],['help','설명집']];
+const TITLE_ACTS=[['cont','이어하기'],['start','새 도전'],['slots','도전 슬롯'],['codex','도감'],['shop','상점'],['help','설명집']];
 let tSel=0,tSV=null,tConfirm=false,tRAF=0;
 const titleOn=()=>$('title').classList.contains('on');
 
@@ -193,32 +193,37 @@ function renderShop(){const N=shopNodes();$('shopScr').classList.toggle('list',s
  const sa=$('shopAll');if(sa)sa.onclick=()=>{shopFocus=null;SHEET.shop=false;renderShop();};
  renderShopDet(N);}
 /* ================= 기록 코드 (기기 이전) ================= */
-const XPRE='ABYSS1';
+/* 기록 코드: ABYSS2.(v2 메타 + 슬롯). ABYSS1.(v1)도 계속 읽는다 — 진행 판은 도달 층만큼 심연석으로 정산 */
+const XPRE='ABYSS2';
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0');};
 const u8to64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const b64to8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
 async function zipU8(data,inflate){if(typeof CompressionStream==='undefined'||typeof DecompressionStream==='undefined')return null;
  const cs=inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw');return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(cs)).arrayBuffer());}
-async function makeCode(withRun){const p={v:1,t:Date.now(),best,meta:META};if(withRun){const sv=loadSave();if(sv)p.save=sv;}
+async function makeCode(withRun){const p={v:2,t:Date.now(),meta:META};if(withRun){const S=slotsLoad();if(S.slots.some((x,i)=>slotRun(i)))p.slots=S;}
  const js=JSON.stringify(p),raw=new TextEncoder().encode(js);let z=null;try{z=await zipU8(raw);}catch(e){}
  return`${XPRE}.${z?'Z'+u8to64(z):'J'+u8to64(raw)}.${fnv(js)}`;}
 async function readCode(code){code=(code||'').replace(/\s+/g,'');if(!code)throw new Error('코드를 붙여 넣어 주세요');
- const m=code.match(/^ABYSS1\.([ZJ])([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/);if(!m)throw new Error(code.startsWith('ABYSS')?'코드 일부가 빠졌거나 잘렸습니다':'심연의 계단 기록 코드가 아닙니다');
- let u;try{u=b64to8(m[2]);}catch(e){throw new Error('코드가 손상되었습니다');}
- if(m[1]==='Z'){let r=null;try{r=await zipU8(u,true);}catch(e){throw new Error('코드가 손상되었습니다');}if(!r)throw new Error('이 브라우저는 압축 코드를 읽지 못합니다. 최신 크롬·사파리에서 열어 주세요');u=r;}
- const js=new TextDecoder().decode(u);if(fnv(js)!==m[3])throw new Error('코드가 손상되었습니다 (검증값 불일치)');
- const p=JSON.parse(js);if(!p||p.v!==1||!p.meta)throw new Error('지원하지 않는 코드 버전입니다');return p;}
+ const m=code.match(/^ABYSS([12])\.([ZJ])([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/);if(!m)throw new Error(code.startsWith('ABYSS')?'코드 일부가 빠졌거나 잘렸습니다':'심연의 계단 기록 코드가 아닙니다');
+ let u;try{u=b64to8(m[3]);}catch(e){throw new Error('코드가 손상되었습니다');}
+ if(m[2]==='Z'){let r=null;try{r=await zipU8(u,true);}catch(e){throw new Error('코드가 손상되었습니다');}if(!r)throw new Error('이 브라우저는 압축 코드를 읽지 못합니다. 최신 크롬·사파리에서 열어 주세요');u=r;}
+ const js=new TextDecoder().decode(u);if(fnv(js)!==m[4])throw new Error('코드가 손상되었습니다 (검증값 불일치)');
+ const p=JSON.parse(js);if(!p||!p.meta||(p.v!==1&&p.v!==2)||String(p.v)!==m[1])throw new Error('지원하지 않는 코드 버전입니다');
+ if(p.v===1){const b=+p.best||0;p.meta=Object.assign({},p.meta,{best:{easy:0,normal:Math.max(b,+((p.meta.best||{}).normal)||0),hard:0}});if(p.save&&p.save.P){p.settle={f:p.save.floor,stone:Math.round((p.save.floor||1)*BAL.migrate.floorStone)};}delete p.save;}
+ return p;}
 function mergeMeta(p){const m=p.meta||{};let add=0;META.perks=META.perks||{};META.found=META.found||{};
  for(const k in m.perks||{})if(!META.perks[k]){META.perks[k]=m.perks[k];add++;}
- for(const k in m.found||{})META.found[k]=1;fixMeta();META.stone=Math.max(META.stone||0,m.stone||0);for(const k in m.shop||{})META.shop[k]=Math.max(META.shop[k]||0,m.shop[k]);for(const k in m.once||{})META.once[k]=Math.max(META.once[k]||0,m.once[k]);META.runs=Math.max(META.runs||0,m.runs||0);
+ for(const k in m.found||{})META.found[k]=1;fixMeta();META.stone=Math.max(META.stone||0,(m.stone||0)+((p.settle||{}).stone||0));{const mb=typeof m.best==='object'&&m.best?m.best:{normal:+m.best||0};for(const k in mb)META.best[k]=Math.max(META.best[k]||0,+mb[k]||0);}for(const k in m.shop||{})META.shop[k]=Math.max(META.shop[k]||0,m.shop[k]);for(const k in m.once||{})META.once[k]=Math.max(META.once[k]||0,m.once[k]);META.runs=Math.max(META.runs||0,m.runs||0);
  const seenH=new Set();META.hist=[...(META.hist||[]),...(m.hist||[])].filter(r=>{const k=r.d+'_'+r.f+'_'+r.t;if(seenH.has(k))return false;seenH.add(k);return true;}).sort((a,b)=>b.d-a.d).slice(0,12);saveMeta();
- if((p.best||0)>best){best=p.best;try{localStorage.setItem('abyss_best',best);}catch(e){}}return add;}
-const codeInfo=p=>{const n=Object.keys((p.meta||{}).perks||{}).length;return`특전 ${n}개 · 심연석 ${((p.meta||{}).stone||0).toLocaleString()} · 최고 ${p.best?'B'+p.best:'—'} · 도전 ${(p.meta||{}).runs||0}회${p.save?` · 진행 중인 판 B${p.save.floor}${p.save.job?' '+p.save.job:''}`:''} · ${new Date(p.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 생성`;};
+ saveMeta();return add;}
+const codeInfo=p=>{const n=Object.keys((p.meta||{}).perks||{}).length,mb=(p.meta||{}).best||{},bm=Math.max(0,...Object.values(mb).map(v=>+v||0));
+ const runs=p.slots?p.slots.slots.map((x,i)=>x&&x.run?`슬롯${i+1} B${x.run.floor}`:'').filter(Boolean):[];
+ return`특전 ${n}개 · 심연석 ${((p.meta||{}).stone||0).toLocaleString()}${p.settle?` (+${p.settle.stone} 이전 판 정산)`:''} · 최고 ${bm?'B'+bm:'—'} · 도전 ${(p.meta||{}).runs||0}회${runs.length?' · 진행 중 '+runs.join(', '):''} · ${new Date(p.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 생성`;};
 function dlText(name,text){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){}}
 async function copyText(t,ta){try{await navigator.clipboard.writeText(t);return true;}catch(e){}try{ta.focus();ta.select();return document.execCommand('copy');}catch(e){return false;}}
-function showExport(back){const SV=loadSave();const close=()=>{closeModal();if(back)setTimeout(back,160);};
+function showExport(back){const SV=slotsLoad().slots.some((x,i)=>slotRun(i));const close=()=>{closeModal();if(back)setTimeout(back,160);};
  openModal(`<h2>기록 내보내기</h2><p class="sub">아래 코드를 복사해 메모장·카톡 나에게 보내기 등에 보관하세요. 새 기기에서 <b>도감 → 기록 불러오기</b>에 붙여 넣으면 특전·도감·최고 기록이 옮겨집니다.</p>
- <label class="xchk${SV?'':' dis'}"><input type="checkbox" id="xRun"${SV?'':' disabled'}><span>진행 중인 판도 함께 옮기기${SV?` <small>(B${SV.floor}${SV.job?' · '+esc(SV.job):''} — 코드가 수천 자로 길어집니다)</small>`:' <small>(저장된 판 없음)</small>'}</span></label>
+ <label class="xchk${SV?'':' dis'}"><input type="checkbox" id="xRun"${SV?'':' disabled'}><span>진행 중인 도전 슬롯도 함께 옮기기${SV?` <small>(슬롯 ${slotsLoad().slots.filter((x,i)=>slotRun(i)).length}개 — 코드가 수천 자로 길어집니다)</small>`:' <small>(진행 중인 도전 없음)</small>'}</span></label>
  <textarea class="xcode" id="xCode" readonly spellcheck="false">코드를 만드는 중…</textarea><div class="xmeta" id="xMeta"></div>
  <div class="mrow"><button class="btn" id="xFile">파일로 저장</button><button class="btn" id="xBack">뒤로 (Esc)</button><button class="btn pri" id="xCopy">코드 복사</button></div>`,{esc:close},{back:1});
  let cur='';const gen=async()=>{$('xCode').value='코드를 만드는 중…';cur=await makeCode($('xRun').checked);$('xCode').value=cur;$('xMeta').textContent=`${cur.length.toLocaleString()}자 · ${codeInfo(await readCode(cur))}`;};
@@ -227,39 +232,56 @@ function showExport(back){const SV=loadSave();const close=()=>{closeModal();if(b
  $('xFile').onclick=()=>{if(cur)dlText(`심연의계단_기록_${new Date().toISOString().slice(0,10)}.txt`,cur);};}
 function showImport(back,codexBack){const close=()=>{closeModal();if(back)setTimeout(back,160);};
  openModal(`<h2>기록 불러오기</h2><p class="sub">다른 기기에서 내보낸 기록 코드를 붙여 넣으세요. 특전·도감은 <b>지금 기록과 합쳐지고</b>(사라지지 않음), 최고 기록·심연석·상점 강화는 더 높은 쪽이 남습니다.</p>
- <textarea class="xcode" id="iCode" spellcheck="false" placeholder="ABYSS1.로 시작하는 코드"></textarea><div class="xmeta" id="iMeta"></div>
+ <textarea class="xcode" id="iCode" spellcheck="false" placeholder="ABYSS2. 또는 ABYSS1.로 시작하는 코드"></textarea><div class="xmeta" id="iMeta"></div>
  <div class="mrow"><label class="btn xfile">파일에서 열기<input type="file" id="iFile" accept=".txt,text/plain" hidden></label><button class="btn" id="iBack">뒤로 (Esc)</button><button class="btn pri" id="iGo">확인</button></div>`,{esc:close},{back:1});
  let parsed=null,step=0;const chk=async()=>{parsed=null;step=0;$('iGo').textContent='확인';const v=$('iCode').value;if(!v.trim()){$('iMeta').textContent='';return;}
-  try{parsed=await readCode(v);const SV=loadSave();$('iMeta').innerHTML=`<span class="ok">✓ 올바른 코드</span> ${esc(codeInfo(parsed))}${parsed.save&&SV?`<br><span class="warn">이 기기의 진행 중인 판(B${SV.floor})은 코드의 판으로 바뀝니다.</span>`:''}`;$('iGo').textContent='적용하기';step=1;}
+  try{parsed=await readCode(v);const SV=slotsLoad().slots.some((x,i)=>slotRun(i));$('iMeta').innerHTML=`<span class="ok">✓ 올바른 코드</span> ${esc(codeInfo(parsed))}${parsed.slots&&SV?`<br><span class="warn">이 기기의 도전 슬롯은 코드의 슬롯으로 바뀝니다.</span>`:''}${parsed.settle?`<br><span class="warn">코드 안의 이전 버전 판(B${parsed.settle.f})은 새 규칙과 맞지 않아 심연석 ${parsed.settle.stone}개로 정산됩니다.</span>`:''}`;$('iGo').textContent='적용하기';step=1;}
   catch(e){$('iMeta').innerHTML=`<span class="warn">✕ ${esc(e.message||'코드를 읽을 수 없습니다')}</span>`;}};
  $('iCode').addEventListener('input',chk);$('iBack').onclick=close;
  $('iFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;$('iCode').value=(await f.text()).trim();chk();};
  $('iGo').onclick=async()=>{if(step!==1){await chk();return;}const p=parsed;const add=mergeMeta(p);let msg=`불러오기 완료 — 새 특전 ${add}개`;
-  if(p.save){try{localStorage.setItem(SAVE_KEY,JSON.stringify(p.save));}catch(e){}msg+=` · B${p.save.floor} 판은 메인 화면 '이어하기'로 시작하세요`;}
-  sfx('level');closeModal();if(p.save){setTimeout(()=>{showTitle();titleToast(msg);},160);}else setTimeout(()=>{if(back)back();log(msg,'gold');const t=$('toast');if(t)t.innerHTML=`<div>${esc(msg)}</div>`;},160);};}
+  if(p.slots){slotsPut(p.slots);msg+=` · 도전 슬롯을 옮겼습니다. 메인 화면 '이어하기' 또는 '도전 슬롯'에서 시작하세요`;}
+  sfx('level');closeModal();if(p.slots){setTimeout(()=>{showTitle();titleToast(msg);},160);}else setTimeout(()=>{if(back)back();log(msg,'gold');const t=$('toast');if(t)t.innerHTML=`<div>${esc(msg)}</div>`;},160);};}
 function showTitle(){menuMode=true;stopTravel();hideTip();$('modal').classList.remove('on');$('side').classList.remove('open');modalOpen=true;MK={};tSV=loadSave();tConfirm=false;
  const seen=['lord','queen','giant','king','lord2','queen2','giant2','king2'].filter(k=>META.found['boss_'+k]);const k=seen.length?pick(seen):'lord',m=INTRO[k]||INTRO.lord;
  $('tBoss').src=(window.BOSSIMG||{})[k]||'';const t=$('title');t.style.setProperty('--c1',m.c1);t.style.setProperty('--c2',m.c2);
- tSel=tSV?0:1;renderTitle();t.classList.add('on');titleFx();}
+ {const S=slotsLoad();SLOT=S.last||0;tSV=loadSave(SLOT);}tSel=tSV?0:1;renderTitle();
+ if(META.v1Run&&META.v1Run.f&&!META.v1Run.shown){META.v1Run.shown=true;saveMeta();setTimeout(()=>titleToast(`이전 버전의 B${META.v1Run.f} 도전은 새 규칙과 맞지 않아 종료했습니다 — 심연석 +${META.v1Run.stone}`),400);}t.classList.add('on');titleFx();}
 function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF);modalOpen=false;}
 function renderTitle(){const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
- const sub={cont:SV?`B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:SV?'진행 중인 도전은 사라집니다':'새로운 도전',codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',shop:`심연석 ${(META.stone||0).toLocaleString()}`};
- $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${a==='cont'&&!SV?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
- $('tFoot').innerHTML=`최고 기록 <b>${best?'B'+best:'—'}</b> · 도전 ${META.runs||0}회 · v10`;
+ const used=slotsLoad().slots.filter((x,i)=>slotRun(i)).length,emp=firstEmptySlot(),ld=META.lastDiff||'normal';
+ const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',shop:`심연석 ${(META.stone||0).toLocaleString()}`};
+ $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${(a==='cont'&&!SV)||(a==='start'&&emp<0)?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
+ const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} <b>${B[k]?'B'+B[k]:'—'}</b>`).join(' · ')} · 도전 ${META.runs||0}회 · v10`;
  $('tConfirm').classList.toggle('on',tConfirm);}
 function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
  if(a==='cont'){if(!tSV){titleToast('저장된 도전이 없습니다');sfx('deny');renderTitle();return;}hideTitle();resumeRun();}
- else if(a==='start'){if(tSV&&!tConfirm){tConfirm=true;renderTitle();sfx('card');return;}hideTitle();startRun();}
+ else if(a==='start'){const e=firstEmptySlot();if(e<0){titleToast('빈 슬롯이 없습니다 — 도전 슬롯에서 비우거나 이어하세요');sfx('deny');hideTitle();showSlots();return;}SLOT=e;hideTitle();startRun(META.lastDiff||'normal');}
+ else if(a==='slots'){hideTitle();showSlots();}
  else if(a==='codex'){hideTitle();showCodex(showTitle);}
  else if(a==='shop'){hideTitle();showShop(showTitle);}
  else if(a==='help'){hideTitle();showHelp(showTitle);}}
+/* 도전 슬롯: 3칸. 빈 칸은 난이도를 골라 시작, 찬 칸은 이어하기·비우기(두 번 눌러 확인) */
+function showSlots(){const back=()=>{closeModal();setTimeout(showTitle,140);};let arm=-1;
+ const draw=()=>{const S=slotsLoad(),D=BAL.diff;
+  const card=i=>{const r=slotRun(i);if(r)return`<div class="slot full"><div class="sh"><b>슬롯 ${i+1}</b><span class="dtag d-${r.diff||'normal'}">${D[r.diff||'normal'].n}</span></div><div class="sb">B${r.floor}${r.job?' · '+esc(r.job):''} · ${r.turn}걸음</div><div class="sbtn"><button class="btn pri" data-go="${i}">이어하기</button><button class="btn${arm===i?' warn':''}" data-del="${i}">${arm===i?'정말 비울까요?':'비우기'}</button></div></div>`;
+   return`<div class="slot"><div class="sh"><b>슬롯 ${i+1}</b><span class="dtag">비어 있음</span></div><div class="sbtn">${['easy','normal','hard'].map(k=>`<button class="btn${k===(META.lastDiff||'normal')?' pri':''}" data-new="${i}" data-d="${k}">${D[k].n}</button>`).join('')}</div></div>`;};
+  openModal(`<h2>도전 슬롯</h2><p class="sub">슬롯마다 따로 도전합니다. 심연석·상점·특전·도감은 모든 슬롯이 함께 씁니다. 난이도는 시작할 때 정하고 바꿀 수 없습니다.</p>
+  <div class="slots">${S.slots.map((x,i)=>card(i)).join('')}</div>
+  <div class="dlegend"><span><b>쉬움</b> 적 ×0.75 · 심연석 ×0.5</span><span><b>보통</b> 기준</span><span><b>어려움</b> 적 ×1.25 · 정예 +50% · 심연석 ×1.5</span></div>
+  <div class="mrow"><button class="btn" id="slBack">뒤로 (Esc)</button></div>`,{esc:back},{back:1});
+  $('slBack').onclick=back;
+  for(const b of $('mbox').querySelectorAll('[data-go]'))b.onclick=()=>{SLOT=+b.dataset.go;closeModal();resumeRun();};
+  for(const b of $('mbox').querySelectorAll('[data-new]'))b.onclick=()=>{SLOT=+b.dataset.new;META.lastDiff=b.dataset.d;saveMeta();closeModal();startRun(b.dataset.d);};
+  for(const b of $('mbox').querySelectorAll('[data-del]'))b.onclick=()=>{const i=+b.dataset.del;if(arm!==i){arm=i;sfx('card');draw();return;}clearSlot(i);arm=-1;sfx('deny');draw();};};
+ draw();}
 function titleToast(t){const el=$('tToast');el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
-function titleKey(k,ev){if(tConfirm){if(k==='enter'){ev.preventDefault();tConfirm=false;hideTitle();startRun();}else if(k==='escape'||k==='backspace'){tConfirm=false;renderTitle();}return;}
+function titleKey(k,ev){if(tConfirm){if(k==='enter'){ev.preventDefault();tConfirm=false;hideTitle();startRun(META.lastDiff);}else if(k==='escape'||k==='backspace'){tConfirm=false;renderTitle();}return;}
  if(k==='arrowdown'||k==='s'){ev.preventDefault();tSel=(tSel+1)%TITLE_ACTS.length;renderTitle();sfx('pick');}
  else if(k==='arrowup'||k==='w'){ev.preventDefault();tSel=(tSel+TITLE_ACTS.length-1)%TITLE_ACTS.length;renderTitle();sfx('pick');}
  else if(k==='enter'||k===' '){ev.preventDefault();titleAct(tSel);}
  else if(k==='m'){SND.mute=!SND.mute;sndApply();titleToast(SND.mute?'소리 끔':'소리 켬');}
- else if(/^[1-5]$/.test(k))titleAct(+k-1);}
+ else if(/^[1-6]$/.test(k))titleAct(+k-1);}
 function titleFx(){const c=$('tFx'),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);const ps=[];let lt=performance.now();
  const fit=()=>{c.width=Math.round(c.clientWidth*dpr);c.height=Math.round(c.clientHeight*dpr);};fit();
  const loop=now=>{if(!titleOn())return;tRAF=requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-lt)/1000));lt=now;if(c.width!==Math.round(c.clientWidth*dpr))fit();
@@ -271,10 +293,11 @@ function titleFx(){const c=$('tFx'),g=c.getContext('2d'),dpr=Math.min(2,devicePi
  cancelAnimationFrame(tRAF);tRAF=requestAnimationFrame(loop);}
 function showHelp(back){if(modalOpen)return;const close=()=>{closeModal();if(back)setTimeout(back,160);};openModal(`<h2>설명집</h2>${isMobile()?helpMobile():HELP_HTML()}<div class="mrow">${back?'':'<button class="btn" id="mainH">메인 화면</button>'}<button class="btn" id="cxH">도감 · 특전 (C)</button><button class="btn pri" id="okB">닫기 (Esc)</button></div>`,{enter:close,esc:close},{back:1});$('okB').onclick=close;$('cxH').onclick=()=>{closeModal();setTimeout(()=>showCodex(back||null),160);};if(!back)$('mainH').onclick=()=>{saveGame();closeModal();setTimeout(showTitle,160);};}
 function showDeath(){if(!dead||!P)return;const ids=Object.keys(P.ups);
- openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}최고 기록 B${best}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>걸음</small></div></div>${P.stoneRun?`<div class="stoneget"><i></i>심연석 <b>+${P.stoneRun}</b><small>보유 ${META.stone}</small></div>`:''}<div class="hsec">직업 · 공명</div><div class="blist"><span class="bchip r2"><span>${esc(jobName())}</span></span>${SCHK.filter(k=>rc(k)>0).sort((a,b)=>rc(b)-rc(a)).map(k=>`<span class="sch" style="--c:${SCH[k].c}">${emb(k,"schi")}${esc(SCH[k].n)} ${rt(k)?CT.TIER_NAME[rt(k)]+'단계 · ':''}${rc(k)}장</span>`).join('')}</div>${(P.newPerks||[]).length?`<div class="hsec">이번 도전에서 달성한 특전</div><div class="legend">${P.newPerks.map(id=>{const p=CT.PERKS.find(x=>x.id===id);return p?`<div><b>${esc(p.n)}</b>&nbsp;다음 도전부터 ${esc(p.d)}</div>`:'';}).join('')}</div>`:''}<div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn" id="mainD">메인 화면</button><button class="btn" id="codexD">도감</button><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:startRun});
- $('againB').onclick=startRun;$('codexD').onclick=()=>showCodex(showDeath);$('mainD').onclick=()=>{closeModal();setTimeout(showTitle,160);};}
-function startRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle();clearSave();stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
+ openModal(`<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}${DIFF().n} 최고 기록 B${bestOf(P.diff||'normal')}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>걸음</small></div></div>${P.stoneRun?`<div class="stoneget"><i></i>심연석 <b>+${P.stoneRun}</b><small>보유 ${META.stone}</small></div>`:''}<div class="hsec">직업 · 공명</div><div class="blist"><span class="bchip r2"><span>${esc(jobName())}</span></span>${SCHK.filter(k=>rc(k)>0).sort((a,b)=>rc(b)-rc(a)).map(k=>`<span class="sch" style="--c:${SCH[k].c}">${emb(k,"schi")}${esc(SCH[k].n)} ${rt(k)?CT.TIER_NAME[rt(k)]+'단계 · ':''}${rc(k)}장</span>`).join('')}</div>${(P.newPerks||[]).length?`<div class="hsec">이번 도전에서 달성한 특전</div><div class="legend">${P.newPerks.map(id=>{const p=CT.PERKS.find(x=>x.id===id);return p?`<div><b>${esc(p.n)}</b>&nbsp;다음 도전부터 ${esc(p.d)}</div>`:'';}).join('')}</div>`:''}<div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn" id="mainD">메인 화면</button><button class="btn" id="codexD">도감</button><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:()=>startRun(P.diff)});
+ $('againB').onclick=()=>startRun(P.diff);$('codexD').onclick=()=>showCodex(showDeath);$('mainD').onclick=()=>{closeModal();setTimeout(showTitle,160);};}
+function startRun(diff){menuMode=false;$('cv').classList.remove('dead');hideTitle();clearSlot(SLOT);stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
  P={x:0,y:0,dx:0,dy:0,face:1,fdir:[1,0],hp:45,mp:24,lv:1,xp:0,xpNext:19,lvHp:0,lvAtk:0,lvDef:0,shield:0,rage:0,pst:{burn:0,poison:0,bleed:0,chill:0,pT:0},pot:{hp:2,mp:1},skills:[],cds:{},ups:{},kills:0,acc:{hp:0,mp:0,leech:0},hurtT:0,hurtD:0,weapon:null,anim:null,combo:0,lastSkill:null,comboT:9,storm:0,stormLv:1,phoenixUsed:false,notified:{},regUsed:0,mpUsed:0,skip:0,skipImm:0,res:{},hid:{},prim:null,jobMax:0,jobHp:0,hjob:null,reacts:0,lastMove:-9,sbReady:false,cycl:0,turnKills:0};
+ P.diff=BAL.diff[diff]?diff:(META.lastDiff||'normal');P.slot=SLOT;
  P.weapon=makeWeapon('sword',META.perks.smith?1:0,true);
  const pk=META.perks,act=[];META.runs=(META.runs||0)+1;saveMeta();
  if(pk.boss1){P.pot.hp++;act.push('회복약 +1');}if(pk.slayer){P.permAtk=2;act.push('공격력 +2');}if(pk.ascetic){P.permMp=10;P.mp+=10;act.push('MP +10');}
@@ -316,7 +339,7 @@ function updateUI(){if(!P)return;const st=S();P.hp=Math.min(P.hp,st.maxHp);P.mp=
  {const wi=!dead&&items.find(i=>i.kind==='weapon'&&i.x===P.x&&i.y===P.y),ch=$('wChip');if(wi){ch.style.setProperty('--rc',RAR[wi.w.r].c);ch.innerHTML=`<img src="${wIcon(wi.w.type)}" alt=""><span><b>${esc(wi.w.name)}</b><small>${RAR[wi.w.r].n} · 공격력 ${wi.w.atk}${wi.w.atk>P.weapon.atk?' ▲':''}</small></span><em>${isMobile()?'보기':'보기 G'}</em>`;ch.onclick=()=>{if(!modalOpen)showWeapon(wi);};}ch.classList.toggle('on',!!wi);}
  const ad=!!adjDoor()&&bossState==='closed';$('bDownT').textContent=ad?'문 열기':'내려가기';$('bDown').disabled=!((onSt&&!stairsLocked)||ad)||dead;$('bShoot').disabled=!wt.range;
  {const now=Date.now();if(lastSt)for(const[k]of STATK)if(st[k]>lastSt[k]+1e-9)stFlash[k]=now;lastSt=Object.assign({},st);
- $('stats').innerHTML=[['근접 피해',rng(st.atk*(wt.range?.6:1)),'atk'],['공격력',st.atk,'atk'],['방어력',st.def,'def'],['치명',Math.round(st.crit*100)+'%','crit'],['흡혈',Math.round(st.leech*100)+'%','leech'],['회피',Math.round(st.evade*100)+'%','evade'],['반사',3*u('thorns')],['최고','B'+Math.max(best,floor)]].map(([a,b,k])=>`<span class="${k&&now-(stFlash[k]||0)<2200?'chg':''}">${a} <b>${b}</b></span>`).join('');}
+ $('stats').innerHTML=[['근접 피해',rng(st.atk*(wt.range?.6:1)),'atk'],['공격력',st.atk,'atk'],['방어력',st.def,'def'],['치명',Math.round(st.crit*100)+'%','crit'],['흡혈',Math.round(st.leech*100)+'%','leech'],['회피',Math.round(st.evade*100)+'%','evade'],['반사',3*u('thorns')],['최고','B'+Math.max(bestOf(P.diff||'normal'),floor)]].map(([a,b,k])=>`<span class="${k&&now-(stFlash[k]||0)<2200?'chg':''}">${a} <b>${b}</b></span>`).join('');}
  const ord=['combo','skill','synergy','effect','stat'];const ids=Object.keys(P.ups).sort((a,b)=>ord.indexOf(CARDS[a].c)-ord.indexOf(CARDS[b].c)||CARDS[b].r-CARDS[a].r);
  $('bCount').textContent=ids.length?`${ids.length}종 · ${ids.reduce((a,k)=>a+P.ups[k],0)}장`:'';
  $('build').innerHTML=ids.length?ids.map(id=>{const c=CARDS[id];return`<button class="bchip r${c.r}" data-id="${id}" data-tip="${esc(`<b>${esc(c.n)} ${c.skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b>\n[${RAR[c.r].n} ${CATN[c.c]}] ${esc(c.d(P.ups[id]))}`)}">${glyph(id)}<span>${esc(c.n)}</span><b>${c.skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></button>`;}).join(''):'<p class="none">—</p>';

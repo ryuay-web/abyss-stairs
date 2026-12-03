@@ -32,6 +32,15 @@ window.ABYSS_BAL = {
   dmg: { enemyK: 22, defMul: 0.7 },
   /* 상태이상 */
   status: { shockPer: 0.08, shockPerStorm: 0.01, shockMax: 10, shockMaxPerStorm: 2 },
+  /* 난이도: 슬롯을 만들 때 고르고 그 도전 동안 바꿀 수 없다. 적 체력·공격 배수, 엘리트 확률 배수, 심연석 배수 */
+  diff: {
+    easy:   { n: '쉬움',   hp: 0.75, atk: 0.75, elite: 1.0, stone: 0.5 },
+    normal: { n: '보통',   hp: 1.0,  atk: 1.0,  elite: 1.0, stone: 1.0 },
+    hard:   { n: '어려움', hp: 1.25, atk: 1.25, elite: 1.5, stone: 1.5 }
+  },
+  /* 진행 슬롯 수, 이전 저장(v1) 진행 판 정산: 도달 층 × floorStone */
+  slots: 3,
+  migrate: { floorStone: 1, blessRefund: 100 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

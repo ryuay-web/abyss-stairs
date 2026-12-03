@@ -10,7 +10,7 @@ async def main():
             pg=await b.new_page(viewport=vp,device_scale_factor=d);pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.goto(URL);await pg.wait_for_timeout(500)
             await pg.evaluate("()=>{const G=window.__abyss;G.META.stone=1500;localStorage.setItem('abyss_ui_v1',JSON.stringify({shopView:'map'}));G.META.perks.boss1=1;G.META.perks.deep10=1;G.META.perks.slayer=1;}")
-            await pg.click('.t-mi[data-i="3"]');await pg.wait_for_timeout(500);await pg.click('#shopView [data-v="map"]');await pg.wait_for_timeout(500)
+            await pg.click('.t-mi[data-i="4"]');await pg.wait_for_timeout(500);await pg.click('#shopView [data-v="map"]');await pg.wait_for_timeout(500)
             await pg.screenshot(path=f'/tmp/shop_{t}_0.png')
             # 잠긴 노드 구매 시도 → 불가, 순서대로 구매
             for nid in ['atk','hp','hp','atk','b_fire','b_frost','o_feather','o_pot','card_meteor','reroll']:

@@ -891,3 +891,20 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
  body.nodpad .act{min-height:44px}
 }
 .mpl{font-style:normal}
+
+/* ===== 도전 슬롯 (v11 · 저장 v2) ===== */
+.slots{display:grid;gap:10px;margin:12px 0}
+.slot{border:1px solid var(--line2);background:#120c10;padding:10px 12px;border-radius:4px}
+.slot.full{border-color:#8a6a3a;background:linear-gradient(#1c1216,#120c10)}
+.slot .sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slot .sh b{color:var(--gold);font-size:15px}
+.slot .sb{color:var(--ink);margin:6px 0 2px;font-size:14px}
+.slot .sbtn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.slot .sbtn .btn{flex:1;min-width:84px;min-height:40px}
+.slot .btn.warn{background:#5a1414;border-color:#ff6a5a;color:#ffd6d0}
+.dtag{font-size:12px;padding:2px 8px;border:1px solid var(--line2);color:var(--muted);border-radius:10px}
+.dtag.d-easy{color:#9fe6a0;border-color:#4f8a50}
+.dtag.d-normal{color:#e8d6b0;border-color:#8a6a3a}
+.dtag.d-hard{color:#ff9a8a;border-color:#a33a30}
+.dlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.dlegend b{color:var(--ink);font-weight:600}

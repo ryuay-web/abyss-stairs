@@ -2,13 +2,18 @@
  * js 파일들은 index.html 순서대로 읽히며 최상위 선언을 서로 공유한다 (빌드 단계 없음). */
 /* ================= 상태 ================= */
 
-const META_KEY='abyss_meta_v1';let META={perks:{},found:{},runs:0,stone:0,shop:{},once:{}};try{const m=JSON.parse(localStorage.getItem(META_KEY)||'null');if(m)META=Object.assign(META,m);}catch(e){}
-const fixMeta=()=>{META.stone=META.stone||0;META.shop=META.shop||{};META.once=META.once||{};META.perks=META.perks||{};META.found=META.found||{};};fixMeta();
+/* 메타 저장 v2: abyss_meta_v2. 처음 실행 때 v1(abyss_meta_v1 + abyss_best)을 한 번 옮기고, 이후 v1 키는 읽지 않는다 */
+const META_KEY='abyss_meta_v2';let META={perks:{},found:{},runs:0,stone:0,shop:{},once:{},best:{easy:0,normal:0,hard:0},lastDiff:'normal'};
+try{let m=JSON.parse(localStorage.getItem(META_KEY)||'null');
+ if(!m){const o=JSON.parse(localStorage.getItem('abyss_meta_v1')||'null'),ob=+localStorage.getItem('abyss_best')||0;
+  if(o||ob){m=Object.assign({},o||{});m.best={easy:0,normal:ob,hard:0};m.migV1=Date.now();}}
+ if(m)META=Object.assign(META,m);}catch(e){}
+const fixMeta=()=>{if(typeof META.best!=='object'||!META.best)META.best={easy:0,normal:+META.best||0,hard:0};META.stone=META.stone||0;META.shop=META.shop||{};META.once=META.once||{};META.perks=META.perks||{};META.found=META.found||{};};fixMeta();
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}};
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
 const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
-function gainStone(n,why){if(!P||n<=0)return;const g=Math.max(1,Math.round(n*stoneMul()));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
+function gainStone(n,why){if(!P||n<=0)return;const g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
 function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */
@@ -93,7 +98,9 @@ function floorTrans(){const el=$('fTrans');if(!el)return;el.classList.remove('go
 function awkCut(sc,name,job){const el=$('awkCut');if(!el)return;const art=jobArt(sc,Math.min(4,rt(sc)));el.style.setProperty('--c',SCH[sc].c);
  el.innerHTML=`<div class="ab"></div>${art?`<img src="${art}" alt="">`:emb(sc,'aemb')}<div class="at"><small>${esc(job)}</small><b>${esc(name)}</b></div>`;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}
 const LOG=[];
-let best=0;try{best=+localStorage.getItem('abyss_best')||0;}catch(e){}
+/* 최고 층: 난이도별. bestOf(d) 한 난이도, bestAll() 가장 깊은 기록 */
+const bestOf=d=>(META.best||{})[d]||0,bestAll=()=>Math.max(0,...Object.values(META.best||{}).map(v=>+v||0));
+const DIFF=()=>BAL.diff[(P&&P.diff)||'normal']||BAL.diff.normal;
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
 function S(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}

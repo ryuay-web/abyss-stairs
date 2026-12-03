@@ -1,19 +1,28 @@
 /* 심연의 계단 — 저장·자동 이동·스킬·각성·턴·보스 패턴
  * js 파일들은 index.html 순서대로 읽히며 최상위 선언을 서로 공유한다 (빌드 단계 없음). */
 /* ================= 저장 · 자동 이동 ================= */
-const SAVE_KEY='abyss_save_v1';let curOpen=null,travel=null;
+/* 진행 저장 v2: abyss_save_v2 = {v:2, slots:[{diff, run}|null ×3], last}. 판(run) 형식 v:2
+ * v1(abyss_save_v1) 진행 판은 새 규칙과 맞지 않아 처음 실행 때 도달 층만큼 심연석으로 정산하고 끝낸다 */
+const SAVE_KEY='abyss_save_v2';let curOpen=null,travel=null,SLOT=0;
+function slotsLoad(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(d&&d.v===2&&Array.isArray(d.slots)){while(d.slots.length<BAL.slots)d.slots.push(null);return d;}}catch(e){}return{v:2,slots:Array(BAL.slots).fill(null),last:0};}
+function slotsPut(S){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function slotRun(i){const s=slotsLoad().slots[i];return s&&s.run&&s.run.v===2&&s.run.P?s.run:null;}
+function firstEmptySlot(){const S=slotsLoad();for(let i=0;i<S.slots.length;i++)if(!slotRun(i))return i;return -1;}
+function clearSlot(i){const S=slotsLoad();S.slots[i]=null;slotsPut(S);}
+(function migrateV1(){if(META.v1Run)return;try{const s=localStorage.getItem('abyss_save_v1');const d=s?JSON.parse(s):null;
+ if(d&&d.v===1&&d.P){const g=Math.round((d.floor||1)*BAL.migrate.floorStone);META.stone=(META.stone||0)+g;META.v1Run={f:d.floor,job:d.job||'',stone:g,shown:false};}else META.v1Run={none:1};saveMeta();}catch(e){}})();
 const b64=a=>{let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);};
 const unb64=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
 function saveGame(){if(!P||dead)return;try{
  const strip=e=>Object.assign({},e,{anim:null,lunge:null,flash:0,hitT:0,dx:e.x,dy:e.y,kx:0,ky:0});
  const pend=[...(curOpen?[curOpen]:[]),...pending].filter(p=>typeof p==='string'||(p&&(p.t==='combo'||p.t==='promo'||p.t==='bless'||p.t==='wpick')));
- const d={v:1,job:jobName(),floor,turn,P:Object.assign({},P,{anim:null,dx:P.x,dy:P.y,hurtT:0}),map:b64(map),seen:b64(seen),rooms,props,enemies:enemies.filter(e=>!e.dead).map(strip),items,torches,traps,haz:[...haz],stairs,stairsLocked,tele,bossDoors,bossState,pending:pend,log:LOG.slice(-30),seenFoes:[...seenFoes],t:Date.now()};
- localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
-function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);const d=s?JSON.parse(s):null;return d&&d.v===1&&d.P?d:null;}catch(e){return null;}}
-function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
-function resumeRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle();const d=loadSave();if(!d){startRun();return;}
+ const d={v:2,diff:P.diff||'normal',job:jobName(),floor,turn,P:Object.assign({},P,{anim:null,dx:P.x,dy:P.y,hurtT:0}),map:b64(map),seen:b64(seen),rooms,props,enemies:enemies.filter(e=>!e.dead).map(strip),items,torches,traps,haz:[...haz],stairs,stairsLocked,tele,bossDoors,bossState,pending:pend,log:LOG.slice(-30),seenFoes:[...seenFoes],t:Date.now()};
+ /* 판은 자기 슬롯(P.slot)에만 저장 — 화면에서 다른 슬롯을 고르는 중에도 섞이지 않게 */const k=P.slot??SLOT,S=slotsLoad();S.slots[k]={diff:d.diff,run:d};S.last=k;slotsPut(S);}catch(e){}}
+function loadSave(i=SLOT){return slotRun(i);}
+function clearSave(){clearSlot(P&&P.slot!=null?P.slot:SLOT);}
+function resumeRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle();const d=loadSave();if(!d){startRun(META.lastDiff);return;}
  stopTravel();$('cv').classList.remove('dead');$('modal').classList.remove('on');modalOpen=false;MK={};dead=false;fx=[];parts=[];fts=[];projs=[];banners=[];corpses=[];curOpen=null;
- floor=d.floor;turn=d.turn;P=d.P;map=unb64(d.map);seen=unb64(d.seen);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());
+ floor=d.floor;turn=d.turn;P=d.P;if(!P.diff)P.diff=d.diff||'normal';P.slot=SLOT;map=unb64(d.map);seen=unb64(d.seen);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());
  rooms=d.rooms;props=d.props||[];enemies=d.enemies;items=d.items;torches=d.torches;traps=d.traps;haz=new Map(d.haz);stairs=d.stairs;stairsLocked=d.stairsLocked;tele=d.tele||[];bossDoors=d.bossDoors||[];bossState=d.bossState||'none';
  pending=d.pending||[];LOG.length=0;LOG.push(...(d.log||[]));seenFoes=new Set(d.seenFoes||[]);stairHint=true;
  for(const it of items)if(it.kind==='weapon'&&it.x===P.x&&it.y===P.y&&!it.asked){it.asked=1;pending.push({t:'weapon',it});}

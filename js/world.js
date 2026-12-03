@@ -73,7 +73,7 @@ function genFloor(){
   if(p)traps.push({x:p.x,y:p.y,type,hidden:!(type==='web'||type==='vent'),cd:ri(0,2),hot:false,fx:0});}
  // 적
  const FB=BAL.floor,count=Math.min(FB.foesMax,Math.round((FB.foesBase+floor*FB.foesPerFloor)*(bossF?FB.bossFloorMul:1)));
- for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(BAL.elite.rateMax,(BAL.elite.rateBase+BAL.elite.ratePerFloor*floor)*(P.mark?1.5:1))));}
+ for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(BAL.elite.rateMax*DIFF().elite,(BAL.elite.rateBase+BAL.elite.ratePerFloor*floor)*DIFF().elite*(P.mark?1.5:1))));}
  if(bossF){let p={x:stairs.x,y:stairs.y-2};if(!walk(p.x,p.y))p={x:stairs.x+1,y:stairs.y};enemies.push(makeEnemy('boss',p.x,p.y,false,bossDef(floor)));}
  const put=(kind,n)=>{for(let i=0;i<n;i++){const p=free(pick(rooms));if(p)items.push({x:p.x,y:p.y,kind});}};
  put('hp',ri(1,2));put('mp',ri(0,1));
@@ -83,8 +83,8 @@ function genFloor(){
  computeFOV();
 }
 function pickType(){const list=Object.entries(EN).filter(([k,d])=>d.min<=floor&&k!=='mimic');const ws=list.map(([k,d])=>1+(d.min>=floor-3?2:0)+(d.min>=floor-1?1:0));return list[wpick(ws)][0];}
-function makeEnemy(type,x,y,elite=false,bd=null){const d=bd||EN[type],f=floor-1,C=BAL.curve,hm=1+C.hp[0]*f+C.hp[1]*f*f,am=1+C.atk[0]*f+C.atk[1]*f*f;const hp=Math.round(d.hp*hm*(elite?BAL.elite.hp:1));
- const e={type,name:(elite?'정예 ':'')+d.n,spr:bd?bd.spr:type,x,y,dx:x,dy:y,hp,maxHp:hp,atk:Math.round(d.atk*am*(elite?BAL.elite.atk:1)),def:d.def+Math.floor(floor/BAL.curve.defEvery),xp:Math.round(d.xp*(1+BAL.curve.xpPerFloor*f)*(elite?BAL.elite.xp:1)),range:d.range||0,speed:d.speed||1,erratic:!!d.erratic,fly:!!d.fly,poison:d.poison||0,burn:d.burn||0,chill:d.chill||0,proj:d.proj,ai:d.ai||null,boss:!!bd,kind:bd?bd.kind:null,evo:!!(bd&&bd.evo),revives:bd&&bd.kind==='king'?(bd.evo?2:1):0,desc:d.d,elite,tr:[],
+function makeEnemy(type,x,y,elite=false,bd=null){const d=bd||EN[type],f=floor-1,C=BAL.curve,hm=1+C.hp[0]*f+C.hp[1]*f*f,am=1+C.atk[0]*f+C.atk[1]*f*f;const DF=DIFF(),hp=Math.round(d.hp*hm*(elite?BAL.elite.hp:1)*DF.hp);
+ const e={type,name:(elite?'정예 ':'')+d.n,spr:bd?bd.spr:type,x,y,dx:x,dy:y,hp,maxHp:hp,atk:Math.round(d.atk*am*(elite?BAL.elite.atk:1)*DF.atk),def:d.def+Math.floor(floor/BAL.curve.defEvery),xp:Math.round(d.xp*(1+BAL.curve.xpPerFloor*f)*(elite?BAL.elite.xp:1)),range:d.range||0,speed:d.speed||1,erratic:!!d.erratic,fly:!!d.fly,poison:d.poison||0,burn:d.burn||0,chill:d.chill||0,proj:d.proj,ai:d.ai||null,boss:!!bd,kind:bd?bd.kind:null,evo:!!(bd&&bd.evo),revives:bd&&bd.kind==='king'?(bd.evo?2:1):0,desc:d.d,elite,tr:[],
   st:{burn:0,poison:0,chill:0,bleed:0,shock:0,frozen:0,stun:0,fimm:0,simm:0,pT:0,cT:0},alert:false,dormant:d.ai==='mimic'||d.ai==='statue',flash:0,flashD:0,hitT:0,hitD:0,kx:0,ky:0,lunge:null,anim:null,acc:false,tc:0,dead:false,fuse:0,charge:null,stolen:[]};
  if(d.trait)e.tr.push(d.trait);
  const pool=Object.keys(TR).filter(t=>!e.tr.includes(t)&&!(bd&&(t==='split'||t==='blink'))&&!(e.ai==='mimic'&&t==='blink'));

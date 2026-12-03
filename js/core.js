@@ -77,7 +77,7 @@ function tintC(src,col){const c=mkC(src.width,src.height),g=c.getContext('2d');g
 let PX_ON=false;
 {const A=window.PXA;if(A){const im=new Image();im.onload=()=>{for(const n in A){const[x,y,w,h,su]=A[n],c=mkC(w,h);c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);c.su=su;
   if(n.startsWith('w_')){WSPR[n.slice(2)]=c;continue;}SPR[n]=c;SPRW[n]=tintC(c,'#ffffff');SPRG[n]=tintC(c,'#ffcf5a');SPRR[n]=tintC(c,'#ff4040');}
-  PX_ON=true;for(const k of Object.keys(urlCache)){if(k.startsWith('_'))continue;urlCache['_'+k]=urlCache[k];delete urlCache[k];}try{$('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');}catch(e){}if(P)updateUI();};im.src=(window.ASSET&&window.ASSET['assets/px/atlas.png'])||'assets/px/atlas.png';}}
+  PX_ON=true;for(const k of Object.keys(urlCache)){if(k.startsWith('_'))continue;urlCache['_'+k]=urlCache[k];delete urlCache[k];}try{$('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');}catch(e){}if(typeof P!=='undefined'&&P)updateUI();};im.src=(window.ASSET&&window.ASSET['assets/px/atlas.png'])||'assets/px/atlas.png';}}
 const urlCache={};
 function cURL(c,key,size=48){if(urlCache[key])return urlCache[key];const o=mkC(size,size),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,size,size);try{return urlCache[key]=o.toDataURL();}catch(e){return urlCache['_'+key]||'';}}
 const wIcon=t=>cURL(WSPR[t],'w'+t);const sIcon=t=>cURL(SPR[t],'s'+t);
