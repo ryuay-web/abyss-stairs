@@ -37,7 +37,7 @@ function lawGen(ctx){const L=BAL.law,{free,others,inStart}=ctx;
 const lawHeal=()=>(hasLaw('weakheal')?1-BAL.law.weakheal:1);
 const lawPot=()=>(hasLaw('thirst')?1-BAL.law.thirst:1);
 const lawMpPot=()=>(hasLaw('murky')?1-BAL.law.murky:1)*(hasLaw('thirst')?1-BAL.law.thirst:1);
-const lawFov=()=>(hasLaw('dim')?1:0)+(hasLaw('dark')?2:0);
+const lawFov=()=>(hasLaw('dim')?1:0)+(hasLaw('dark')?2:0)+curseFov();
 /* 저항: 부여량을 절반으로 (홀수는 50% 확률로 올림) */
 const halfN=n=>Math.floor(n/2)+(n%2&&Math.random()<.5?1:0);
 function lawResist(e,k,n){if(hasLaw('iceguard')&&k==='chill')n=halfN(n);

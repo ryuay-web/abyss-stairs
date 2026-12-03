@@ -155,7 +155,7 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
  parts=parts.filter(p=>{if(p.delay>0){p.delay-=dt;return true;}p.life-=dt;return p.life>0;});
  for(const p of parts){if(p.delay>0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy=p.vy*.9+dt*1.2;ctx.globalAlpha=Math.min(1,p.life*3);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x*TILE-camX-K/2),Math.round(p.y*TILE-camY-K/2),K,K);}ctx.globalAlpha=1;
  for(const tc of torches)if(seen[idx(tc.x,tc.y)])lights.push({x:tc.x+.5,y:tc.y+.7,r:3.4+.12*Math.sin(T*2.2+tc.seed),a:.95,col:th.lt});
- for(const it of items)if(it.kind==='weapon'&&it.w.r>=1&&vis[idx(it.x,it.y)])lights.push({x:it.x+.5,y:it.y+.5,r:1.4,a:.7,col:WRAR[it.w.r].c});
+ for(const it of items)if(it.kind==='weapon'&&it.w.r>=1&&vis[idx(it.x,it.y)])lights.push({x:it.x+.5,y:it.y+.5,r:1.4,a:.7,col:it.w.cHid?'#8a2030':WRAR[it.w.r].c});
  for(const it of items)if(it.kind==='egg'&&it.egg==='candle'&&vis[idx(it.x,it.y)])lights.push({x:it.x+.35,y:it.y+.25,r:1.4,a:.5+.12*Math.sin(performance.now()/170),col:'#ffb040'});
  for(const it of items)if(it.kind==='shrine'&&vis[idx(it.x,it.y)])lights.push({x:it.x+.5,y:it.y+.3,r:1.8,a:.6+.15*Math.sin(performance.now()/400),col:'#a6e6ff'});
  if(seen[idx(stairs.x,stairs.y)])lights.push({x:stairs.x+.5,y:stairs.y+.5,r:1.6,a:.6,col:stairsLocked?'#ff4a5a':'#c4b4ff'});
@@ -206,7 +206,7 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
  if(hasR('abysseye'))for(const e of enemies)if(!e.dead&&e.dormant&&seen[idx(e.x,e.y)]){ctx.fillStyle='#8a4a60';ctx.fillRect(mx+e.x*ms,my+e.y*ms,ms,ms);}
  for(const t of traps)if((!t.hidden||hasR('abysseye'))&&seen[idx(t.x,t.y)]){ctx.fillStyle='#ff8a3a';ctx.fillRect(mx+t.x*ms,my+t.y*ms,ms,ms);}
  if(seen[idx(stairs.x,stairs.y)]){ctx.fillStyle=stairsLocked?'#ff4a5a':'#f2c14e';ctx.fillRect(mx+stairs.x*ms-ms/2,my+stairs.y*ms-ms/2,ms*2,ms*2);}
- for(const it of items)if(it.kind==='weapon'&&seen[idx(it.x,it.y)]){ctx.fillStyle=WRAR[it.w.r].c;ctx.fillRect(mx+it.x*ms,my+it.y*ms,ms,ms);}
+ for(const it of items)if(it.kind==='weapon'&&seen[idx(it.x,it.y)]){ctx.fillStyle=it.w.cHid?'#8a2030':WRAR[it.w.r].c;ctx.fillRect(mx+it.x*ms,my+it.y*ms,ms,ms);}
  for(const m of (P.eliteMarks||[])){ctx.globalAlpha=.55+.45*Math.sin(T*4);ctx.fillStyle='#ffb040';ctx.fillRect(mx+m.x*ms-ms/2,my+m.y*ms-ms/2,ms*2,ms*2);ctx.globalAlpha=1;}
  for(const e of ents)if(!e.dormant){ctx.fillStyle=e.boss?'#ff2a2a':'#e5484d';ctx.fillRect(mx+e.x*ms,my+e.y*ms,ms,ms);}
  ctx.fillStyle='#fff';ctx.fillRect(mx+P.x*ms-ms/2,my+P.y*ms-ms/2,ms*2,ms*2);}

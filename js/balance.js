@@ -97,6 +97,14 @@ window.ABYSS_BAL = {
   hid: { unlock: { void: 25, chaos: 5, plague: 20, judge: 4, magma: 20, tempest: 20 },
          dot: 0.08, judgeDmg: 0.08, magmaBurn: 0.10, magmaFire: 0.08, tempMove: 0.08, tempEvd: 0.02,
          sinMax: 5, sinTake: 0.03, rotT: 4, rotDmg: [4, 2], fireT: 2, lane: 4, weaponMul: 0.30 },
+  /* 저주: 무기 생성 시 확률(rate, from층부터) · 저주받은 층 lawRate · 저주 층 전부(효과 ×cursefl). 정화의 샘 B6~ 층마다 spring. 저주 무기로 보스 처치 시 심연석 stone */
+  curse: { from: 4, rate: 0.08, lawRate: 0.30, cursefl: 1.5, spring: 0.15, springFrom: 6, stone: 5, pure: 0.5,
+           hunger: [0.30, 0.25], thirst: [0.25], price: [0.15, 1], noise: [0.30], greed: [0.50, 0.15], forget: [0.30],
+           unluck: [1.5, 2], blind: [0.5, 2], bleedc: [0.05, 3], silence: [0.20, 0.40], coldblood: [1, 0.25] },
+  /* 보관함: 전설·신화 기본 base칸, 칸마다 slotCost×n 심연석(100·200·300…). 계승 무기 카드 +heirCards. 꺼내 들고 시작하면 심연석 ×tax */
+  stash: { base: 10, slotCost: 100, heirCards: 2, tax: 0.8 },
+  /* 8단계 상점: 가호 환급, 인도서 */
+  shop: { blessRefund: 100, guideW: 1.5, guideTo: 5 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   dtype: {
     leech: ['melee', 'shot'],

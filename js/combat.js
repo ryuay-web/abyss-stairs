@@ -17,7 +17,7 @@ function hitEnemy(e,raw,o={}){
  if(!e||e.dead)return 0;
  if(e.ai==='phase'&&o.melee&&Math.random()<.3){ft(e.x,e.y,'회피','#c9c2d6');return 0;}
  if(o.melee&&u('execute')&&!e.boss&&e.hp<=e.maxHp*(.08+.04*u('execute'))){ft(e.x,e.y,'처형','#ff3b3b',true);sfx('crit');burst(e.x,e.y,'#ff3b3b',14);return dmgEnemy(e,e.hp,'#ff3b3b',true);}
- let m=relicDmg(e)*hidDmg(e,o),crit=false;
+ let m=relicDmg(e)*hidDmg(e,o)*curseDmg(),crit=false;
  if(riderExecute(e,o))return e.hp;
  if(o.canCrit&&Math.random()<S().crit+(o.critAdd||0)+riderCrit(e)+hidCrit(e)){crit=true;m*=S().critM;}
  if(e.st.shock)m*=1+(BAL.status.shockPer+BAL.status.shockPerStorm*rt('storm'))*(hasM('storm')?1.5:1)*Math.min(e.st.shock,BAL.status.shockMax+BAL.status.shockMaxPerStorm*rt('storm'));
@@ -63,7 +63,7 @@ function killBody(e){
  if(hasTr(e,'split')&&!e.isSplit){for(let i=0;i<2;i++){const m=spawnNear(e.type,e.x,e.y,{isSplit:true,summoned:true});if(m){m.hp=m.maxHp=Math.max(4,Math.round(e.maxHp*.35));m.tr=e.tr.filter(t=>t!=='split');m.name=e.name.replace('정예 ','')+' 조각';m.xp=Math.round(e.xp*.25);m.summoned=false;m.noDrop=true;}}log(`${e.name}이(가) 둘로 갈라졌다`,'warn');}
  if(e.stolen.length){for(const k of e.stolen)P.pot[k]++;log(`도둑에게서 물약 ${e.stolen.length}개를 되찾았다`,'good');}
  if(!summoned)gainXP(e.xp*(e.elite&&hasR('horn')?BAL.relic.hornXp:1));
- if(e.boss&&!summoned)pending.push({t:'relic'});else if(e.elite&&!summoned)relicDrop('elite');
+ if(e.boss&&!summoned){pending.push({t:'relic'});curseOnBoss();heirCheck();}else if(e.elite&&!summoned)relicDrop('elite');
  if(e.boss){slowMo=.5;fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
  else if(e.ai==='mimic'){items.push({x:e.x,y:e.y,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
@@ -73,8 +73,8 @@ function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
 function gainXP(x){const kh=KILLH;KILLH=0;try{return gainXP0(x);}finally{KILLH=kh;}}
-function gainXP0(x){x=Math.round(x*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
-function healP(n,show=true){if(KILLH&&hasLaw('nokillheal'))return 0;n=Math.round(n*(1+.1*rt('light'))*lawHeal());const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
+function gainXP0(x){x=Math.round(x*curseXp()*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
+function healP(n,show=true){if(KILLH&&hasLaw('nokillheal'))return 0;n=Math.round(n*(1+.1*rt('light'))*lawHeal()*curseHeal());const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;
  if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade-(hasLaw('heavy')?BAL.law.heavyEvade:0)){lastDodge=true;ft(P.x,P.y,'회피','#9ff0d0');hidOnEvade(src);if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
@@ -83,7 +83,7 @@ function hurtPlayer(d,src,cause){
  /* 이스터에그 축복: 마지막 촛불(다음 피해 절반) · 따뜻한 망토(층 첫 함정·지형 피해 절반) */
  if(P.eggCut){d*=1-BAL.egg.bless.candle;P.eggCut=0;ft(P.x,P.y,'촛불','#ffd36a');}else if(P.envCut&&!src&&cause!=='가시 반사'){d*=1-BAL.egg.bless.cloak;P.envCut=0;ft(P.x,P.y,'망토','#ffb08a');}
  if(hasLaw('pressure'))d*=1+BAL.law.pressure;
- d=relicHurt(d,src,cause);if(d<=0)return 0;
+ d=relicHurt(d,src,cause);if(d<=0)return 0;d*=curseTaken();
  let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
  if(P.shield>0){const a=Math.min(P.shield,dmg);P.shield-=a;dmg-=a;if(a)ft(P.x,P.y,'막음 '+a,'#7cc7ff');}
  if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
@@ -129,7 +129,7 @@ function tryMove(ox,oy){if(!canAct())return;if(ox)P.face=ox;P.fdir=[ox,oy];const
  /* 사슬추: 사이가 비어 있으면 2칸(전환 효과 3칸) 앞의 적을 치고 1칸 끌어옴 */
  {const wt=WT[P.weapon.type];if(wt.reach&&walk(nx,ny)){const sb=P.swapBuff===P.weapon.type?BAL.swap.reach[P.weapon.type]||0:0;for(let r=2;r<=wt.reach+sb;r++){const tx=P.x+ox*r,ty=P.y+oy*r;if(!walk(tx,ty))break;const t=enemyAt(tx,ty);if(t){if(t.dormant)break;const S2=takeSwap(P.weapon.type);playerMelee(t,ox,oy,S2||{crit:0,dmg:0});if(!t.dead){const px=t.x-ox,py=t.y-oy;if(walk(px,py)&&!enemyAt(px,py)&&!(px===P.x&&py===P.y)){t.x=px;t.y=py;}}endTurn();return;}}}}
  {const dr=bossDoors.find(d=>d.x===nx&&d.y===ny);if(dr&&map[idx(nx,ny)]===2){if(bossState==='closed'){log(isMobile()?'거대한 문이 앞을 막고 있다. 「문 열기」를 누르세요':'거대한 문이 앞을 막고 있다. Enter로 연다','floor');ft(nx,ny,'Enter','#f7d98e');}else log('문이 봉인되어 있다. 보스를 쓰러뜨려야 열린다','dim');return;}}
- if(!walk(nx,ny))return;const ox0=P.x,oy0=P.y;P.x=nx;P.y=ny;P.lastMove=turn;hidOnMove(ox0,oy0);if(P.trapSense)for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=1&&Math.random()<.25){t.hidden=false;ft(t.x,t.y,'함정!','#ffd23a');}if(hj('stormblade'))for(const t of near(P.x,P.y,1))if(!t.dormant&&Math.random()<.3){addFx({type:'bolt',x:t.x,y:t.y,life:.3});sfx('zap');hitEnemy(t,S().atk*.5,{pierce:true,silent:true});addSt(t,'shock',2);}if(P.pst.bleed>0)hurtRaw(P.pst.bleed,'#ff4d6a','출혈');pickup();if(!dead)playerEnter();endTurn();}
+ if(!walk(nx,ny))return;const ox0=P.x,oy0=P.y;P.x=nx;P.y=ny;P.lastMove=turn;hidOnMove(ox0,oy0);if(P.trapSense&&trapSenseOK())for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=1&&Math.random()<.25){t.hidden=false;ft(t.x,t.y,'함정!','#ffd23a');}if(hj('stormblade'))for(const t of near(P.x,P.y,1))if(!t.dormant&&Math.random()<.3){addFx({type:'bolt',x:t.x,y:t.y,life:.3});sfx('zap');hitEnemy(t,S().atk*.5,{pierce:true,silent:true});addSt(t,'shock',2);}if(P.pst.bleed>0)hurtRaw(P.pst.bleed,'#ff4d6a','출혈');pickup();if(!dead)playerEnter();endTurn();}
 /* ===== 무기 슬롯 (3단계): 근접 칸 wM + 원거리 칸 wR, 들고 있는 칸 wAct ===== */
 const wSlotOf=w=>wCls(w.type)==='ranged'?'wR':'wM';
 function setActive(k){if(!P[k])return;P.wAct=k;P.weapon=P[k];}
@@ -190,6 +190,7 @@ function pickup(){for(const it of items.filter(i=>i.x===P.x&&i.y===P.y)){
    if(k==='heal')healP(Math.round(st.maxHp*E.heal));else if(k==='mp'){P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*E.mp));ft(P.x,P.y,'MP','#6aa3ff');}else addShield(Math.round(st.maxHp*E.shield));
    log(`작은 제단 — ${(CT.SHRINE||{})[k]||'축복'}`,'gold');metaFind('egg_shrine');}
   else if(it.kind==='egg'){eggTake(it);}
+  else if(it.kind==='spring'){if(!springUse(it))items.push(it);}
   else if(it.kind==='memo'){metaFind('memo_'+it.bk);pending.push({t:'note',memo:it.bk});}
   else if(it.kind==='grave'){const G=BAL.egg.grave,g=it.g||{};metaFind('egg_grave');let got;if(Math.random()<G.potion){P.pot.hp++;got='회복약 1개';}else{gainStone(G.stone,'egg');got=`심연석 ${G.stone}`;}
    pending.push({t:'note',grave:g,got});}

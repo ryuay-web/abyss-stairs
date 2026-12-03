@@ -83,7 +83,7 @@ search:["..kkk....",".kcccK...","kcwccck..","kcccccK..","kcccccK..",".kcccKk..",
 stair:["kkkkkkkkk","kgggggggk","kKGGGGGGk","kKKgggggk","kKKKGGGGk","kKKKKgggk","kKKKKKGGk","kkkkkkkkk"]
 };
 function mkS(rows,fill,w=16){const h=rows.length,c=mkC(w,Math.max(h,w)),g=c.getContext('2d');rows.forEach((r,y)=>{r=r.padEnd(w,'.').slice(0,w);[...r].forEach((ch,x)=>{if(ch==='.')return;const col=fill||PAL[ch];if(col){g.fillStyle=col;g.fillRect(x,y,1,1);}});});return c;}
-SRC.npcM=recol(SRC.npcG,{G:'V',g:'v',K:'R'});
+SRC.npcM=recol(SRC.npcG,{G:'V',g:'v',K:'R'});SRC.spring=recol(SRC.well,{b:'c',B:'b',N:'G',n:'g'});
 const SPR={},SPRW={},SPRG={},SPRR={},WSPR={};
 for(const k in SRC){SPR[k]=mkS(SRC[k]);SPRW[k]=mkS(SRC[k],'#ffffff');SPRG[k]=mkS(SRC[k],'#ffcf5a');SPRR[k]=mkS(SRC[k],'#ff4040');}
 for(const k in WSRC)WSPR[k]=mkS(WSRC[k]);

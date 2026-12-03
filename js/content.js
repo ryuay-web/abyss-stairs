@@ -148,41 +148,42 @@ window.ABYSS_CONTENT = {
   BOSS_P2_ART: [],
 
   /* ===== 상점 (심연석) =====
-   * cat: stat 능력치 / eff 효과 / bless 가호 / once 1회성 / card 비전서(상점 해금 카드)
+   * cat: stat 능력치 / eff 효과 / guide 인도서(1회성, 계열 카드 등장 +50% B1~5 · 시작 선택지 1장 보장) / once 1회성 / card 비전서(상점 해금 카드)
+   * 가호(bless)는 폐지 — 산 가호는 개당 심연석 100 환급(build.js fixMeta)
    * cost: 단계별 가격 배열(max = 길이). req: 앞 노드 id (1단계 이상 보유 시 열림)
    * once 항목은 구매할 때마다 1개씩 쌓이고, 다음 도전 시작 때 1개 소모 */
   STONE: { floor: 1, elite: 2, boss: 10, bossEvo: 20, perk: 15 },
   SHOP: [
-    { id: 'hp',   cat: 'stat', n: '생명력',   ic: '♥', cost: [30, 60, 100], d: '최대 HP +4 / 단계' },
-    { id: 'atk',  cat: 'stat', n: '공격',     ic: '⚔', cost: [50, 110], req: 'hp', d: '시작 공격력 +1 / 단계' },
-    { id: 'def',  cat: 'stat', n: '방어',     ic: '⛨', cost: [50, 110], req: 'hp', d: '방어력 +1 / 단계' },
+    { id: 'hp',   cat: 'stat', n: '생명력',   ic: '♥', cost: [30, 60, 100, 150, 210, 280], d: '최대 HP +4 / 단계' },
+    { id: 'atk',  cat: 'stat', n: '공격',     ic: '⚔', cost: [50, 110, 180, 260], req: 'hp', d: '시작 공격력 +1 / 단계' },
+    { id: 'def',  cat: 'stat', n: '방어',     ic: '⛨', cost: [50, 110, 180], req: 'hp', d: '방어력 +1 / 단계' },
     { id: 'mp',   cat: 'stat', n: '마나',     ic: '✧', cost: [40, 90], d: '최대 MP +5 / 단계' },
     { id: 'crit', cat: 'stat', n: '급소',     ic: '✶', cost: [70, 150], req: 'atk', d: '치명타 확률 +2%p / 단계' },
     { id: 'evd',  cat: 'stat', n: '민첩',     ic: '➶', cost: [70, 150], req: 'def', d: '회피 +2%p / 단계' },
     { id: 'reroll', cat: 'eff', n: '다시 뽑기', ic: '↻', cost: [60, 140], d: '카드 선택지를 다시 뽑기 1회 / 단계 (매 도전)' },
-    { id: 'chest',  cat: 'eff', n: '상자 행운', ic: '✦', cost: [80], req: 'reroll', d: '보물상자 카드의 희귀 이상 등장 확률 증가' },
     { id: 'trap',   cat: 'eff', n: '함정 감지', ic: '◎', cost: [50], d: '이동할 때 주변 숨은 함정을 25% 확률로 발견' },
     { id: 'potion', cat: 'eff', n: '물약 숙련', ic: '⚗', cost: [70], req: 'trap', d: '회복약 회복량 40% → 50%' },
     { id: 'wpick',  cat: 'eff', n: '무기고',   ic: '⚒', cost: [150], req: 'reroll', d: '도전 시작 때 무기 종류 선택' },
     { id: 'stone',  cat: 'eff', n: '심연석 감각', ic: '◆', cost: [120, 240], d: '심연석 획득 +10% / 단계' },
     { id: 'xp',     cat: 'eff', n: '깨달음',   ic: '✺', cost: [80, 160], req: 'stone', d: '경험치 +5% / 단계' },
-    { id: 'b_fire',   cat: 'bless', s: 'fire',   card: 'ember',   cost: [100] },
-    { id: 'b_frost',  cat: 'bless', s: 'frost',  card: 'frost',   cost: [100] },
-    { id: 'b_storm',  cat: 'bless', s: 'storm',  card: 'static',  cost: [100] },
-    { id: 'b_venom',  cat: 'bless', s: 'venom',  card: 'venom',   cost: [100] },
-    { id: 'b_blood',  cat: 'bless', s: 'blood',  card: 'serrate', cost: [100] },
-    { id: 'b_steel',  cat: 'bless', s: 'steel',  card: 'atk',     cost: [100] },
-    { id: 'b_shadow', cat: 'bless', s: 'shadow', card: 'crit',    cost: [100] },
-    { id: 'b_ward',   cat: 'bless', s: 'ward',   card: 'def',     cost: [100] },
-    { id: 'b_arcane', cat: 'bless', s: 'arcane', card: 'mind',    cost: [100] },
-    { id: 'b_light',  cat: 'bless', s: 'light',  card: 'vit',     cost: [100] },
-    { id: 'b_earth',  cat: 'bless', s: 'earth',  card: 'stone',   cost: [100] },
-    { id: 'b_wind',   cat: 'bless', s: 'wind',   card: 'evade',   cost: [100] },
+    { id: 'g_fire', cat: 'guide', s: 'fire', cost: [30] },
+    { id: 'g_frost', cat: 'guide', s: 'frost', cost: [30] },
+    { id: 'g_storm', cat: 'guide', s: 'storm', cost: [30] },
+    { id: 'g_earth', cat: 'guide', s: 'earth', cost: [30] },
+    { id: 'g_wind', cat: 'guide', s: 'wind', cost: [30] },
+    { id: 'g_steel', cat: 'guide', s: 'steel', cost: [30] },
+    { id: 'g_venom', cat: 'guide', s: 'venom', cost: [30] },
+    { id: 'g_blood', cat: 'guide', s: 'blood', cost: [30] },
+    { id: 'g_shadow', cat: 'guide', s: 'shadow', cost: [30] },
+    { id: 'g_light', cat: 'guide', s: 'light', cost: [30] },
+    { id: 'g_arcane', cat: 'guide', s: 'arcane', cost: [30] },
+    { id: 'g_ward', cat: 'guide', s: 'ward', cost: [30] },
     { id: 'o_pot',     cat: 'once', n: '축복 물약',     ic: '⚱', cost: [25], d: '다음 도전 시작 회복약 +2' },
     { id: 'o_dice',    cat: 'once', n: '행운의 주사위', ic: '✧', cost: [40], d: '다음 도전 첫 레벨업 선택지에 전설 카드 1장 보장' },
     { id: 'o_map',     cat: 'once', n: '심연 지도',     ic: '⌖', cost: [30], d: '다음 도전 B1~B5 지도 전체 공개' },
     { id: 'o_feather', cat: 'once', n: '부활 깃털',     ic: '❦', cost: [60], d: '다음 도전에서 한 번 HP 30%로 부활' },
-    { id: 'o_mark',    cat: 'once', n: '사냥꾼의 표식', ic: '⌘', cost: [35], d: '다음 도전 엘리트 출현 +50%, 엘리트 심연석 ×2' }
+    { id: 'o_mark',    cat: 'once', n: '사냥꾼의 표식', ic: '⌘', cost: [35], d: '다음 도전 엘리트 출현 +50%, 엘리트 심연석 ×2' },
+    { id: 'o_chest',   cat: 'once', n: '상자 행운',     ic: '✦', cost: [40], d: '다음 도전 보물상자 카드의 희귀 이상 등장 확률 증가' }
   ],
   /* 비전서: 구매해야 카드 선택지에 등장하는 카드 */
   SHOP_CARDS: [
@@ -257,7 +258,31 @@ window.ABYSS_CONTENT = {
     dice:     { t: 3, g: '骰', n: '쌍둥이 주사위', d: '카드 선택지 +1 · 대가: 다시 뽑기 불가' },
     scale:    { t: 3, g: '秤', n: '황금 저울', d: '심연석 +40% · 대가: 적 체력 +15%' },
     earth:    { t: 3, g: '岩', n: '굳은 대지', d: '적 빙결·기절 면역 1걸음 짧게 (최소 2) · 대가: 받는 피해 +10%' },
-    abyssh:   { t: 3, g: '淵', n: '심연의 심장', d: '스킬 피해 +25% · 대가: 층 진입 MP 회복 없음' }
+    abyssh:   { t: 3, g: '淵', n: '심연의 심장', d: '스킬 피해 +25% · 대가: 층 진입 MP 회복 없음' },
+    sealchain:{ t: 2, g: '鎖', n: '봉인 사슬', d: '저주 효과 절반 (장점 유지), 층 법칙 「저주받은 층」 무효' },
+    abysspact:{ t: 3, g: '約', n: '심연과의 계약', d: '저주 효과 무효 (장점 유지) · 대가: 층 진입 HP 회복 없음' }
+  },
+  /* 저주 (8단계): 저주 무기에 하나. 장점 + 저주 효과. 줍기 전에는 정체 불명, 장착하면 드러남. 정화의 샘에서 저주만 지우고 장점은 절반 */
+  CURSES: {
+    hunger:   { n: '굶주림',   up: '공격력 +30%',             dn: '최대 HP -25%' },
+    thirst:   { n: '갈증',     up: '주는 피해 +25%',          dn: '회복약 사용 불가' },
+    price:    { n: '피의 대가', up: '치명 +15%p',              dn: '전투 중 걸음마다 HP -1' },
+    bind:     { n: '속박',     up: '무기 등급 +1단계',        dn: '다음 보스 처치 전까지 이 칸 무기 교체 불가' },
+    noise:    { n: '소음',     up: '경험치 +30%',             dn: '층에 잠든 적이 없음' },
+    greed:    { n: '탐욕',     up: '심연석 +50%',             dn: '받는 피해 +15%' },
+    forget:   { n: '망각',     up: '스킬 피해 +30%',          dn: '층 진입 시 MP 0' },
+    unluck:   { n: '불운',     up: '옵션 수치 ×1.5',          dn: '층마다 함정 +2, 함정 감지 불가' },
+    blind:    { n: '맹목',     up: '치명 피해 +0.5배',        dn: '시야 -2' },
+    bleedc:   { n: '피 흘림',  up: '흡혈 +5%p (상한 안)',     dn: '층 진입 시 출혈 3' },
+    silence:  { n: '침묵',     up: '공격력 +20%',             dn: '스킬 MP +40%' },
+    coldblood:{ n: '냉혈',     up: '원소 상태 부여 +1',       dn: '모든 회복 -25%' }
+  },
+  /* 계승 무기 (8단계): 주 계열 III 이상으로 보스 처치 → 보관함에 새겨짐. 들면 그 계열 카드 +2장 취급(빌드에 없으면 +1) */
+  HEIRS: {
+    fire: { n: '잿불 검', type: 'sword' },      frost: { n: '서리송곳 창', type: 'spear' },   storm: { n: '전류 단검', type: 'dagger' },
+    earth: { n: '바위 망치', type: 'hammer' },  wind: { n: '바람깃 활', type: 'bow' },        steel: { n: '강철 대도끼', type: 'axe' },
+    venom: { n: '독니 단검', type: 'dagger' },  blood: { n: '혈흔 도끼', type: 'axe' },       shadow: { n: '그림자 비수', type: 'dagger' },
+    light: { n: '새벽 지팡이', type: 'staff' }, arcane: { n: '마나 결정 지팡이', type: 'staff' }, ward: { n: '맹세의 망치', type: 'hammer' }
   },
   /* 층 법칙 (수치는 balance.js BAL.law). later: 아직 없는 시스템이 필요해 나오지 않음 */
   LAWS: {
@@ -283,13 +308,13 @@ window.ABYSS_CONTENT = {
     immune:    { n: '면역의 땅', g: '免', d: '적 기절·빙결 면역 +2걸음' },
     nokillheal:{ n: '피의 대가', g: '血', d: '처치로 얻는 회복 없음' },
     hunter:    { n: '추적자', g: '追', d: '깨어 있는 정예 하나가 처음부터 쫓아온다' },
-    cursedfl:  { n: '저주받은 층', g: '呪', d: '이 층에서 주운 무기 30% 저주', later: true },
+    cursedfl:  { n: '저주받은 층', g: '呪', d: '이 층에서 나온 무기 30% 저주' },
     pressure:  { n: '심연의 압력', g: '壓', d: '받는 피해 +15%' },
     oblivion:  { n: '망각', g: '忘', d: '층 진입 시 스킬 대기 전부 최대' },
     mirror:    { n: '거울 군단', g: '鏡', d: '정예에게 내 원소 상태 절반' },
     broken:    { n: '끊긴 공명', g: '斷', d: '공명 단계 -1 (최소 I)' },
     thirst:    { n: '목마름', g: '枯', d: '회복약·마나약 효과 -40%' },
-    cursefl:   { n: '저주 층', g: '詛', d: '모든 무기 저주, 저주 효과 ×1.5', later: true }
+    cursefl:   { n: '저주 층', g: '詛', d: '이 층에서 나온 무기 모두 저주, 저주 효과 ×1.5' }
   },
   /* 이스터에그 2차: 작은 축복 · 특수 NPC (도움을 주고 사라짐) */
   EGG: {
@@ -301,6 +326,7 @@ window.ABYSS_CONTENT = {
     cloak:  { n: '따뜻한 망토', t: '버려진 배낭 속 망토에 아직 온기가 남아 있다.', got: '다음 층 첫 함정·지형 피해 절반' },
     guide:  { n: '눈먼 안내자', npc: true, t: '“계단은 보이지 않아도 들리는 법이지.”', got: '계단 위치를 알려 주고 사라졌다' },
     monk:   { n: '망자의 수도사', npc: true, t: '“기도는 살아 있는 자의 것이야.”', got: '상처를 돌봐 주고 사라졌다' },
+    spring: { n: '정화의 샘', t: '맑은 물이 고여 있다. 손을 담그자 무기에 얽힌 것이 풀려 나간다.', got: '저주 해제 (장점은 절반 남음)' },
     child:  { n: '계단의 아이', npc: true, t: '“아래에서 누가 네 이름을 부르고 있어.”', got: '다음 층 정예 위치를 미리 알게 된다' }
   },
   /* 보스 공략 메모: 다음 보스의 실제 패턴에 맞춰 나옴 (kind 기준) */

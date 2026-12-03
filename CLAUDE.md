@@ -2,7 +2,7 @@
 
 ## 프로젝트
 - 턴제 픽셀 로그라이크 「심연의 계단」. 빌드 단계 없이 `index.html`을 그대로 GitHub Pages로 배포한다.
-- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `relics`(유물) · `cards` · `hidden`(히든 6) · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
+- 게임 코드는 기능별 파일로 나뉜다: `core` · `data` · `build` · `fx` · `world` · `combat` · `run` · `telegraph`(공격 예고) · `elements`(원소·속성 조합) · `laws`(5층 구간·층 법칙) · `ambient`(배경 모션) · `relics`(유물) · `cards` · `hidden`(히든 6) · `curses`(저주·보관함·계승) · `ui` · `render` · `input` (`js/*.js`). `index.html`의 순서대로 읽히고 최상위 선언을 서로 공유한다. 빌드 단계 없음. 새 파일을 만들면 `index.html`에 순서를 지켜 추가한다.
 - 수치는 `js/balance.js`의 `window.ABYSS_BAL`(코드에서 `BAL`). 숫자를 코드에 새로 박지 말고 여기에 둔다. 이름·설명 같은 기획 데이터는 `js/content.js`의 `window.ABYSS_CONTENT`.
 - 피해는 유형으로 구분한다(`DT`: melee·shot·spell·dot·proc·reflect·env·cost). 흡혈은 melee·shot만, HP 비용은 피격 효과를 일으키지 않는다.
 - 모든 화면 문구는 한국어. 기획 문서는 미사여구 없이 수치·조건 위주로 쓴다.
@@ -26,7 +26,7 @@
 
 ## 저장 데이터 (localStorage)
 - `abyss_save_v2` 진행 슬롯 3개 `{v:2, slots:[{diff, run}|null], last}` — 판은 자기 슬롯(`P.slot`)에만 저장.
-- `abyss_meta_v2` 특전·도감·심연석(`stone`)·상점(`shop`)·1회성(`once`)·난이도별 최고 층(`best`)·최근 난이도(`lastDiff`). 슬롯끼리 공유.
+- `abyss_meta_v2` 특전·도감·심연석(`stone`)·상점(`shop`)·1회성(`once`, 인도서 포함)·보관함(`stash`: vault·heir·cap)·난이도별 최고 층(`best`)·최근 난이도(`lastDiff`). 슬롯끼리 공유.
 - v1 키(`abyss_meta_v1`·`abyss_best`·`abyss_save_v1`)는 첫 실행 때 한 번만 옮기고(진행 판은 도달 층만큼 심연석 정산) 이후 읽지 않는다.
 - 저장 구조를 바꾸면 키 버전을 올리고 이전 키는 무시한다.
 - 기록 코드는 `ABYSS2.`(메타 + 슬롯). 다른 기기의 `ABYSS1.` 코드도 계속 읽는다(진행 판은 심연석 정산). 구조를 또 바꾸면 `ABYSS3.`으로 올리고 이전 읽기를 유지한다. 검증: `python3 tools/test_transfer.py`, `python3 tools/test_slots.py`.

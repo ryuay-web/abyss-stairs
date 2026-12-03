@@ -14,8 +14,8 @@ function wTierRoll(bonus=0,allowMyth=false){const D=BAL.wdrop,band=D.bands[Math.
  for(let i=0;i<L;i++){band[0]=Math.max(5,band[0]-D.luckShift);band[2]+=D.luckShift*.6;band[3]+=D.luckShift*.4;}
  return Math.min(allowMyth?5:4,wpick(band)+bonus);}
 function randWeapon(bonus=0,allowMyth=false){const ks=Object.keys(WT),rg=ks.filter(k=>wCls(k)==='ranged'),ml=ks.filter(k=>wCls(k)==='melee');
- return makeWeapon(pick(Math.random()<BAL.wdrop.rangedShare?rg:ml),wTierRoll(bonus,allowMyth));}
-function wLines(w){return[`공격력 +${w.atk}`,WT[w.type].d,...w.aff.map(a=>AFX[a.id].d(a.v)),...(w.spec?[SPEC[w.spec]]:[]),...(w.spec2?[SPEC[w.spec2]]:[])];}
+ const w=makeWeapon(pick(Math.random()<BAL.wdrop.rangedShare?rg:ml),wTierRoll(bonus,allowMyth));const c=curseRoll();if(c)curseApply(w,c);return w;}
+function wLines(w){if(w.curse&&w.cHid)return['정체를 알 수 없는 무기 — 장착하면 드러난다','저주가 깃들어 있다'];return[...(w.curse?[curseLine(w)]:[]),`공격력 +${w.atk}`,WT[w.type].d,...w.aff.map(a=>AFX[a.id].d(a.v)),...(w.spec?[SPEC[w.spec]]:[]),...(w.spec2?[SPEC[w.spec2]]:[])];}
 function dropWeapon(x,y,bonus,allowMyth=false){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!items.some(i=>i.x===nx&&i.y===ny)&&!(nx===stairs.x&&ny===stairs.y)&&!trapAt(nx,ny)){items.push({x:nx,y:ny,kind:'weapon',w:randWeapon(bonus,allowMyth)});return;}}}
 
 /* ================= 던전 ================= */
@@ -82,7 +82,7 @@ function genFloor(){
  // 적
  const FB=BAL.floor,count=Math.min(FB.foesMax,Math.round((FB.foesBase+floor*FB.foesPerFloor)*(bossF?FB.bossFloorMul:1)));
  for(let i=0;i<count;i++){const p=free(pick(others));if(!p||Math.abs(p.x-P.x)+Math.abs(p.y-P.y)<6)continue;enemies.push(makeEnemy(pickType(),p.x,p.y,floor>=2&&Math.random()<Math.min(BAL.elite.rateMax*DIFF().elite,(BAL.elite.rateBase+BAL.elite.ratePerFloor*floor)*DIFF().elite*(P.mark?1.5:1)*(bandOf(floor).ty==='hard'?BAL.band.hard.elite:1)*(hasLaw('elitefl')?BAL.law.elitefl:1)*(hasR('horn')?BAL.relic.hornRate:1))));}
- lawGen({free,others,inStart});
+ lawGen({free,others,inStart});curseGen({free,others,inStart});
  if(bossF){let p={x:stairs.x,y:stairs.y-2};if(!walk(p.x,p.y))p={x:stairs.x+1,y:stairs.y};enemies.push(makeEnemy('boss',p.x,p.y,false,bossDef(floor)));}
  const put=(kind,n)=>{for(let i=0;i<n;i++){const p=free(pick(rooms));if(p)items.push({x:p.x,y:p.y,kind});}};
  put('hp',ri(1,2));put('mp',ri(0,1));
@@ -97,6 +97,7 @@ function genFloor(){
   if(!bossF){const B=E.bless,N=E.npc,put1=(o)=>{const p=free(pick(others));if(p)items.push(Object.assign({x:p.x,y:p.y},o));};
    if(Math.random()<(floor>=B.deepFrom?B.rateDeep:B.rate)*(odd?odd.egg:1))put1({kind:'egg',egg:pick(['candle','tomb','coin','well','statue','cloak'])});
    if(floor>=N.from&&Math.random()<N.rate*(odd?odd.egg:1)){const c=odd?['child']:[];if(floor>=N.guideFrom)c.push('guide');if(P.hp<S().maxHp*N.monkBelow)c.push('monk','monk');if(c.length)put1({kind:'egg',egg:pick(c)});}
+   if(floor>=BAL.curse.springFrom&&Math.random()<BAL.curse.spring)put1({kind:'spring'});
    if(floor%5>=3&&Math.random()<E.bossMemo.rate&&(CT.BOSS_MEMO||{})[nbK])put1({kind:'memo',bk:nbK});}}
  if(floor===1||Math.random()<.45){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'weapon',w:randWeapon(floor===1?1:0)});}
  if(P.mapTo&&floor<=P.mapTo)seen.fill(1);

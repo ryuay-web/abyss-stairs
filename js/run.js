@@ -83,12 +83,13 @@ function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;if(vis
 function toggleExplore(){if(travel&&travel.mode==='explore'){stopTravel();return;}startTravel('explore');}
 function waitTurn(){if(!canAct())return;search();endTurn();}
 function usePot(k){if(!canAct())return;const st=S();if(P.pot[k]<=0){log(k==='hp'?'회복약이 없다':'마나약이 없다','dim');sfx('deny');return;}
+ if(k==='hp'&&!cursePotOK()){log('갈증의 저주 — 회복약을 마실 수 없다','warn');sfx('deny');return;}
  if(k==='hp'){if(P.hp>=st.maxHp&&!P.pst.burn&&!P.pst.poison&&!P.pst.bleed){log('HP가 가득 차 있다','dim');return;}P.pot.hp--;P.potUsed=true;healP(Math.round(st.maxHp*(P.potBoost?BAL.heal.potionSkilled:BAL.heal.potion)*(P.eggPot?1+BAL.egg.bless.statue:1)*lawPot()*relicPot()));if(P.eggPot){P.eggPot=0;ft(P.x,P.y,'성상','#ffd36a');}P.pst.burn=0;P.pst.bleed=0;P.pst.poison=Math.floor(P.pst.poison/2);burst(P.x,P.y,'#7be36a',12,2,1);}
  else{if(P.mp>=st.maxMp){log('MP가 가득 차 있다','dim');return;}P.pot.mp--;P.potUsed=true;P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*BAL.heal.mpPotion*lawMpPot()));ft(P.x,P.y,'MP','#6aa3ff');burst(P.x,P.y,'#6aa3ff',12,2,1);}
  sfx('pick');endTurn();}
 function nearestVisible(){let b=null,bd=1e9;for(const e of enemies){if(e.dead||e.dormant||!vis[idx(e.x,e.y)])continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;b=e;}}return b;}
 const visFoes=()=>enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]);
-const spellMul=()=>hidWpnMul()*(hasR('abyssh')?1+BAL.relic.abyssh:1)*(castingId&&(CARD_SCH[castingId]||[]).includes(P.el)?riderSpell():1)*(1+(WT[P.weapon.type].spell||0))*(1+.15*P.combo)*(1+(CT.SKILL_POW||.12)*(castingId?Math.max(0,...(CARD_SCH[castingId]||[]).map(rt)):0))*(1+.06*rt('void'));
+const spellMul=()=>curseSpell()*hidWpnMul()*(hasR('abyssh')?1+BAL.relic.abyssh:1)*(castingId&&(CARD_SCH[castingId]||[]).includes(P.el)?riderSpell():1)*(1+(WT[P.weapon.type].spell||0))*(1+.15*P.combo)*(1+(CT.SKILL_POW||.12)*(castingId?Math.max(0,...(CARD_SCH[castingId]||[]).map(rt)):0))*(1+.06*rt('void'));
 /* 절대 규칙: 보호막 상한은 최대 HP의 60% 고정 (수호 단계로 늘지 않음) */
 const shieldCap=()=>Math.round(S().maxHp*BAL.cap.shield);
 function castAnim(t){const ang=t?Math.atan2(t.y-P.y,t.x-P.x):-PI/2;if(t)P.face=Math.cos(ang)<0?-1:1;P.anim={kind:'cast',ang,t:0,dur:.24};}
@@ -151,7 +152,7 @@ const CAST={
   const dmg=(20+8*l+S().atk)*spellMul();for(const e of vs){ring(e.x,e.y,1.3,pick(['#ff8a3a','#8fe0ff','#ffe14d']));lightAt(e.x,e.y,2.5,'#ffd36a');hitEnemy(e,dmg,{pierce:true,silent:true});addSt(e,'burn',4);addSt(e,'chill',3);addSt(e,'shock',4);}fxDelay=D;return true;}
 };
 function stormTick(){if(!(P.storm>0))return;const ts=near(P.x,P.y,1).filter(e=>!e.dormant);if(!ts.length)return;P.anim={kind:'spin',ang:0,t:0,dur:.28};const D=fxDelay;fxDelay=D+.08;for(const t of ts)hitEnemy(t,S().atk*(.6+.2*P.stormLv),{melee:true,silent:true});fxDelay=D;sfx('swing');}
-const skCost=id=>Math.max(1,Math.round(SK[id].mp*(1-.08*rt('arcane'))*(hasLaw('mpcost')?1+BAL.law.mpcost:1)));
+const skCost=id=>Math.max(1,Math.round(SK[id].mp*(1-.08*rt('arcane'))*(hasLaw('mpcost')?1+BAL.law.mpcost:1)*curseCost()));
 const skCd=id=>Math.max(1,SK[id].cd-u('focus')-(hasM('arcane')?1:0)-(hasR('pactring')?1:0));
 
 /* ================= 직업 각성 스킬 (주 계열 III단계) ================= */
@@ -206,14 +207,14 @@ function showFloorCut(cb){const ti=tIdx(),src=THEME_IMG[ti];if(!src||!(floor%5==
  MK={enter:done,esc:done};el.onclick=done;fcT=setTimeout(done,1700);}
 function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs.y){log('계단 위에서만 내려갈 수 있다','dim');sfx('deny');return;}
  if(stairsLocked){log('봉인된 계단이다. 보스를 쓰러뜨려야 한다.','warn');sfx('deny');return;}
- hidOnDescend();floor++;riderFloorReset();const st=S();healP(Math.round(st.maxHp*(hasM('light')?.3:.15)),false);P.cycl=0;if(!hasR('abyssh'))P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.4));P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};P.storm=0;P.shield=0;P.regUsed=0;P.mpUsed=0;P.skip=0;
+ hidOnDescend();floor++;riderFloorReset();const st=S();if(!hasR('abysspact'))healP(Math.round(st.maxHp*(hasM('light')?.3:.15)),false);P.cycl=0;if(!hasR('abyssh'))P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.4));P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};P.storm=0;P.shield=0;P.regUsed=0;P.mpUsed=0;P.skip=0;
  gainStone((CT.STONE||{}).floor||1);if(floor>=10)earnPerk('deep10');if(floor>=20)earnPerk('deep20');if(floor>=10&&!P.potUsed)earnPerk('ascetic');
- genFloor();relicFloor();floorTrans();sfx('stairs');const bf=floor%5===0?bossDef(floor):null,bt=bandOf(floor),nb=floor%5===1&&bt.ty!=='base'?` · ${BAND_TY[bt.ty].n} 구간`:'';banner(`B${floor}`,theme().name+nb+(bf?' · '+bf.n:'')+(P.laws.length?' · 법칙 '+P.laws.map(lawN).join(', '):''),bf?'#ff6a5a':nb?BAND_TY[bt.ty].c:'#c4b4ff');log(`B${floor} · ${theme().name}${nb}${bf?` — ${bf.n}${bf.evo?'(진화체)':''}의 기운이 느껴진다`:''}`,'floor');if(P.laws.length)log('층 법칙 — '+P.laws.map(id=>`${lawN(id)}: ${lawD(id)}`).join(' / '),'warn');updateUI();showFloorCut(()=>{updateUI();openNext();});}
+ genFloor();relicFloor();curseFloor();floorTrans();sfx('stairs');const bf=floor%5===0?bossDef(floor):null,bt=bandOf(floor),nb=floor%5===1&&bt.ty!=='base'?` · ${BAND_TY[bt.ty].n} 구간`:'';banner(`B${floor}`,theme().name+nb+(bf?' · '+bf.n:'')+(P.laws.length?' · 법칙 '+P.laws.map(lawN).join(', '):''),bf?'#ff6a5a':nb?BAND_TY[bt.ty].c:'#c4b4ff');log(`B${floor} · ${theme().name}${nb}${bf?` — ${bf.n}${bf.evo?'(진화체)':''}의 기운이 느껴진다`:''}`,'floor');if(P.laws.length)log('층 법칙 — '+P.laws.map(id=>`${lawN(id)}: ${lawD(id)}`).join(' / '),'warn');updateUI();showFloorCut(()=>{updateUI();openNext();});}
 
 /* ================= 턴 ================= */
 function cycle(){turn++;playerUpkeep();if(!dead)tickHazards();if(!dead)resolveTele();if(!dead)enemyPhase();computeFOV();}
 function endTurn(){cycle();let g=0;while(!dead&&P.skip>0&&g++<2){P.skip--;P.skipImm=3;log('몸이 움직이지 않는다!','warn');ft(P.x,P.y,'행동 불가','#8fe0ff');cycle();}updateUI();openNext();saveGame();}
-function playerUpkeep(){P.leechStep=0;hidUpkeep();if(P.reload>0)P.reload--;if(P.guardT>0)P.guardT--;if(P.awkCd>0)P.awkCd--;if(P.invul>0)P.invul--;if(P.eye>0)P.eye--;if((P.turnKills||0)>=4)earnPerk('slayer');P.turnKills=0;if(P.cycl>0)P.cycl--;const st=S();
+function playerUpkeep(){P.leechStep=0;hidUpkeep();curseUpkeep();if(P.reload>0)P.reload--;if(P.guardT>0)P.guardT--;if(P.awkCd>0)P.awkCd--;if(P.invul>0)P.invul--;if(P.eye>0)P.eye--;if((P.turnKills||0)>=4)earnPerk('slayer');P.turnKills=0;if(P.cycl>0)P.cycl--;const st=S();
  for(const k in P.cds)if(P.cds[k]>0)P.cds[k]--;
  P.comboT++;if(P.comboT>2)P.combo=0;
  if(P.skipImm>0)P.skipImm--;

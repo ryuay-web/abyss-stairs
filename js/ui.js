@@ -71,23 +71,24 @@ function closeCodexSilent(){cancelAnimationFrame(cxRAF);$('codexScr').classList.
 const portraitMini=(sc,f)=>`<span class="cpm ${f?'on':'sil'}" style="--c:${SCH[sc].c}"><img src="${AS('assets/hero/hero.webp')}" alt=""></span>`;
 function fitCodex(){const z=$('cxSz'),m=$('cxMap');if(!z)return;const w=z.parentElement;if(isMobile()){/* 모바일: 여백을 잘라 내용 영역(x 50~810, y 40~780)에 맞추고 세로 가운데 */const X0=50,Y0=40,CW=760,CH=740,sc=Math.min(w.clientWidth/CW,(w.clientHeight-8)/CH);m.style.transform=`translate(${(-X0*sc).toFixed(1)}px,${(-Y0*sc).toFixed(1)}px) scale(${sc})`;z.style.width=Math.round(CW*sc)+'px';z.style.height=Math.round(CH*sc)+'px';z.style.margin=`${Math.max(0,(w.clientHeight-CH*sc)/2).toFixed(0)}px auto 0`;z.style.overflow='hidden';return;}let sc=Math.min(w.clientWidth/860,(w.clientHeight||600)/800);m.style.transform=`scale(${sc})`;z.style.width=Math.round(860*sc)+'px';z.style.height=Math.round(800*sc)+'px';z.style.margin='0 auto';z.style.overflow='';}
 
-const TITLE_ACTS=[['cont','이어하기'],['start','새 도전'],['slots','도전 슬롯'],['codex','도감'],['shop','상점'],['help','설명집']];
+const TITLE_ACTS=[['cont','이어하기'],['start','새 도전'],['slots','도전 슬롯'],['codex','도감'],['shop','상점'],['help','설명집'],['stash','보관함']];
 let tSel=0,tSV=null,tConfirm=false,tRAF=0;
 const titleOn=()=>$('title').classList.contains('on');
 
 
 /* ================= 상점 ================= */
-const BR={card:{n:'비전서',en:'GRIMOIRE',c:'#ff9a5a',a:-100},eff:{n:'효과',en:'EFFECTS',c:'#e0b46a',a:-30},bless:{n:'가호',en:'BLESSINGS',c:'#b88cff',a:48},once:{n:'1회성',en:'ONE-TIME',c:'#7cd0ff',a:140},stat:{n:'능력치',en:'STATS',c:'#e05a5a',a:205}};
+const BR={card:{n:'비전서',en:'GRIMOIRE',c:'#ff9a5a',a:-100},eff:{n:'효과',en:'EFFECTS',c:'#e0b46a',a:-30},guide:{n:'인도서',en:'GUIDES',c:'#b88cff',a:48},once:{n:'1회성',en:'ONE-TIME',c:'#7cd0ff',a:140},stat:{n:'능력치',en:'STATS',c:'#e05a5a',a:205}};
 function shopNodes(){const L=[...(CT.SHOP||[]).map(x=>Object.assign({},x)),...(CT.SHOP_CARDS||[]).map(x=>({id:'card_'+x.id,cat:'card',card:x.id,cost:[x.cost]}))];
- for(const x of L){if(x.cat==='bless'){x.n=SCH[x.s].n+'의 가호';x.d=`도전 시작 시 장착하면 「${CARDS[x.card].n}」 1장으로 시작, ${SCH[x.s].n} 카드 등장 +30%`;}if(x.cat==='card'){x.n=CARDS[x.card].n;x.d=`카드 선택지에 등장 · ${RAR[CARDS[x.card].r].n}`;}}
+ for(const x of L){if(x.cat==='guide'){x.n=SCH[x.s].n+' 인도서';x.d=`다음 도전 1회: 시작 선택지에 ${SCH[x.s].n} 카드 1장 보장, B1~5 ${SCH[x.s].n} 카드 등장 +50%`;}if(x.cat==='card'){x.n=CARDS[x.card].n;x.d=`카드 선택지에 등장 · ${RAR[CARDS[x.card].r].n}`;}}
  const CX=550,CY=430,out=[];
  for(const k in BR){const b=BR[k],list=L.filter(x=>x.cat===k);const base=list.filter(x=>!x.req),kids=list.filter(x=>x.req);
-  if(k==='bless'){list.forEach((x,i)=>{const ring=i%2,col=Math.floor(i/2);const ang=b.a+(col-2.5)*15+(ring?7.5:0)-3.75;const r=ring?335:245;x.x=CX+r*Math.cos(ang*Math.PI/180);x.y=CY+r*Math.sin(ang*Math.PI/180);x.sm=1;out.push(x);});continue;}
+  if(k==='guide'){list.forEach((x,i)=>{const ring=i%2,col=Math.floor(i/2);const ang=b.a+(col-2.5)*15+(ring?7.5:0)-3.75;const r=ring?335:245;x.x=CX+r*Math.cos(ang*Math.PI/180);x.y=CY+r*Math.sin(ang*Math.PI/180);x.sm=1;out.push(x);});continue;}
   base.forEach((x,i)=>{const ang=b.a+(i-(base.length-1)/2)*(k==='card'?11:18);const r=k==='card'?(i%2?350:255):265;x.x=CX+r*Math.cos(ang*Math.PI/180);x.y=CY+r*Math.sin(ang*Math.PI/180);out.push(x);});
   kids.forEach(x=>{const p=out.find(o=>o.id===x.req);const ang=Math.atan2(p.y-CY,p.x-CX)+(kids.filter(o=>o.req===x.req).indexOf(x)-.5*(kids.filter(o=>o.req===x.req).length-1))*.3;const r=Math.hypot(p.x-CX,p.y-CY)+95;x.x=CX+r*Math.cos(ang);x.y=CY+r*Math.sin(ang);x.from=x.req;out.push(x);});}
  return out;}
-const shopLv=x=>x.cat==='once'?(META.once[x.id]||0):(META.shop[x.id]||0);
-function shopState(x){const lv=shopLv(x);if(x.cat!=='once'&&lv>=x.cost.length)return'max';if(x.req&&!(META.shop[x.req]>0))return'lock';if(x.from&&x.cat==='bless'&&!(META.shop[x.from]>0))return'lock';const c=x.cost[x.cat==='once'?0:lv];return META.stone>=c?'can':'poor';}
+const isOnce=x=>x.cat==='once'||x.cat==='guide';
+const shopLv=x=>isOnce(x)?(META.once[x.id]||0):(META.shop[x.id]||0);
+function shopState(x){const lv=shopLv(x);if(!isOnce(x)&&lv>=x.cost.length)return'max';if(x.req&&!(META.shop[x.req]>0))return'lock';const c=x.cost[isOnce(x)?0:lv];return META.stone>=c?'can':'poor';}
 let shopSel=null,shopBack=null,shopFocus=null,shopView=null;
 const UIK='abyss_ui_v1';let UI={};try{UI=JSON.parse(localStorage.getItem(UIK)||'{}');}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(UIK,JSON.stringify(UI));}catch(e){}};
@@ -153,16 +154,16 @@ function applyZoom(el,t){if(!el)return;const prev=el.dataset.t||'translate(0px,0
 function showShop(back){shopBack=back||null;shopFocus=null;shopView=UI.shopView||(isMobile()?'list':'map');modalOpen=true;SHEET.shop=false;MK={esc:()=>{if(sheetClose('shop'))return;if(shopFocus){shopFocus=null;renderShop();}else closeShop();}};$('shopScr').classList.add('on');renderShop();fitShop();}
 function closeShop(){$('shopScr').classList.remove('on');modalOpen=false;MK={};if(shopBack)setTimeout(shopBack,60);}
 function fitShop(){if(shopView==='list')return;const m=$('shopMap'),z=$('shopSizer'),w=z.parentElement;let sc=Math.min(w.clientWidth/1100,w.clientHeight/860);if(isMobile())sc=Math.max(sc,.55);m.style.transform=`scale(${sc})`;z.style.width=Math.round(1100*sc)+'px';z.style.height=Math.round(860*sc)+'px';z.style.marginLeft=Math.max(0,(w.clientWidth-1100*sc)/2)+'px';if(isMobile()){w.scrollLeft=(z.clientWidth-w.clientWidth)/2;}}
-function shopIcon(x,cls){if(x.cat==='bless')return emb(x.s,cls);if(x.cat==='card'){const sc=(CARD_SCH[x.card]||[])[0];return sc?emb(sc,cls):'';}return`<span class="${cls} gi"><img src="${AS('assets/emblem/frame.webp')}" alt=""><em>${x.ic||'◆'}</em></span>`;}
+function shopIcon(x,cls){if(x.cat==='guide')return emb(x.s,cls);if(x.cat==='card'){const sc=(CARD_SCH[x.card]||[])[0];return sc?emb(sc,cls):'';}return`<span class="${cls} gi"><img src="${AS('assets/emblem/frame.webp')}" alt=""><em>${x.ic||'◆'}</em></span>`;}
 
-function shopBuy(x){const st=shopState(x),lv=shopLv(x);if(st!=='can')return false;const cost=x.cost[x.cat==='once'?0:lv];META.stone-=cost;if(x.cat==='once')META.once[x.id]=(META.once[x.id]||0)+1;else META.shop[x.id]=(META.shop[x.id]||0)+1;saveMeta();sfx('level');return true;}
-function renderShopList(N){const cats=['stat','eff','bless','once','card'];
+function shopBuy(x){const st=shopState(x),lv=shopLv(x);if(st!=='can')return false;const cost=x.cost[isOnce(x)?0:lv];META.stone-=cost;if(isOnce(x))META.once[x.id]=(META.once[x.id]||0)+1;else META.shop[x.id]=(META.shop[x.id]||0)+1;saveMeta();sfx('level');return true;}
+function renderShopList(N){const cats=['stat','eff','guide','once','card'];
  let h=`<div class="shl-chips">${cats.map(k=>`<button data-go="${k}" style="--c:${BR[k].c}">${BR[k].n}</button>`).join('')}</div><div class="shl-list" id="shopList">`;
  for(const k of cats){const b=BR[k];h+=`<section id="shc-${k}" style="--c:${b.c}"><h3><span>${b.en}</span>${b.n}</h3>`;
-  for(const x of N.filter(o=>o.cat===k)){const st=shopState(x),lv=shopLv(x),mx=x.cost.length,cost=x.cost[x.cat==='once'?0:Math.min(lv,mx-1)];
+  for(const x of N.filter(o=>o.cat===k)){const st=shopState(x),lv=shopLv(x),mx=x.cost.length,cost=x.cost[isOnce(x)?0:Math.min(lv,mx-1)];
    const pips=x.cat!=='once'&&mx>1?`<span class="pip">${x.cost.map((c,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span>`:'';
    const btn=st==='max'?`<span class="sbt done">${mx>1?'최대':'보유'}</span>`:st==='lock'?`<span class="sbt lock">🔒 ${esc((N.find(o=>o.id===x.req)||{}).n||'')} 필요</span>`:`<button class="sbt${st==='poor'?' poor':''}" data-buy="${x.id}"${st==='can'?'':' disabled'}><i></i>${cost}</button>`;
-   h+=`<div class="srow ${st}${x.id===shopSel?' sel':''}" data-id="${x.id}">${shopIcon(x,'sri')}<div class="srt"><b>${esc(x.n)}${x.cat==='once'&&lv?` <em>보유 ${lv}</em>`:''}</b><small>${esc(x.d||'')}</small>${pips}</div>${btn}</div>`;}
+   h+=`<div class="srow ${st}${x.id===shopSel?' sel':''}" data-id="${x.id}">${shopIcon(x,'sri')}<div class="srt"><b>${esc(x.n)}${isOnce(x)&&lv?` <em>보유 ${lv}</em>`:''}</b><small>${esc(x.d||'')}</small>${pips}</div>${btn}</div>`;}
   h+='</section>';}
  h+='</div>';$('shopMap').innerHTML=h;$('shopStone').textContent=META.stone.toLocaleString();
  const sz=$('shopSizer');sz.style.width='';sz.style.height='';sz.style.marginLeft='';$('shopMap').style.transform='none';
@@ -171,18 +172,18 @@ function renderShopList(N){const cats=['stat','eff','bless','once','card'];
  $('shopMap').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=N.find(o=>o.id===b.dataset.buy);const keep=$('shopList').scrollTop;if(shopBuy(x)){shopSel=x.id;renderShopList(shopNodes());$('shopList').scrollTop=keep;const row=$('shopMap').querySelector(`[data-id="${x.id}"]`);if(row)row.classList.add('bought');renderShopDet(shopNodes());}});
  renderShopDet(N);}
 function renderShopDet(N){if(!shopSel||!N.find(o=>o.id===shopSel))shopSel=N[0].id;
- const x=N.find(o=>o.id===shopSel),st=shopState(x),lv=shopLv(x),cost=x.cost[x.cat==='once'?0:Math.min(lv,x.cost.length-1)];
- const nextTxt=x.cat==='once'?`보유 ${lv}개 · 다음 도전 시작 때 1개 사용`:x.cost.length>1?`${lv} / ${x.cost.length}단계`:lv?'보유':'미보유';
+ const x=N.find(o=>o.id===shopSel),st=shopState(x),lv=shopLv(x),cost=x.cost[isOnce(x)?0:Math.min(lv,x.cost.length-1)];
+ const nextTxt=isOnce(x)?`보유 ${lv}개 · 다음 도전 시작 때 1개 사용`:x.cost.length>1?`${lv} / ${x.cost.length}단계`:lv?'보유':'미보유';
  $('shopDet').innerHTML=sheetHead('shop',esc(x.n),st==='max'?'완료':st==='can'?'◆ '+cost:st==='lock'?'잠김':'◆ '+cost)+`<div class="lab2">${BR[x.cat].en} · ${BR[x.cat].n}</div><div class="sdh">${shopIcon(x,'sdi')}<div><div class="ttl2">${esc(x.n)}</div><small>${nextTxt}</small></div></div><div class="dvd"></div><p class="sdd">${esc(x.d||'')}</p>${x.cat==='card'?`<div class="sdc">${esc(CARDS[x.card].d(1))}</div>`:''}${x.req?`<p class="sdr">필요: ${esc(N.find(o=>o.id===x.req).n)}</p>`:''}${x.cat==='bless'?`<p class="sdr">장착 슬롯 ${perkCount()>=7?2:1}개 · 특전 7개 달성 시 2개</p>`:''}
   ${st==='max'?'<div class="sdcost done">구매 완료</div>':`<div class="sdcost${st==='poor'?' poor':''}"><i></i><b>${cost}</b><span>보유 ${META.stone.toLocaleString()}</span></div>`}
-  <button class="btn pri sdbuy" id="shopBuy"${st==='can'?'':' disabled'}>${st==='lock'?'앞 단계 필요':st==='poor'?'심연석 부족':st==='max'?'완료':x.cat==='once'?'구매':'강화'}</button>`;sheetSync('shop',$('shopDet'));
+  <button class="btn pri sdbuy" id="shopBuy"${st==='can'?'':' disabled'}>${st==='lock'?'앞 단계 필요':st==='poor'?'심연석 부족':st==='max'?'완료':isOnce(x)?'구매':'강화'}</button>`;sheetSync('shop',$('shopDet'));
  const bb=$('shopBuy');if(bb)bb.onclick=()=>{if(!shopBuy(x))return;renderShop();const el=$('shopMap').querySelector(`[data-id="${x.id}"]`);if(el){el.classList.add('bought');}};}
 function renderShop(){const N=shopNodes();$('shopScr').classList.toggle('list',shopView==='list');$('shopView').innerHTML=`<button class="${shopView==='map'?'on':''}" data-v="map">지도</button><button class="${shopView==='list'?'on':''}" data-v="list">목록</button>`;$('shopView').querySelectorAll('button').forEach(b=>b.onclick=()=>{shopView=UI.shopView=b.dataset.v;saveUI();shopFocus=null;renderShop();fitShop();});if(shopView==='list'){renderShopList(N);return;}if(!shopSel||!N.find(x=>x.id===shopSel))shopSel=N[0].id;const CX=550,CY=430;
  let svg='';for(const k in BR){const b=BR[k],hx=CX+150*Math.cos(b.a*Math.PI/180),hy=CY+150*Math.sin(b.a*Math.PI/180);b.hx=hx;b.hy=hy;svg+=`<line class="${shopFocus&&shopFocus!==k?'off':''}" x1="${CX}" y1="${CY}" x2="${hx.toFixed(0)}" y2="${hy.toFixed(0)}" stroke="${b.c}" stroke-width="2.2" stroke-opacity=".8"/>`;}
  for(const x of N){const b=BR[x.cat],p=x.from?N.find(o=>o.id===x.from):null,fx=p?p.x:b.hx,fy=p?p.y:b.hy,st=shopState(x),on=shopLv(x)>0;svg+=`<line class="${shopFocus&&shopFocus!==x.cat?'off':''}" x1="${fx.toFixed(0)}" y1="${fy.toFixed(0)}" x2="${x.x.toFixed(0)}" y2="${x.y.toFixed(0)}" stroke="${on||st==='can'?b.c:'#5a4030'}" stroke-width="${on?2:1.2}" stroke-opacity="${on?.85:.45}"${on||st==='can'?'':' stroke-dasharray="3 6"'}/>`;}
  let h=`<svg class="shl" width="1100" height="860">${svg}<circle cx="${CX}" cy="${CY}" r="150" fill="none" stroke="#c9a25c" stroke-opacity=".14"/></svg><div class="shcore"><div class="gem"></div><b>심연석</b><span>${META.stone.toLocaleString()}</span></div>`;
  for(const k in BR){const b=BR[k];h+=`<button class="shhub${shopFocus&&shopFocus!==k?' off':''}${shopFocus===k?' foc':''}" data-hub="${k}" style="left:${(b.hx-56).toFixed(0)}px;top:${(b.hy-56).toFixed(0)}px;--c:${b.c}"><div class="dia"></div><b>${b.n}</b><span>${b.en}</span></button>`;}
- for(const x of N){const st=shopState(x),lv=shopLv(x),c=BR[x.cat].c;const info=x.cat==='once'?(lv?`보유 ${lv}`:`◆ ${x.cost[0]}`):st==='max'?(x.cost.length>1?`Lv ${lv} 최대`:'보유'):st==='lock'?'잠김':`${lv?`Lv ${lv} · `:''}◆ ${x.cost[lv]}`;
+ for(const x of N){const st=shopState(x),lv=shopLv(x),c=BR[x.cat].c;const info=isOnce(x)?(lv?`보유 ${lv}`:`◆ ${x.cost[0]}`):st==='max'?(x.cost.length>1?`Lv ${lv} 최대`:'보유'):st==='lock'?'잠김':`${lv?`Lv ${lv} · `:''}◆ ${x.cost[lv]}`;
   h+=`<button class="shn ${x.sm?'sm ':''}${shopFocus&&shopFocus!==x.cat?'off ':''}${st}${lv?' own':''}${x.id===shopSel?' sel':''}" data-id="${x.id}" style="left:${(x.x-(x.sm?29:36)).toFixed(0)}px;top:${(x.y-(x.sm?29:36)).toFixed(0)}px;--c:${c}">${shopIcon(x,'shi')}<b>${esc(x.n)}</b><i>${info}</i></button>`;}
  const zt=shopFocus?zoomT([[BR[shopFocus].hx,BR[shopFocus].hy],...N.filter(o=>o.cat===shopFocus).map(o=>[o.x,o.y])],1100,860,1.7):'translate(0px,0px) scale(1)';
  const prevT=($('shopZoom')||{}).dataset?$('shopZoom').dataset.t:null;
@@ -248,9 +249,9 @@ function showTitle(){menuMode=true;stopTravel();hideTip();$('modal').classList.r
  {const S=slotsLoad();SLOT=S.last||0;tSV=loadSave(SLOT);}tSel=tSV?0:1;renderTitle();
  if(META.v1Run&&META.v1Run.f&&!META.v1Run.shown){META.v1Run.shown=true;saveMeta();setTimeout(()=>titleToast(`이전 버전의 B${META.v1Run.f} 도전은 새 규칙과 맞지 않아 종료했습니다 — 심연석 +${META.v1Run.stone}`),400);}t.classList.add('on');titleFx();}
 function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF);modalOpen=false;}
-function renderTitle(){const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
+function renderTitle(){if(META.refundMsg){const m=META.refundMsg;delete META.refundMsg;saveMeta();setTimeout(()=>titleToast(m),400);}const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
  const used=slotsLoad().slots.filter((x,i)=>slotRun(i)).length,emp=firstEmptySlot(),ld=META.lastDiff||'normal';
- const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',shop:`심연석 ${(META.stone||0).toLocaleString()}`};
+ const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',stash:`전설·신화 ${stash().vault.length}/${stash().cap} · 계승 ${stash().heir.length}`,shop:`심연석 ${(META.stone||0).toLocaleString()}`};
  $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${(a==='cont'&&!SV)||(a==='start'&&emp<0)?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
  const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} <b>${B[k]?'B'+B[k]:'—'}</b>`).join(' · ')} · 도전 ${META.runs||0}회 · v10`;
  $('tConfirm').classList.toggle('on',tConfirm);}
@@ -260,7 +261,8 @@ function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
  else if(a==='slots'){hideTitle();showSlots();}
  else if(a==='codex'){hideTitle();showCodex(showTitle);}
  else if(a==='shop'){hideTitle();showShop(showTitle);}
- else if(a==='help'){hideTitle();showHelp(showTitle);}}
+ else if(a==='help'){hideTitle();showHelp(showTitle);}
+ else if(a==='stash'){hideTitle();showStash(showTitle);}}
 /* 도전 슬롯: 3칸. 빈 칸은 난이도를 골라 시작, 찬 칸은 이어하기·비우기(두 번 눌러 확인) */
 function showSlots(){const back=()=>{closeModal();setTimeout(showTitle,140);};let arm=-1;
  const draw=()=>{const S=slotsLoad(),D=BAL.diff;
@@ -309,10 +311,12 @@ function startRun(diff){menuMode=false;$('cv').classList.remove('dead');hideTitl
  if(pk.smith)act.push('희귀 무기');if(pk.deep10)act.push('시작 선택지 4장');if(pk.secret)act.push('경험치 +10%');if(pk.master)act.push('공명 I단계 1장');
  {const L=id=>META.shop[id]||0,pc=perkCount();P.permHp=(P.permHp||0)+4*L('hp');P.permAtk=(P.permAtk||0)+L('atk');P.permDef=L('def');P.permMp=(P.permMp||0)+5*L('mp');P.rerolls=L('reroll');P.chestLuck=L('chest');P.trapSense=L('trap');P.potBoost=L('potion');P.stoneRun=0;
   if(pc>=5){P.pot.hp++;}if(pc>=10){P.permAtk+=2;P.permHp+=10;}
-  const used=[];for(const o of['o_pot','o_dice','o_map','o_feather','o_mark'])if((META.once[o]||0)>0){META.once[o]--;used.push((CT.SHOP||[]).find(x=>x.id===o).n);if(o==='o_pot')P.pot.hp+=2;if(o==='o_dice')P.lucky=1;if(o==='o_map')P.mapTo=5;if(o==='o_feather')P.feather=1;if(o==='o_mark')P.mark=1;}
+  const used=[];for(const o of['o_pot','o_dice','o_map','o_feather','o_mark','o_chest'])if((META.once[o]||0)>0){META.once[o]--;used.push((CT.SHOP||[]).find(x=>x.id===o).n);if(o==='o_pot')P.pot.hp+=2;if(o==='o_dice')P.lucky=1;if(o==='o_map')P.mapTo=5;if(o==='o_feather')P.feather=1;if(o==='o_mark')P.mark=1;if(o==='o_chest')P.chestLuck=(P.chestLuck||0)+1;}
+  P.guides=[];for(const x of(CT.SHOP||[]))if(x.cat==='guide'&&(META.once[x.id]||0)>0){META.once[x.id]--;P.guides.push(x.s);used.push(SCH[x.s].n+' 인도서');}
   if(used.length){saveMeta();act.push(...used);}P.hp=S().maxHp;P.mp=S().maxMp;
-  P.permCrit=.02*L('crit');P.permEvd=.02*L('evd');if(L('wpick'))pending.push({t:'wpick'});const owned=(CT.SHOP||[]).filter(x=>x.cat==='bless'&&L(x.id));if(owned.length)pending.push({t:'bless'});}
+  P.permCrit=.02*L('crit');P.permEvd=.02*L('evd');if(L('wpick'))pending.push({t:'wpick'});}
  checkJobs(true);
+ if(stash().vault.length||stash().heir.length)pending.push({t:'stash'});
  genFloor();if(pk.flawless){P.shield=15;act.push('보호막 15');}banner('B1',theme().name,'#c4b4ff');if(act.length)log('특전 적용: '+act.join(' · '),'gold');log('B1 · '+theme().name,'floor');pending.push('start');updateUI();showFloorCut(openNext);}
 
 /* ================= UI ================= */

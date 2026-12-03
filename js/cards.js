@@ -16,7 +16,7 @@ let lastSt=null;const stFlash={};
 const LOCKED_CARDS=new Set(CT.SHOP_CARDS?CT.SHOP_CARDS.map(x=>x.id):[]);
 const cardAvail=id=>!LOCKED_CARDS.has(id)||!!(META.shop&&META.shop['card_'+id]);
 function pool(onlySkills){const out=[];for(const id in CARDS){const c=CARDS[id],cur=P.ups[id]||0;if(cur>=c.max)continue;if(c.req&&!c.req())continue;if(c.skill&&!c.combo&&!cur&&P.skills.length>=SLOTS)continue;if(c.hs&&!(P.hid&&P.hid[c.hs]))continue;if(!cardAvail(id))continue;if(!cardLockOK(id))continue;
-  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(ss.some(x=>schKind(x)==='el'))w*=BAL.rider.elemW;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;}out.push({id,w,r:c.r});}return out;}
+  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(ss.some(x=>schKind(x)==='el'))w*=BAL.rider.elemW;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;if(P.guides&&floor<=BAL.shop.guideTo&&ss.some(x=>P.guides.includes(x)))w*=BAL.shop.guideW;}out.push({id,w,r:c.r});}return out;}
 function roll(n,onlySkills,lucky){const p=pool(onlySkills),res=[];const rw=onlySkills?[3,2,0,0]:rarWeights().map((w,i)=>lucky&&i>=1?w*(1+.6*lucky):w);
  while(res.length<n&&p.length){const tier=wpick(rw);let cand=p.filter(x=>x.r===tier);for(let d=1;!cand.length&&d<4;d++){cand=p.filter(x=>x.r===tier-d);if(!cand.length)cand=p.filter(x=>x.r===tier+d);}
   const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}return res;}
@@ -41,6 +41,7 @@ function openNext(){if(modalOpen||dead||!pending.length)return;
  else if(p.t==='wpick'){showWpick();}
  else if(p.t==='note'){showNote(p);}
  else if(p.t==='relic'){showRelicPick();}
+ else if(p.t==='stash'){showStashPick();}
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
 /* 이스터에그 쪽지·흔적: 읽고 닫는 작은 창 */
 function showNote(p){const done=()=>closeModal();sfx('card');
@@ -50,7 +51,9 @@ function showNote(p){const done=()=>closeModal();sfx('card');
   :p.grave?`<h2>이전 도전의 흔적</h2><p class="sub">B${floor}에서 ${p.grave.c?esc(p.grave.c)+'에게 ':''}쓰러진 ${esc(p.grave.job||'모험가')}${p.grave.lv?' (레벨 '+p.grave.lv+')':''}의 자리다. 낯익은 장비가 흩어져 있다.</p><p class="notep">남은 것을 챙겼다 — <b>${esc(p.got||'')}</b></p>`
   :`<h2>낡은 쪽지</h2><p class="notep">${esc(((CT.NOTES||[])[p.i]||{}).t||'')}</p><p class="sub">${((CT.NOTES||[])[p.i]||{}).hint?'누군가 남긴 조언이다.':'누군가 남긴 기록이다.'} 쪽지 ${Object.keys(META.found).filter(k=>k.startsWith('note_')).length}/${(CT.NOTES||[]).length}</p>`;
  openModal(body+`<div class="mrow"><button class="btn pri" id="nOk">닫기 (Enter)</button></div>`,{esc:done,enter:done});$('nOk').onclick=done;}
-function showChoice(src,keep){const dz=hasR('dice')?1:0;let ids=src==='start'?roll((META.perks.deep10?4:3)+dz,true):roll(3+dz,false,src==='chest'?P.chestLuck:0);if(src==='chest')relicDrop('chest');if(!ids.length){openNext();return;}
+/* 인도서: 시작 선택지에 그 계열 카드 1장 보장 */
+function guideStart(ids){let slot=ids.length-1;for(const g of P.guides||[]){if(slot<0)break;if(ids.some(id=>(CARD_SCH[id]||[]).includes(g)))continue;const c=pool(true).filter(x=>(CARD_SCH[x.id]||[]).includes(g)&&!ids.includes(x.id));if(c.length)ids[slot--]=pick(c).id;}return ids;}
+function showChoice(src,keep){const dz=hasR('dice')?1:0;let ids=src==='start'?guideStart(roll((META.perks.deep10?4:3)+dz,true)):roll(3+dz,false,src==='chest'?P.chestLuck:0);if(src==='chest')relicDrop('chest');if(!ids.length){openNext();return;}
  if(src==='level'&&P.lucky){const leg=pool(false).filter(x=>x.r===3&&!ids.includes(x.id));if(leg.length){ids[0]=pick(leg).id;P.lucky=0;}}
  const bst=Math.max(...ids.map(i=>CARDS[i].r));sfx(bst>=1?'r'+bst:'card');
  const title=src==='start'?'시작 스킬':src==='level'?`레벨 ${P.lv}`:'보물상자';
@@ -87,11 +90,11 @@ function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;lockOn(id);
  for(const k of COMBOS){if(!P.notified[k]&&!P.ups[k]&&cardAvail(k)&&SK[k].req.every(x=>P.skills.includes(x))){P.notified[k]=true;pending.unshift({t:'combo',id:k});log(`연계 스킬 해금: ${SK[k].n}`,'gold');banner('연계 해금',SK[k].n,'#ffb43a');}}
  closeModal();}
 function showWeapon(it){const nw=it.w,k=wSlotOf(nw),cur=P[k]||null,diff=nw.atk-(cur?cur.atk:0);sfx(nw.r>=2?'r'+Math.min(3,nw.r-1):'pick');
- const card=(w,label,isNew)=>w?`<div class="wcard wr${w.r}${isNew?' new':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${esc(w.name)}</div><div class="k">${WRAR[w.r].n} · ${WT[w.type].n} · ${wCls(w.type)==='ranged'?'원거리':'근접'}</div></div></div><ul>${wLines(w).map((s,i)=>`<li${i>=2+w.aff.length?' class="sp"':''}>${i>=2+w.aff.length?'★ ':''}${esc(s)}${i===0&&isNew?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}</ul></div>`
+ const hid=w=>w.curse&&w.cHid;const card=(w,label,isNew)=>w?`<div class="wcard wr${hid(w)?0:w.r}${isNew?' new':''}${w.curse&&!w.pure&&!hid(w)?' cursed':''}"><div class="k">${label}</div><div class="h"><img src="${wIcon(w.type)}" alt=""><div><div class="nm">${hid(w)?'정체 불명의 '+WT[w.type].n:esc(w.name)}</div><div class="k">${hid(w)?'?':WRAR[w.r].n} · ${WT[w.type].n} · ${wCls(w.type)==='ranged'?'원거리':'근접'}</div></div></div><ul>${wLines(w).map((s,i)=>`<li${hid(w)?' class="cu"':i>=2+w.aff.length+(w.curse?1:0)?' class="sp"':w.curse&&i===0?' class="cu"':''}>${!hid(w)&&i>=2+w.aff.length+(w.curse?1:0)?'★ ':''}${esc(s)}${i===(w.curse&&!hid(w)?1:0)&&isNew&&!hid(w)?` <span class="${diff>=0?'up':'dn'}">${diff>=0?'▲':'▼'}${Math.abs(diff)}</span>`:''}</li>`).join('')}</ul></div>`
   :`<div class="wcard wr0"><div class="k">${label}</div><div class="h"><div><div class="nm">빈 칸</div><div class="k">${k==='wR'?'원거리':'근접'} 칸이 비어 있습니다</div></div></div></div>`;
- openModal(`<h2${nw.r>=4?' class="gold"':''}>무기 발견</h2><p class="sub">${k==='wR'?'원거리':'근접'} 칸 무기와 비교합니다. 근접 1개 + 원거리 1개를 들고 무기 바꾸기(${isMobile()?'⇄ 버튼':'Tab'})로 전환합니다.</p><div class="cmp">${card(cur,k==='wR'?'지금 원거리':'지금 근접',false)}${card(nw,'발견한 무기',true)}</div><div class="mrow"><button class="btn" id="leaveW">두고 가기 (Esc)</button><button class="btn pri" id="equipW">장착 (Enter)</button></div>`,
-  {enter:()=>{const old=equipWeapon(nw,false);if(old)it.w=old;else items.splice(items.indexOf(it),1);if(nw.r>=4)earnPerk('smith');log(`${nw.name} 장착 (${k==='wR'?'원거리':'근접'} 칸)`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,WRAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
- $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;}
+ openModal(`<h2${nw.r>=4?' class="gold"':''}>무기 발견</h2><p class="sub">${k==='wR'?'원거리':'근접'} 칸 무기와 비교합니다. 근접 1개 + 원거리 1개를 들고 무기 바꾸기(${isMobile()?'⇄ 버튼':'Tab'})로 전환합니다.</p><div class="cmp">${card(cur,k==='wR'?'지금 원거리':'지금 근접',false)}${card(nw,'발견한 무기',true)}</div>${boundSlot(k)?`<p class="sub cu">속박의 저주 — 지금 ${k==='wR'?'원거리':'근접'} 무기는 다음 보스를 쓰러뜨리기 전까지 바꿀 수 없다.</p>`:''}<div class="mrow"><button class="btn" id="leaveW">두고 가기 (Esc)</button>${nw.r>=4&&!nw.curse?`<button class="btn" id="vaultW">보관함에 넣기 (${stash().vault.length}/${stash().cap})</button>`:''}<button class="btn pri" id="equipW"${boundSlot(k)?' disabled':''}>장착 (Enter)</button></div>`,
+  {enter:()=>{if(boundSlot(k)){sfx('deny');return;}const old=equipWeapon(nw,false);curseReveal(nw);if(old)it.w=old;else items.splice(items.indexOf(it),1);if(nw.r>=4)earnPerk('smith');log(`${nw.name} 장착 (${k==='wR'?'원거리':'근접'} 칸)`,nw.r>=2?'gold':'good');sfx('equip');burst(P.x,P.y,WRAR[nw.r].c,16,3,1);closeModal();},esc:()=>closeModal()});
+ $('equipW').onclick=MK.enter;$('leaveW').onclick=MK.esc;if($('vaultW'))$('vaultW').onclick=()=>{if(vaultPut(nw)){items.splice(items.indexOf(it),1);log(`「${nw.name}」 보관함에 넣었다 — 다음 도전부터 꺼낼 수 있다`,'gold');sfx('equip');closeModal();}else{sfx('deny');log('보관함이 가득 찼다 — 타이틀 보관함에서 칸을 늘릴 수 있다','dim');}};}
 
 /* ================= 안내 ================= */
 function helpMobile(){const d=document.createElement('div');d.innerHTML=HELP_HTML();d.querySelector('.keys').outerHTML='';let h=`<details class="hacc" open><summary>터치 조작</summary>${TOUCH_HELP}</details>`;

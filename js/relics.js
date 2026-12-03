@@ -6,7 +6,7 @@
  */
 const hasR=id=>!!(P&&P.relics&&P.relics.includes(id));
 /* 전설: 층 법칙 무효 */
-const RELIC_UNDO={weakheal:'grail',thirst:'grail',coldair:'heart',iceguard:'heart',poisonfog:'antidote',dim:'hood',dark:'hood',brittle:'balance',pressure:'balance'};
+const RELIC_UNDO={weakheal:'grail',thirst:'grail',coldair:'heart',iceguard:'heart',poisonfog:'antidote',dim:'hood',dark:'hood',brittle:'balance',pressure:'balance',cursedfl:'sealchain'};
 const lawUndone=id=>!!(RELIC_UNDO[id]&&hasR(RELIC_UNDO[id]));
 const relicTier=id=>(CT.RELICS[id]||{}).t||0;
 const UNDEAD=new Set(['skel','archer','spear','wraith']);

@@ -959,3 +959,7 @@ body.bossfight #lawBar{display:none}
 .hprog i{flex:1;height:4px;background:linear-gradient(90deg,#9a7aff var(--p),#2a2033 var(--p));border-radius:2px}
 
 .embg{display:inline-grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2a1a1a,#0e0809 70%);border:2px solid var(--c);color:var(--c);font:900 28px 'Hahmlet',serif;text-shadow:0 0 10px var(--c)}
+
+.wcard.cursed{border-color:#b02a3a!important;box-shadow:0 0 14px #b02a3a55}
+.wcard li.cu,.sub.cu{color:#ff7a8a}
+.btn.sm{padding:3px 8px;font-size:12px;margin-left:auto}

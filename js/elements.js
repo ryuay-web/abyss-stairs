@@ -23,7 +23,7 @@ const comboName=()=>P.el&&P.at?(((CT.COMBO_NAMES||{})[P.el]||{})[P.at]||''):'';
 /* 원소 상태가 걸린 적인가 */
 function hasElemSt(e){if(!e||!P.el)return false;const s=e.st;switch(P.el){case'fire':return s.burn>0;case'frost':return s.chill>0||s.frozen>0;case'storm':return s.shock>0;case'earth':return s.stun>0||s.simm>0;case'wind':return(s.wind||0)>0;case'steel':return s.bleed>0;}return false;}
 /* 내 원소 상태를 n만큼 걸기 (속성 스킬·퍼짐에서 사용) */
-function addElemSt(e,n){if(!P.el||!e||e.dead||n<=0)return;switch(P.el){case'fire':addSt(e,'burn',n);break;case'frost':addSt(e,'chill',n);break;case'storm':addSt(e,'shock',n);break;case'steel':addSt(e,'bleed',n);break;
+function addElemSt(e,n){if(!P.el||!e||e.dead||n<=0)return;n+=curseElem();switch(P.el){case'fire':addSt(e,'burn',n);break;case'frost':addSt(e,'chill',n);break;case'storm':addSt(e,'shock',n);break;case'steel':addSt(e,'bleed',n);break;
  case'earth':if(Math.random()<Math.min(.9,.12*n))stunE(e,1);break;case'wind':knockE(e,1);break;}}
 /* 바람: 넉백. 넉백당한 적은 1걸음 넉백 면역, 벽에 부딪히면 추가 피해 + 기절(기절 면역 공유) */
 function knockE(e,n){if(hasLaw('heavy'))n--;if(n<=0||!e||e.dead||e.boss||(e.st.kimm||0)>0||hasTr(e,'unstoppable'))return false;const dx=Math.sign(e.x-P.x),dy=Math.sign(e.y-P.y);if(!dx&&!dy)return false;

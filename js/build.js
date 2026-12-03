@@ -8,12 +8,15 @@ try{let m=JSON.parse(localStorage.getItem(META_KEY)||'null');
  if(!m){const o=JSON.parse(localStorage.getItem('abyss_meta_v1')||'null'),ob=+localStorage.getItem('abyss_best')||0;
   if(o||ob){m=Object.assign({},o||{});m.best={easy:0,normal:ob,hard:0};m.migV1=Date.now();}}
  if(m)META=Object.assign(META,m);}catch(e){}
-const fixMeta=()=>{if(typeof META.best!=='object'||!META.best)META.best={easy:0,normal:+META.best||0,hard:0};META.stone=META.stone||0;META.shop=META.shop||{};META.once=META.once||{};META.perks=META.perks||{};META.found=META.found||{};};fixMeta();
+const fixMeta=()=>{if(typeof META.best!=='object'||!META.best)META.best={easy:0,normal:+META.best||0,hard:0};META.stone=META.stone||0;META.shop=META.shop||{};META.once=META.once||{};META.perks=META.perks||{};META.found=META.found||{};
+ /* 가호 폐지(8단계): 산 가호는 개당 심연석 환급, 한 번만 */
+ {let n=0;for(const k of Object.keys(META.shop))if(k.startsWith('b_')&&META.shop[k]>0){n+=META.shop[k];delete META.shop[k];}if(n){const g=n*BAL.shop.blessRefund;META.stone+=g;META.refundMsg=`가호 폐지 — 심연석 ${g} 환급 (${n}개)`;}}
+ META.stash=META.stash||{vault:[],heir:[],cap:10};};fixMeta();
 const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}};
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
 const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
-function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
+function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()*curseStone()*(P.stashTax?BAL.stash.tax:1)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
 function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */
@@ -26,7 +29,7 @@ for(const id in (CT.CARD_SCHOOL||{})){const v=CT.CARD_SCHOOL[id];CARD_SCH[id]=Ar
 const SCHK=Object.keys(SCH),HJ=CT.HIDDEN_JOBS||[];
 const tiersArr=()=>{const t=(CT.TIERS||[2,4,7,10]).slice();if(META.perks&&META.perks.master)t[0]=1;return t;};
 const tierOf=n=>{const t=tiersArr();let r=0;for(let i=0;i<t.length;i++)if(n>=t[i])r=i+1;return r;};
-const rc=s=>P&&P.res?(P.res[s]||0):0;
+const rc=s=>P&&P.res?(P.res[s]||0)+(typeof heirBonus==='function'?heirBonus(s):0):0;
 const rt=s=>{let t=tierOf(rc(s));if(t===0&&typeof hasR==='function'&&hasR('resostone')&&rc(s)>=tiersArr()[0]-1&&rc(s)>0)t=1;return t>1&&typeof hasLaw==='function'&&hasLaw('broken')?t-1:t;};
 const hasM=s=>rt(s)>=4;
 const hj=id=>!!(P&&P.hjob===id);
@@ -82,7 +85,7 @@ const bestOf=d=>(META.best||{})[d]||0,bestAll=()=>Math.max(0,...Object.values(ME
 const DIFF=()=>BAL.diff[(P&&P.diff)||'normal']||BAL.diff.normal;
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
-function S(){const s=hidStat(S0());return P.relics&&P.relics.length?relicStat(s):s;}
+function S(){const s=curseStat(hidStat(S0()));return P.relics&&P.relics.length?relicStat(s):s;}
 function S0(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
 const tIdx=()=>P?bandOf(floor).th:0;
 const theme=()=>THEMES[tIdx()];
