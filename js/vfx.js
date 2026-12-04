@@ -292,3 +292,9 @@ function drawBossWalls(r, sp, th) {
   }
   return out;
 }
+
+/* 보스 체력 막대 금 틀: GPT 막대 그림(bar_hp)의 오른쪽 끝을 양쪽에 쓰고 가운데를 늘림. 칸(bx~bx+bw, by~by+bh) 둘레에 그린다 */
+const BARF=(()=>{const im=new Image(),p='assets/ui/gpt/bar_hp.webp';im.src=(window.ASSET&&window.ASSET[p])||p;return im;})();
+function drawBarFrame(c,bx,by,bw,bh){const im=BARF;if(!im.complete||!im.naturalWidth)return false;const iw=im.naturalWidth,ih=im.naturalHeight,s=ih/72,cy0=21.8*s,cy1=55.7*s,R=46*s,inR=10.4*s,k=bh/(cy1-cy0),fy=by-cy0*k,fh=ih*k,m0=150*s;
+ c.save();c.imageSmoothingEnabled=true;c.drawImage(im,m0,0,iw-R-m0,ih,bx,fy,bw,fh);c.drawImage(im,iw-R,0,R,ih,bx+bw-inR*k,fy,R*k,fh);
+ c.translate(bx+inR*k,0);c.scale(-1,1);c.drawImage(im,iw-R,0,R,ih,0,fy,R*k,fh);c.restore();return true;}

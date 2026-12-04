@@ -9,8 +9,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 html = (ROOT / 'index.html').read_text(encoding='utf8')
 
+MIME = {'.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png'}
+def css_url(m):
+    fp = ROOT / 'assets' / m.group(1)
+    if not fp.exists(): return m.group(0)
+    return 'url(data:' + MIME[fp.suffix] + ';base64,' + base64.b64encode(fp.read_bytes()).decode() + ')'
 def css_inline(m):
-    return '<style>\n' + (ROOT / m.group(1)).read_text(encoding='utf8') + '</style>'
+    css = (ROOT / m.group(1)).read_text(encoding='utf8')
+    css = re.sub(r'url\(\.\./assets/(ui/[^)]+\.(?:svg|webp|png))\)', css_url, css)
+    return '<style>\n' + css + '</style>'
 
 def js_inline(m):
     return '<script>\n' + (ROOT / m.group(1)).read_text(encoding='utf8') + '</script>'
@@ -35,7 +42,7 @@ html = re.sub(r'<script src="([^"]+)"></script>', js_inline, html)
 
 # JS에서 경로로 부르는 이미지(엠블럼·테마·주인공)를 window.ASSET에 data URI로 넣는다
 assets = {}
-for sub in ('emblem', 'theme', 'hero', 'job', 'icons/hud'):
+for sub in ('emblem', 'theme', 'hero', 'job', 'icons/hud', 'ui/gpt'):
     for p in sorted((ROOT / 'assets' / sub).glob('*.webp')):
         assets[f'assets/{sub}/{p.name}'] = 'data:image/webp;base64,' + base64.b64encode(p.read_bytes()).decode()
 for rel in ('assets/px/atlas.png', 'assets/ui/oh16.png'):
