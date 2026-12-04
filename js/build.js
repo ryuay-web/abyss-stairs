@@ -23,7 +23,7 @@ function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STON
 const AS=p=>(window.ASSET&&window.ASSET[p])||p;
 /* 문장 그림이 없는 계열(신규 히든 4)은 글자 문장으로 대신 */
 const EMB_HAVE=new Set(['arcane','blood','chaos','earth','fire','frost','light','shadow','steel','storm','venom','void','ward','wind']);
-const emb=(k,c='emb')=>EMB_HAVE.has(k)?`<img class="${c}" src="${AS('assets/emblem/'+k+'.webp')}" alt="">`:(typeof hasIcon==='function'&&hasIcon('awk_'+k)?`<span class="${c} embg embpx" style="--c:${(SCH[k]||{}).c||'#c9a25c'};--ic:url(${iconURL('awk_'+k)})"></span>`:`<span class="${c} embg" style="--c:${(SCH[k]||{}).c||'#c9a25c'}">${esc((SCH[k]||{}).g||'?')}</span>`);
+const emb=(k,c='emb')=>EMB_HAVE.has(k)?`<img class="${c}" src="${AS('assets/emblem/'+k+'.webp')}" alt="">`:(typeof hasIcon==='function'&&hasIcon('awk_'+k)?`<span class="${c} embg embpx" style="--c:${(SCH[k]||{}).c||'#c9a25c'};--i:${iconIdx('awk_'+k)}"></span>`:`<span class="${c} embg" style="--c:${(SCH[k]||{}).c||'#c9a25c'}">${esc((SCH[k]||{}).g||'?')}</span>`);
 const CT=window.ABYSS_CONTENT||{},SCH=CT.SCHOOLS||{},CARD_SCH={};
 for(const id in (CT.CARD_SCHOOL||{})){const v=CT.CARD_SCHOOL[id];CARD_SCH[id]=Array.isArray(v)?v:[v];}
 const SCHK=Object.keys(SCH),HJ=CT.HIDDEN_JOBS||[];

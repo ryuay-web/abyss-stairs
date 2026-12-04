@@ -154,5 +154,6 @@ for(const k in SK){const s=SK[k];CARDS[k]={n:s.n,g:s.g,hs:s.hs,c:s.combo?'combo'
 const COMBOS=Object.keys(SK).filter(k=>SK[k].combo);
 const glyphCol=id=>{const c=CARDS[id];if(c.skill)return SK[id].col;return({ember:STC.burn,venom:STC.poison,frost:STC.chill,serrate:STC.bleed,static:STC.shock})[id]||({stat:'#d8d2e6',synergy:'#f7d98e'})[c.c]||'#ddd';};
 /* 스킬은 도트 아이콘(js/icons.js) + 등급 테두리(r0~3)·연계(cb)·히든(hd). 그 밖의 카드는 글자 칸 */
-const glyph=id=>{const c=CARDS[id];if(c.skill&&typeof hasIcon==='function'&&hasIcon(id)){const s=SK[id];return`<span class="gl px r${c.r}${s.combo?' cb':''}${s.hs?' hd':''}" style="--ic:url(${iconURL(id)});--sc:${s.col}"></span>`;}return`<span class="gl r${c.r}" style="background:${glyphCol(id)}">${esc(c.g)}</span>`;};
+const glyph=id=>{const c=CARDS[id];if(c.skill&&typeof hasIcon==='function'&&hasIcon(id)){const s=SK[id];return`<span class="gl px r${c.r}${s.combo?' cb':''}${s.hs?' hd':''}" style="--i:${iconIdx(id)};--sc:${s.col}"></span>`;}/* 스킬 외 카드: 계열 문장(그림이 없는 히든 계열은 도트 아이콘) + 등급 테두리 + 분류 배지(강화·효과·시너지) */const sc=(typeof CARD_SCH!=='undefined'&&CARD_SCH[id]||[])[0];if(sc&&typeof EMB_HAVE!=='undefined'){const bd=`<i class="cbdg b-${c.c}"></i>`;if(EMB_HAVE.has(sc))return`<span class="gl px em r${c.r}" style="--emb:url('${new URL(AS('assets/emblem/'+sc+'.webp'),document.baseURI).href}')">${bd}</span>`;if(hasIcon('awk_'+sc))return`<span class="gl px r${c.r}" style="--i:${iconIdx('awk_'+sc)}">${bd}</span>`;}
+ return`<span class="gl r${c.r}" style="background:${glyphCol(id)}">${esc(c.g)}</span>`;};
 
