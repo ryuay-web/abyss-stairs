@@ -87,15 +87,22 @@ class Pix:
                 s.set(x, y, ramp[i])
 
     # ---------- 마무리 ----------
-    def outline(s, col, skip=()):
-        col = hx(col) if isinstance(col, str) else col
+    def outline(s, col, skip=(), mix=.55):
+        """선택 외곽선: 빈 칸 중 그림에 닿은 곳을 '닿은 부위 색을 어둡게 한 색'으로 칠한다(검정 일색 X).
+        col은 가장 어두운 기준색 — 이웃 색과 mix 비율로 섞는다. 아래·오른쪽(그늘 쪽)은 더 어둡게."""
+        base = hx(col) if isinstance(col, str) else col
         out = []
         for y in range(s.n):
             for x in range(s.n):
                 if s.filled(x, y): continue
-                if any(s.filled(a, b) and s.get(a, b)[:3] not in skip for a, b in ((x+1, y), (x-1, y), (x, y+1), (x, y-1))):
-                    out.append((x, y))
-        for x, y in out: s.p[x, y] = col
+                nb = [(a, b) for a, b in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)) if s.filled(a, b) and s.get(a, b)[:3] not in skip and s.get(a, b)[3] == 255]
+                if not nb: continue
+                cs = [s.get(a, b) for a, b in nb]
+                r = sum(c[0] for c in cs)/len(cs); g = sum(c[1] for c in cs)/len(cs); b_ = sum(c[2] for c in cs)/len(cs)
+                shade = mix+(.15 if any(a < x or b < y for a, b in nb) else 0)   # 그림이 왼쪽·위에 있으면 = 그늘 쪽 외곽
+                k = min(.9, shade)
+                out.append((x, y, (int(r*(1-k)*.55+base[0]*k), int(g*(1-k)*.55+base[1]*k), int(b_*(1-k)*.55+base[2]*k), 255)))
+        for x, y, c in out: s.p[x, y] = c
 
     def rim(s, col, edge_col=None):
         """채워진 칸 중 왼쪽·위가 외곽선/빈칸이면 밝은 테두리"""
@@ -134,7 +141,8 @@ def angfrac(a, a0, a1):
 
 # ---------- 상위 등급용 ----------
 def aura(P, col, r=2.6, a0=120):
-    """빈 칸 중 그림 가까이에 반투명 기운(오라)"""
+    """(쓰지 않음) 기운은 게임 안 테두리 빛(CSS)으로 처리한다 — 그림에 넣으면 어두운 바탕에서 탁한 띠가 된다"""
+    return
     col = hx(col) if isinstance(col, str) else col
     pts = [(x, y) for y in range(P.n) for x in range(P.n) if P.filled(x, y)]
     S = set(pts); out = {}

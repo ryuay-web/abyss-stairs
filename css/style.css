@@ -1034,3 +1034,7 @@ body.lowhp .fill.hp{animation:hpPulse 1.1s ease-in-out infinite}
 .sk.awk:not(:has(.cd)) .awf{animation:mythGlow 3.2s ease-in-out infinite}
 @keyframes mythGlow{0%,100%{filter:drop-shadow(0 0 2px #d2c2ff60)}50%{filter:drop-shadow(0 0 8px #ffe07ab0)}}
 @media (prefers-reduced-motion:reduce){.sk.awk .awf{animation:none}}
+/* 히든 스킬: 회보라 빛이 천천히 숨쉼 (전설 금빛과 구분) */
+.gl.px.hd{animation:glHidden 3s ease-in-out infinite}
+@keyframes glHidden{0%,100%{filter:drop-shadow(0 0 2px #a890cc50)}50%{filter:drop-shadow(0 0 7px #c4a8ffb0)}}
+@media (prefers-reduced-motion:reduce){.gl.px.hd{animation:none}}
