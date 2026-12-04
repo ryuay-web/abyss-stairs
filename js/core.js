@@ -106,7 +106,7 @@ const iIcon=k=>cURL(mkS(ISRC[k],null,9),'i'+k,27);
 $('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');
 /* HUD 아이콘(일러스트 도트, assets/icons/hud/*.webp 64×64 — 다시 자르기: python3 tools/icons/cut_hud.py) */
 const HUDI=n=>{const p='assets/icons/hud/'+n+'.webp';return(window.ASSET&&window.ASSET[p])||p;};
-function setHudIcons(){for(const[id,n]of[['icPotR','hp'],['icPotB','mp'],['icSearch','wait'],['icExplore','auto'],['icStair','stairs']]){const el=$(id);if(el){el.src=HUDI(n);el.classList.add('hi');}}const ib=$('icBow');if(ib){ib.classList.add('hi');ib.dataset.bow=wIcon('bow');ib.dataset.atk=HUDI('attack');}}
+function setHudIcons(){for(const[id,n]of[['icPotR','hp'],['icPotB','mp'],['icSearch','wait'],['icExplore','auto'],['icStair','stairs'],['icSwap','swap']]){const el=$(id);if(el){el.src=HUDI(n);el.classList.add('hi');}}const ib=$('icBow');if(ib){ib.classList.add('hi');ib.dataset.bow=wIcon('bow');ib.dataset.atk=HUDI('attack');}}
 setHudIcons();
 
 /* ================= 테마 ================= */

@@ -5,9 +5,15 @@ let DPR=1,K=3,TILE=48,vign=null,lc=null,lctx=null,last=performance.now(),T=0;
 const titleEmbers=[];
 /* 무대 크기가 바뀔 때만 캔버스를 다시 만든다(같은 크기로 다시 대입하면 캔버스가 지워져 한 프레임 깜빡임).
  * 바뀐 경우에도 같은 자리에서 바로 한 프레임 그려 빈 화면이 보이지 않게 한다. */
+/* HUD 자리: 카메라를 HUD 사이 빈 곳 가운데로, 보스 막대·미니맵 위치 */
+const HUDL={oy:0,bossY:34,mmY:8,mmW:0,mmH:0};
+function hudLayout(){const sr=stage.getBoundingClientRect(),hs=$('hSt'),hc=$('hCard');if(!hs||!hc||sr.height<2)return;const mob=sr.width<620;
+ const top=Math.max(hs.getBoundingClientRect().bottom,hc.getBoundingClientRect().bottom)-sr.top;HUDL.mmY=Math.max(8,hc.getBoundingClientRect().top-sr.top);
+ HUDL.bossY=Math.round(top+22);stage.style.setProperty('--hudB',Math.round(top)+'px');stage.style.setProperty('--bossY',HUDL.bossY+'px');const bot=mob?Math.min(sr.height*.42,300):130;HUDL.oy=mob?Math.round((top-bot)/2):0;}
+const camOf=()=>[Math.round(P.dx*TILE+TILE/2-cv.width/2),Math.round(P.dy*TILE+TILE/2-cv.height/2-HUDL.oy*DPR)];
 function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;const dpr=Math.min(3,window.devicePixelRatio||1),nw=Math.max(1,Math.round(r.width*dpr)),nh=Math.max(1,Math.round(r.height*dpr));if(lc&&nw===cv.width&&nh===cv.height&&dpr===DPR)return;DPR=dpr;cv.width=nw;cv.height=nh;
  const mob=r.width<620;const across=mob?9.5:19,down=mob?9:11;K=clamp(Math.round(Math.min(cv.width/across,cv.height/down)/32)*2,2,10);TILE=K*16;
- lc=mkC(cv.width,cv.height);lctx=lc.getContext('2d');
+ lc=mkC(cv.width,cv.height);lctx=lc.getContext('2d');hudLayout();
  vign=mkC(cv.width,cv.height);const g=vign.getContext('2d');const R=Math.max(cv.width,cv.height)*.65;const gr=g.createRadialGradient(cv.width/2,cv.height/2,R*.4,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);;if(P&&map&&typeof drawFrame==='function')try{drawFrame(last);}catch(e){}}
 /* ===== 모션 요청 2): 처치·레벨업·상자 ===== */
 /* 처치: 흰 번쩍임(0.12초, 살짝 부풂) → 도트 조각으로 부서져 흩어짐(중력·서서히 사라짐). 조각 궤적은 시드로 고정해 깜빡임 없음 */
@@ -93,7 +99,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
  for(const t of traps)if(t.fx>0)t.fx-=dt;
  if(P.hurtD>0)P.hurtD-=dt;else P.hurtT=Math.max(0,P.hurtT-dt);if(P.anim){P.anim.t+=dt;if(P.anim.t>P.anim.dur)P.anim=null;}
  let sx=0,sy=0;if(UI.shake===false)shake=0;if(shake>0){shake=Math.max(0,shake-dt*5);const m=shake*K*1.6;sx=Math.round(Math.sin(T*83)*m);sy=Math.round(Math.cos(T*71)*m);}
- const th=theme(),tl=tiles(),camX=Math.round(P.dx*TILE+TILE/2-cv.width/2)+sx,camY=Math.round(P.dy*TILE+TILE/2-cv.height/2)+sy;
+ const th=theme(),tl=tiles(),[cx0,cy0]=camOf(),camX=cx0+sx,camY=cy0+sy;
  const W=cv.width,H=cv.height;ctx.fillStyle='#05040a';ctx.fillRect(0,0,W,H);
  const x0=Math.max(0,Math.floor(camX/TILE)),y0=Math.max(0,Math.floor(camY/TILE)),x1=Math.min(MW-1,Math.ceil((camX+W)/TILE)),y1=Math.min(MH-1,Math.ceil((camY+H)/TILE));
  const sp=(x,y)=>[Math.round(x*TILE-camX),Math.round(y*TILE-camY)];
@@ -190,7 +196,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
     const cx=px+Math.round(TILE*(scB>1?scB*.8:.8)),by2=py+Math.round(TILE*.42)+bob;
     ctx.globalAlpha=ic===0&&!e.tg?Math.min(1,e.alertT*3):1;ohIcon(ic,cx,by2,s2);ctx.globalAlpha=1;}}}
  const boss=ents.find(e=>e.boss);if(boss!==undefined!==bossUI){bossUI=!!boss;document.body.classList.toggle('bossfight',bossUI);}
- if(boss){const mobB=W/DPR<620,bw=Math.round(Math.min(W*(mobB?.9:.56),560*DPR)),bh=Math.round((mobB?9:11)*DPR),bx=Math.round((W-bw)/2),by=Math.round((mobB?30:34)*DPR),fr=boss.hp/boss.maxHp;
+ if(boss){const mobB=W/DPR<620,bw=Math.round(Math.min(W*(mobB?.9:.56),560*DPR)),bh=Math.round((mobB?9:11)*DPR),bx=Math.round((W-bw)/2),by=Math.round((mobB?HUDL.bossY:34)*DPR),fr=boss.hp/boss.maxHp;
   if(!bossGhost||bossGhost<fr)bossGhost=fr;else bossGhost=Math.max(fr,bossGhost-dt*.35);
   const g0=ctx.createLinearGradient(0,by-24*DPR,0,by+bh+10*DPR);g0.addColorStop(0,'rgba(8,4,6,0)');g0.addColorStop(.35,'rgba(8,4,6,.78)');g0.addColorStop(1,'rgba(8,4,6,0)');ctx.fillStyle=g0;ctx.fillRect(bx-30*DPR,by-24*DPR,bw+60*DPR,bh+34*DPR);
   ctx.fillStyle='#0b0507';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);ctx.fillStyle='#8a6a3a';ctx.fillRect(bx-DPR,by-DPR,bw+2*DPR,DPR);ctx.fillRect(bx-DPR,by+bh,bw+2*DPR,DPR);ctx.fillRect(bx-DPR,by-DPR,DPR,bh+2*DPR);ctx.fillRect(bx+bw,by-DPR,DPR,bh+2*DPR);
@@ -208,7 +214,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
   if(/^[+\-]?\d+!?$/.test(f.text)){const p=Math.max(2,Math.round(K*(f.big?.78:.52)))+(age<.1?1:0),im=pxText(f.text,f.color,p);ctx.globalAlpha=Math.min(1,f.life*3);ctx.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height/2));continue;}
   ctx.font=`700 ${Math.round(TILE*(f.big?.46:.34)*pop)}px 'Hahmlet',serif`;ctx.globalAlpha=Math.min(1,f.life*3);ctx.lineWidth=Math.max(2,K*.9);ctx.strokeStyle='#0a0710';ctx.strokeText(f.text,x,y);ctx.fillStyle=f.color;ctx.fillText(f.text,x,y);}ctx.globalAlpha=1;
  banners=banners.filter(b=>(b.t+=dt)<b.dur);const bn=banners[banners.length-1];if(bn){const f=bn.t/bn.dur,al=f<.15?f/.15:f>.75?(1-f)/.25:1;ctx.globalAlpha=al;const cy=H*.3;const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(10,8,16,0)');g.addColorStop(.5,'rgba(10,8,16,.8)');g.addColorStop(1,'rgba(10,8,16,0)');ctx.fillStyle=g;ctx.fillRect(0,cy-TILE*.75,W,TILE*1.5);ctx.fillStyle=bn.color;ctx.fillRect(W*.3,cy-TILE*.75,W*.4,Math.max(1,K/2));ctx.fillRect(W*.3,cy+TILE*.75,W*.4,Math.max(1,K/2));ctx.font=`700 ${Math.round(TILE*.62)}px 'Hahmlet',serif`;ctx.fillStyle=bn.color;ctx.fillText(bn.text,W/2,cy-TILE*.15);ctx.font=`700 ${Math.round(TILE*.3)}px 'Hahmlet',serif`;ctx.fillStyle='#e9e4f2';ctx.fillText(bn.sub,W/2,cy+TILE*.4);ctx.globalAlpha=1;}
- const mob=W/DPR<620,ms=Math.max(1,Math.round((mob?1.2:2)*DPR)),mw=MW*ms,mh=MH*ms,mx=W-mw-Math.round(8*DPR),my=Math.round((boss&&mob?60:8)*DPR);
+ const mob=W/DPR<620,ms=Math.max(1,Math.round((mob?1.2:2)*DPR)),mw=MW*ms,mh=MH*ms,mx=W-mw-Math.round(8*DPR),my=Math.round(HUDL.mmY*DPR);if(HUDL.mmW!==mw/DPR){HUDL.mmW=mw/DPR;HUDL.mmH=mh/DPR;stage.style.setProperty('--mmW',Math.round(mw/DPR+8)+'px');stage.style.setProperty('--mmH',Math.round(mh/DPR+8)+'px');}
  ctx.fillStyle='rgba(8,6,12,.72)';ctx.fillRect(mx-4,my-4,mw+8,mh+8);ctx.strokeStyle='#5a5370';ctx.lineWidth=1;ctx.strokeRect(mx-4.5,my-4.5,mw+9,mh+9);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=idx(x,y);if(!seen[k]||!map[k])continue;const h=haz.get(k);ctx.fillStyle=map[k]===2?'#f7d98e':h?(h.type==='lava'?'#a8401a':h.type==='mire'?'#3f6a32':h.type==='frost'?'#5a7898':'#6b6380'):vis[k]?'#6b6380':'#37313f';ctx.fillRect(mx+x*ms,my+y*ms,ms,ms);}
  if(hasR('abysseye'))for(const e of enemies)if(!e.dead&&e.dormant&&seen[idx(e.x,e.y)]){ctx.fillStyle='#8a4a60';ctx.fillRect(mx+e.x*ms,my+e.y*ms,ms,ms);}
