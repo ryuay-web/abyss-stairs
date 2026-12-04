@@ -405,5 +405,6 @@ function renderHud(st){const set=(id,v)=>{if(HUDC[id]!==v){HUDC[id]=v;const el=$
  add(HUDI('mpregen'),Math.max(0,mpCap()-P.mpUsed),'MP 자연 회복 남은 양 (층마다 한도)');
  if(u('phoenix')&&!P.phoenixUsed)add(HUDI('phoenix'),1,'부활');add(HUDI('kills'),P.kills,'처치');
  const h=it.join('');if(HUDC.st!==h){HUDC.st=h;$('hSt').innerHTML=h;}
- hudPort(c);}
+ hudPort(c);
+ {const src=THEME_IMG[tIdx()]||'';if(HUDC.bg!==src){HUDC.bg=src;const u=src?(window.ASSET&&window.ASSET[src])||new URL(src,document.baseURI).href:'';stage.style.setProperty('--bg',u?`url("${u}")`:'none');}}}
 function hudPort(c){const cv2=$('hPort');if(!cv2)return;const src=SPR.player;if(!src||HUDC.port===src)return;HUDC.port=src;const g=cv2.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,32,32);const w=src.width,h=src.height;g.drawImage(src,0,0,w,h,(32-w*32/Math.max(w,h))/2,4,w*32/Math.max(w,h),h*32/Math.max(w,h));}

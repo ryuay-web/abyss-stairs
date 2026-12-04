@@ -9,10 +9,40 @@ const titleEmbers=[];
 const HUDL={oy:0,bossY:34,mmY:8,mmW:0,mmH:0};
 function hudLayout(){const sr=stage.getBoundingClientRect(),hs=$('hSt'),hc=$('hCard');if(!hs||!hc||sr.height<2)return;const mob=sr.width<620;
  const top=Math.max(hs.getBoundingClientRect().bottom,hc.getBoundingClientRect().bottom)-sr.top;HUDL.mmY=Math.max(8,hc.getBoundingClientRect().top-sr.top);
- HUDL.bossY=Math.round(top+22);stage.style.setProperty('--hudB',Math.round(top)+'px');stage.style.setProperty('--bossY',HUDL.bossY+'px');const bot=mob?Math.min(sr.height*.42,300):130;HUDL.oy=mob?Math.round((top-bot)/2):0;}
-const camOf=()=>[Math.round(P.dx*TILE+TILE/2-cv.width/2),Math.round(P.dy*TILE+TILE/2-cv.height/2-HUDL.oy*DPR)];
+ HUDL.bossY=mob?Math.round(top+22):78;stage.style.setProperty('--hudB',Math.round(top)+'px');stage.style.setProperty('--bossY',HUDL.bossY+'px');const bot=mob?Math.min(sr.height*.36,250):130;HUDL.oy=mob?Math.round((top-bot)/2):0;}
+/* ===== 방 종류별 배율 · 보이는 영역 =====
+ * 도트 한 칸 = 정수 장치 픽셀(S)이어야 깜빡임·굵기 차이가 없다 → TILE=32·S(K=2S). 배율은 S를 바꿔 정한다.
+ * 일반: S0, 보이는 영역 = 모바일 가운데 3:4 · PC 4:3. 정예(깨어 있는 정예가 시야에): S0≥4면 한 단계 줌아웃, 아니면 영역만 넓힘.
+ * 보스방 안: 방 전체가 들어오는 가장 큰 S(대개 S0의 2/3 = 1.5배 줌아웃), 카메라는 방 가운데 고정, 영역 = 방 둘레. 영역 밖은 테마 배경. */
+const VIEW={S0:3,S:3,mode:'normal',eliteT:0,masks:new Map(),room:null,box:null,snap:true};
+function bossRoomOf(){if(floor%5!==0||!rooms)return null;const r=rooms.find(r=>r.boss);if(!r||!P)return null;return(P.x>=r.x&&P.x<r.x+r.w&&P.y>=r.y&&P.y<r.y+r.h)?r:null;}
+function viewWant(dt){const br=bossRoomOf();VIEW.room=br;
+ if(br){const fitW=Math.floor(cv.width/(br.w*32)),fitH=Math.floor(cv.height*.86/((br.h+1)*32));return['boss',clamp(Math.min(VIEW.S0,fitW,fitH),1,VIEW.S0)];}
+ if(enemies.some(e=>e.elite&&!e.dead&&e.alert&&!e.dormant&&vis[idx(e.x,e.y)]))VIEW.eliteT=2.5;else VIEW.eliteT=Math.max(0,VIEW.eliteT-dt);
+ if(VIEW.eliteT>0)return['elite',VIEW.S0>=4?VIEW.S0-1:VIEW.S0];return['normal',VIEW.S0];}
+function viewSet(mode,S,anim){const old=VIEW.S;if(old!==S||(mode==='boss')!==(VIEW.mode==='boss'))VIEW.snap=true;VIEW.mode=mode;VIEW.S=S;K=2*S;TILE=K*16;if(anim&&old!==S&&UI.shake!==false){const f=viewFocus();cv.style.transition='none';cv.style.transformOrigin=`${f[0]/DPR}px ${f[1]/DPR}px`;cv.style.transform=`scale(${(old/S).toFixed(3)})`;void cv.offsetWidth;cv.style.transition='transform .38s cubic-bezier(.2,.7,.2,1)';cv.style.transform='';}}
+/* 화면에서 초점(캐릭터 또는 보스방 가운데)이 놓일 자리 */
+const viewFocus=()=>[cv.width/2,cv.height/2+HUDL.oy*DPR];
+const camOf=()=>{const[fx,fy]=viewFocus();if(VIEW.mode==='boss'&&VIEW.room){const r=VIEW.room;return[Math.round((r.x+r.w/2)*TILE-fx),Math.round((r.y+r.h/2)*TILE-fy)];}return[Math.round(P.dx*TILE+TILE/2-fx),Math.round(P.dy*TILE+TILE/2-fy)];};
+/* 보이는 영역(장치 픽셀) */
+function viewRect(camX,camY){const W=cv.width,H=cv.height,mob=W/DPR<620,[fx,fy]=viewFocus();
+ if(VIEW.mode==='boss'&&VIEW.room){const r=VIEW.room,m=TILE*.9;return[r.x*TILE-camX-m,(r.y-1)*TILE-camY-m,r.w*TILE+2*m,(r.h+1)*TILE+2*m,TILE*.9];}
+ const big=VIEW.mode==='elite'&&VIEW.S===VIEW.S0;
+ if(mob){const w=W,h=Math.min(H,W*4/3+(big?110*DPR:0));return[0,fy-h/2,w,h,46*DPR];}
+ const h=Math.min(H,H-(big?0:70*DPR)),w=Math.min(W,h*4/3+(big?160*DPR:0));return[fx-w/2,fy-h/2,w,h,70*DPR];}
+/* 가장자리가 부드럽게 사라지는 가림판(크기별로 한 번만 만듦) */
+function viewMask(w,h,fe){w=Math.max(2,Math.round(w));h=Math.max(2,Math.round(h));fe=Math.max(1,Math.round(fe));const key=w+'x'+h+'x'+fe;let c=VIEW.masks.get(key);if(c)return c;if(VIEW.masks.size>8)VIEW.masks.clear();
+ c=mkC(w,h);const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,ss=t=>t<=0?0:t>=1?1:t*t*(3-2*t),cx=new Float32Array(w),cy=new Float32Array(h);
+ for(let x=0;x<w;x++)cx[x]=ss(Math.min(x,w-1-x)/fe);for(let y=0;y<h;y++)cy[y]=ss(Math.min(y,h-1-y)/fe);
+ for(let y=0,i=3;y<h;y++)for(let x=0;x<w;x++,i+=4)d[i]=255*cx[x]*cy[y];g.putImageData(im,0,0);VIEW.masks.set(key,c);return c;}
+function applyView(camX,camY,dt){const W=cv.width,H=cv.height,t=viewRect(camX,camY),b=VIEW.box;
+ /* 영역 크기는 부드럽게 따라감(보스방 전환처럼 배율이 바뀌는 때는 바로) */
+ if(!b||VIEW.snap){VIEW.box=t.slice();VIEW.snap=false;}else{const k=1-Math.exp(-(dt||0)*9);for(let i=0;i<4;i++)b[i]+=(t[i]-b[i])*k;b[4]=t[4];}
+ const[x,y,w,h,fe]=VIEW.box;const X=Math.round(x),Y=Math.round(y),Wd=Math.round(w),Hd=Math.round(h);if(X<=0&&Y<=0&&X+Wd>=W&&Y+Hd>=H&&VIEW.mode!=='boss'){return;}
+ ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(viewMask(t[2],t[3],fe),X,Y,Wd,Hd);ctx.restore();
+ if(Y>0)ctx.clearRect(0,0,W,Y);if(Y+Hd<H)ctx.clearRect(0,Y+Hd,W,H);if(X>0)ctx.clearRect(0,0,X,H);if(X+Wd<W)ctx.clearRect(X+Wd,0,W,H);}
 function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;const dpr=Math.min(3,window.devicePixelRatio||1),nw=Math.max(1,Math.round(r.width*dpr)),nh=Math.max(1,Math.round(r.height*dpr));if(lc&&nw===cv.width&&nh===cv.height&&dpr===DPR)return;DPR=dpr;cv.width=nw;cv.height=nh;
- const mob=r.width<620;const across=mob?9.5:19,down=mob?9:11;K=clamp(Math.round(Math.min(cv.width/across,cv.height/down)/32)*2,2,10);TILE=K*16;
+ const mob=r.width<620;const across=mob?9.5:13,down=mob?9:9;VIEW.S0=clamp(Math.round(Math.min(cv.width/across,cv.height/down)/32),1,5);VIEW.masks.clear();VIEW.snap=true;if(P&&map&&rooms){const[m,S]=viewWant(0);viewSet(m,S,false);}else viewSet('normal',VIEW.S0,false);
  lc=mkC(cv.width,cv.height);lctx=lc.getContext('2d');hudLayout();
  vign=mkC(cv.width,cv.height);const g=vign.getContext('2d');const R=Math.max(cv.width,cv.height)*.65;const gr=g.createRadialGradient(cv.width/2,cv.height/2,R*.4,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);;if(P&&map&&typeof drawFrame==='function')try{drawFrame(last);}catch(e){}}
 /* ===== 모션 요청 2): 처치·레벨업·상자 ===== */
@@ -99,6 +129,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
  for(const t of traps)if(t.fx>0)t.fx-=dt;
  if(P.hurtD>0)P.hurtD-=dt;else P.hurtT=Math.max(0,P.hurtT-dt);if(P.anim){P.anim.t+=dt;if(P.anim.t>P.anim.dur)P.anim=null;}
  let sx=0,sy=0;if(UI.shake===false)shake=0;if(shake>0){shake=Math.max(0,shake-dt*5);const m=shake*K*1.6;sx=Math.round(Math.sin(T*83)*m);sy=Math.round(Math.cos(T*71)*m);}
+ {const[m,S]=viewWant(dt);if(m!==VIEW.mode||S!==VIEW.S)viewSet(m,S,true);}
  const th=theme(),tl=tiles(),[cx0,cy0]=camOf(),camX=cx0+sx,camY=cy0+sy;
  const W=cv.width,H=cv.height;ctx.fillStyle='#05040a';ctx.fillRect(0,0,W,H);
  const x0=Math.max(0,Math.floor(camX/TILE)),y0=Math.max(0,Math.floor(camY/TILE)),x1=Math.min(MW-1,Math.ceil((camX+W)/TILE)),y1=Math.min(MH-1,Math.ceil((camY+H)/TILE));
@@ -195,8 +226,9 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
     /* 적 칸 오른쪽 위 모서리에 붙여 어느 적의 표시인지 분명하게 */
     const cx=px+Math.round(TILE*(scB>1?scB*.8:.8)),by2=py+Math.round(TILE*.42)+bob;
     ctx.globalAlpha=ic===0&&!e.tg?Math.min(1,e.alertT*3):1;ohIcon(ic,cx,by2,s2);ctx.globalAlpha=1;}}}
+ applyView(camX,camY,dt);
  const boss=ents.find(e=>e.boss);if(boss!==undefined!==bossUI){bossUI=!!boss;document.body.classList.toggle('bossfight',bossUI);}
- if(boss){const mobB=W/DPR<620,bw=Math.round(Math.min(W*(mobB?.9:.56),560*DPR)),bh=Math.round((mobB?9:11)*DPR),bx=Math.round((W-bw)/2),by=Math.round((mobB?HUDL.bossY:34)*DPR),fr=boss.hp/boss.maxHp;
+ if(boss){const mobB=W/DPR<620,bw=Math.round(Math.min(W*(mobB?.9:.56),560*DPR)),bh=Math.round((mobB?9:11)*DPR),bx=Math.round((W-bw)/2),by=Math.round(HUDL.bossY*DPR),fr=boss.hp/boss.maxHp;
   if(!bossGhost||bossGhost<fr)bossGhost=fr;else bossGhost=Math.max(fr,bossGhost-dt*.35);
   const g0=ctx.createLinearGradient(0,by-24*DPR,0,by+bh+10*DPR);g0.addColorStop(0,'rgba(8,4,6,0)');g0.addColorStop(.35,'rgba(8,4,6,.78)');g0.addColorStop(1,'rgba(8,4,6,0)');ctx.fillStyle=g0;ctx.fillRect(bx-30*DPR,by-24*DPR,bw+60*DPR,bh+34*DPR);
   ctx.fillStyle='#0b0507';ctx.fillRect(bx-2*DPR,by-2*DPR,bw+4*DPR,bh+4*DPR);ctx.fillStyle='#8a6a3a';ctx.fillRect(bx-DPR,by-DPR,bw+2*DPR,DPR);ctx.fillRect(bx-DPR,by+bh,bw+2*DPR,DPR);ctx.fillRect(bx-DPR,by-DPR,DPR,bh+2*DPR);ctx.fillRect(bx+bw,by-DPR,DPR,bh+2*DPR);

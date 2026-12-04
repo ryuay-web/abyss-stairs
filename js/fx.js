@@ -28,5 +28,5 @@ function banner(text,sub,color){banners.push({text,sub,color,t:0,dur:2});}
 
 /* ================= 기록 ================= */
 function log(t,cls=''){LOG.push({t,cls});if(LOG.length>80)LOG.shift();renderLog();}
-function renderLog(){const el=$('log');el.innerHTML=LOG.slice(-40).map(l=>`<div class="${l.cls?'l-'+l.cls:''}">${esc(l.t)}</div>`).join('');el.scrollTop=el.scrollHeight;$('toast').innerHTML=LOG.slice(-2).map(l=>`<div class="${l.cls?'l-'+l.cls:''}">${esc(l.t)}</div>`).join('');}
+function renderLog(){const el=$('log');el.innerHTML=LOG.slice(-40).map(l=>`<div class="${l.cls?'l-'+l.cls:''}">${esc(l.t)}</div>`).join('');el.scrollTop=el.scrollHeight;$('toast').innerHTML=LOG.slice(-3).map(l=>`<div class="${l.cls?'l-'+l.cls:''}">${esc(l.t)}</div>`).join('');}
 

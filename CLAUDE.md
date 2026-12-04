@@ -36,4 +36,5 @@
 - 초록 배경 그림: `python3 tools/key_one.py 원본.png assets/<폴더>/<이름>.webp` → 원본은 `assets/raw/`에 보관.
 - 직업: `assets/job/<계열>_<단계>.webp` 후 `content.js`의 `JOB_ART`에 `'계열_단계'` 추가.
 - 보스 2페이즈: `assets/boss/<spr>_p2.webp` 후 `BOSS_P2_ART`에 추가. 테마 배경: `assets/theme/` + `js/run.js`의 `THEME_IMG`(THEMES 순서, 없는 테마는 null).
+- UI 장식(테두리·고리·명판): `python3 tools/ui/draw_orn.py` → `assets/ui/orn/*.svg`. HUD 아이콘: `python3 tools/icons/cut_hud.py`.
 - 테마 추가: `js/core.js`의 `THEMES`에 팔레트·`base`(소품·음악·타일 장식 기준 0~3)·`boss`·`amb`·`fav` 지정. 구간 추첨은 `js/laws.js`.

@@ -39,7 +39,7 @@ function placeProps(start,bossRoom){const D=PROPDEF[theme().base];if(!D||!window
   if(D.corner!=null&&Math.random()<.6&&!used.has(idx(r.x,r.y))&&!near(r.x,r.y)){used.add(idx(r.x,r.y));props.push({x:r.x,y:r.y,n:'p'+D.k+D.corner,b:0});}
   if(D.hang!=null&&Math.random()<.5){const x=r.x+1+Math.floor(Math.random()*Math.max(1,r.w-2)),y=r.y;if(!used.has(idx(x,y))&&map[idx(x,y-1)]===0&&!near(x,y)){used.add(idx(x,y));props.push({x,y,n:'p'+D.k+D.hang,b:0});}}}
  for(const p of props){const li=D.light&&D.light[+p.n.slice(2)];if(li)p.l=li;}}
-function genFloor(){
+function genFloor(){if(typeof VIEW!=="undefined")VIEW.snap=true;
  map=new Uint8Array(MW*MH);seen=new Uint8Array(MW*MH);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());
  rooms=[];props=[];enemies=[];items=[];tele=[];torches=[];corpses=[];projs=[];fx=[];traps=[];haz=new Map();stairHint=false;
  const bossF=floor%5===0;let tries=0;P.laws=lawPick();const target=ri(8,12);

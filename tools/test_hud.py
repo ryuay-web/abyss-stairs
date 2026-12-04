@@ -38,3 +38,22 @@ async def main():
         print('RESULT','PASS' if ok else 'FAIL')
         await b.close()
 asyncio.run(main())
+
+# 보스방: 배율·카메라 고정 · 탭 좌표가 카메라와 맞는지
+async def boss():
+    async with async_playwright() as p:
+        b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':760},device_scale_factor=2);errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto(URL);await pg.wait_for_timeout(1100);await pg.keyboard.press('Enter');await pg.wait_for_timeout(800)
+        for _ in range(3):
+            await pg.evaluate(CLOSE);await pg.wait_for_timeout(250)
+        await pg.evaluate("()=>window.__abyss.setFloor(10)");await pg.wait_for_timeout(1000)
+        for _ in range(4):
+            await pg.evaluate(CLOSE);await pg.wait_for_timeout(250)
+        r=await pg.evaluate("""()=>{const G=window.__abyss,P=G.P;const S0=VIEW.S0;const rm=rooms.find(r=>r.boss);P.x=P.dx=rm.x+2;P.y=P.dy=rm.cy;computeFOV();return [S0,rm.w,rm.h]}""")
+        await pg.wait_for_timeout(500)
+        v=await pg.evaluate("""()=>{const P=window.__abyss.P;const[cx,cy]=camOf();const rc=cv.getBoundingClientRect();const x=((P.x+.5)*TILE-cx)/DPR+rc.left,y=((P.y+.5)*TILE-cy)/DPR+rc.top;const t=tileAt({clientX:x,clientY:y});
+          const rm=VIEW.room;const fits=rm&&rm.w*TILE<=cv.width;return {mode:VIEW.mode,S:VIEW.S,tile:t,me:[P.x,P.y],fits}}""")
+        print('boss',r,v,errs)
+        ok=v['mode']=='boss' and v['S']<r[0] and v['tile']==v['me'] and v['fits'] and not errs
+        print('RESULT','PASS' if ok else 'FAIL');await b.close()
+asyncio.run(boss())
