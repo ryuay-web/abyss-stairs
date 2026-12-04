@@ -162,6 +162,15 @@ function playerMelee(e,ox,oy,sbIn){const st=S(),w=P.weapon,wt=WT[w.type],kind=wt
  legendThunder(e);
  if(u('rage'))P.rage=Math.min(P.rage+1,4*u('rage'));
  fxDelay=0;}
+/* 공격 버튼(F): 근접 무기는 닿는 적(바로 옆 4방향, 사슬추는 사이가 빈 2칸)을 바로 친다. 원거리 무기는 사격.
+ * 대상: 바라보는 방향 → 공격을 예고 중인 적 → 체력이 가장 낮은 적. 잠든 적(미믹·석상)은 자동으로 고르지 않는다. */
+function meleeTargets(){const wt=WT[P.weapon.type],out=[];const sb=P.swapBuff===P.weapon.type?BAL.swap.reach[P.weapon.type]||0:0,reach=wt.reach?wt.reach+sb:1;
+ for(const[dx,dy]of DIR4){for(let r=1;r<=reach;r++){const x=P.x+dx*r,y=P.y+dy*r;if(!walk(x,y))break;const e=enemyAt(x,y);if(e){if(!e.dead&&!e.dormant&&vis[idx(x,y)])out.push({e,dx,dy,r});break;}}}
+ return out;}
+function attackAct(){if(dead||modalOpen||!P)return;const wt=WT[P.weapon.type];if(wt.range){shoot();return;}
+ const ts=meleeTargets();if(!ts.length){log(P.wR?'닿는 거리에 적이 없다 — 멀리 있으면 무기 바꾸기(Tab) 후 사격':'닿는 거리에 적이 없다','dim');sfx('deny');return;}
+ const fd=P.fdir||[0,0];ts.sort((a,b)=>((b.dx===fd[0]&&b.dy===fd[1])-(a.dx===fd[0]&&a.dy===fd[1]))||((b.e.tg?1:0)-(a.e.tg?1:0))||(a.r-b.r)||(a.e.hp-b.e.hp));
+ const t=ts[0];tryMove(t.dx,t.dy);}
 function shoot(){if(dead||modalOpen||!P)return;const w=P.weapon,wt=WT[w.type];
  if(!wt.range){if(P.wR){log('근접 무기를 들고 있다 — 무기 바꾸기(Tab) 후 사격','dim');}else log('원거리 무기가 없다 — 활·석궁 같은 무기를 찾아보자','dim');sfx('deny');return;}
  if((P.reload||0)>0){log(`장전 중 — ${P.reload}걸음 남음`,'dim');sfx('deny');return;}

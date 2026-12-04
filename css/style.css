@@ -96,6 +96,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .act b{color:var(--gold)}
 .act:hover:not(:disabled){background:linear-gradient(#4a2b2e,#301b1d)}
 .act:disabled{opacity:.35;cursor:default}
+.act.hit{border-color:#e6c88a;box-shadow:inset 0 0 0 1px #e6c88a66,0 0 10px #e6c88a55;color:#fff2d6}
 #bDown:not(:disabled){border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px #f7d98e33,inset 0 1px 0 #ffffff12}
 #dpad{display:none}
 /* 모달 */
