@@ -109,6 +109,8 @@ window.ABYSS_BAL = {
   /* 8단계 상점: 가호 환급, 인도서 */
   shop: { blessRefund: 100, guideW: 1.5, guideTo: 5 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
+  /* 화면 배율(연출용): 보스방 줌아웃 배율, 보스 그림 크기 배율 */
+  view: { bossZoom: 1.2, bossScale: 1.3 },
   dtype: {
     leech: ['melee', 'shot'],
     crit: ['melee', 'shot', 'spell']

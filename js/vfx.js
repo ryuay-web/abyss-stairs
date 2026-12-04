@@ -223,3 +223,72 @@ function drawBossTele(sp) {
     tgTile(px, py, t.chill ? [140, 215, 255] : [255, 96, 50], 1, true, true);
   }
 }
+
+/* ---------- 보스방 둘레 성벽 (두꺼운 벽 · 기둥 · 모서리 화로) ----------
+ * 방 바깥 1칸 띠(위쪽은 벽면 줄 위 1칸)를 석재로 칠한다. 통로·문 자리는 비워 두고 양옆에 문기둥.
+ * 모서리 네 곳은 큰 기둥 + 화로(불꽃은 시간으로 계산 → 깜빡임 없음). 화로 위치를 돌려줘 빛을 더한다. */
+function drawBossWalls(r, sp, th) {
+  const t = TILE, k = Math.max(1, Math.round(K / 2)), out = [];
+  const x0 = r.x - 1, x1 = r.x + r.w, y0 = r.y - 2, y1 = r.y + r.h;   // 띠가 지나는 칸 범위(위쪽은 벽면 줄 위)
+  const sh = (h, f) => { h = (h || '#3a3347').replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, c => c + c) : h, 16); return `rgb(${Math.round((n >> 16 & 255) * f)},${Math.round((n >> 8 & 255) * f)},${Math.round((n & 255) * f)})`; };
+  const dark = sh(th.cap, .55), mid = sh(th.wa, .5), base = sh(th.wa, .78), hi = sh(th.waH, .8), lt = th.lt || '#ffb46a';
+  const band = [];
+  for (let x = x0; x <= x1; x++) { band.push([x, y0, 'h']); band.push([x, y1, 'h']); }
+  for (let y = y0 + 1; y < y1; y++) { band.push([x0, y, 'v']); band.push([x1, y, 'v']); }
+  const open = (x, y) => walk(x, y) || map[idx(x, y)] === 2;
+  {const [ax, ay] = sp(x0, y0), [bx, by] = sp(x1 + 1, y1 + 1), o = Math.round(t * .45);
+   ctx.save(); ctx.fillStyle = '#00000066'; ctx.fillRect(ax - o, ay - o, bx - ax + 2 * o, o); ctx.fillRect(ax - o, by, bx - ax + 2 * o, o); ctx.fillRect(ax - o, ay, o, by - ay); ctx.fillRect(bx, ay, o, by - ay); ctx.restore();}
+  for (const [x, y, d] of band) {
+    if (x < 0 || y < 0 || x >= MW || y >= MH || !seen[idx(x, y)]) continue;
+    if (open(x, y)) continue;
+    // 위쪽 띠 아래의 벽면 줄(y0+1)이 통로면 그 위도 비움
+    if (y === y0 && open(x, y0 + 1) && x > x0 && x < x1) continue;
+    const [px, py] = sp(x, y), inner = d === 'h' ? (y === y0 ? 'b' : 't') : (x === x0 ? 'r' : 'l');
+    // 바탕: 바깥 어둡게 → 안쪽 밝게
+    const g = inner === 'b' ? ctx.createLinearGradient(0, py, 0, py + t) : inner === 't' ? ctx.createLinearGradient(0, py + t, 0, py) : inner === 'r' ? ctx.createLinearGradient(px, 0, px + t, 0) : ctx.createLinearGradient(px + t, 0, px, 0);
+    g.addColorStop(0, dark); g.addColorStop(.45, mid); g.addColorStop(1, base);
+    ctx.fillStyle = g; ctx.fillRect(px, py, t, t);
+    // 석재 줄눈
+    ctx.fillStyle = '#00000055';
+    if (d === 'h') { for (let i = 1; i < 3; i++) ctx.fillRect(px, Math.round(py + t * i / 3), t, k); const off = (x % 2) ? t / 2 : 0; ctx.fillRect(Math.round(px + off), py, k, Math.round(t / 3)); ctx.fillRect(Math.round(px + t / 2 - off), Math.round(py + t / 3), k, Math.round(t / 3)); ctx.fillRect(Math.round(px + off), Math.round(py + 2 * t / 3), k, Math.round(t / 3)); }
+    else { for (let i = 1; i < 3; i++) ctx.fillRect(Math.round(px + t * i / 3), py, k, t); const off = (y % 2) ? t / 2 : 0; ctx.fillRect(px, Math.round(py + off), Math.round(t / 3), k); ctx.fillRect(Math.round(px + t / 3), Math.round(py + t / 2 - off), Math.round(t / 3), k); ctx.fillRect(Math.round(px + 2 * t / 3), Math.round(py + off), Math.round(t / 3), k); }
+    // 안쪽 테: 밝은 돌 + 청동 줄
+    ctx.fillStyle = hi; const e = Math.max(k, Math.round(t * .1));
+    if (inner === 'b') ctx.fillRect(px, py + t - e, t, e); else if (inner === 't') ctx.fillRect(px, py, t, e); else if (inner === 'r') ctx.fillRect(px + t - e, py, e, t); else ctx.fillRect(px, py, e, t);
+    ctx.fillStyle = '#c9a25c'; ctx.globalAlpha = .55;
+    if (inner === 'b') ctx.fillRect(px, py + t - e - k, t, k); else if (inner === 't') ctx.fillRect(px, py + e, t, k); else if (inner === 'r') ctx.fillRect(px + t - e - k, py, k, t); else ctx.fillRect(px + e, py, k, t);
+    ctx.globalAlpha = 1;
+    // 3칸마다 버팀벽(조금 밝은 돌출)
+    if ((d === 'h' ? x - x0 : y - y0) % 3 === 0) { ctx.fillStyle = '#ffffff10'; ctx.fillRect(Math.round(px + t * .3), Math.round(py + t * .15), Math.round(t * .4), Math.round(t * .7)); ctx.fillStyle = '#0000004a'; ctx.fillRect(Math.round(px + t * .7), Math.round(py + t * .15), k, Math.round(t * .7)); }
+  }
+  // 문·통로 양옆 문기둥
+  for (const [x, y, d] of band) {
+    if (x < 0 || y < 0 || x >= MW || y >= MH || !seen[idx(x, y)] || !open(x, y)) continue;
+    for (const [a, b] of d === 'h' ? [[-1, 0], [1, 0]] : [[0, -1], [0, 1]]) {
+      const qx = x + a, qy = y + b; if (open(qx, qy) || qx < x0 || qx > x1 || qy < y0 || qy > y1) continue;
+      const [px, py] = sp(qx, qy), w = Math.round(t * .34), cx = a > 0 ? px : a < 0 ? px + t - w : px + (t - w) / 2;
+      ctx.fillStyle = hi; ctx.fillRect(Math.round(cx), py - Math.round(t * .1), w, Math.round(t * 1.1)); ctx.fillStyle = '#c9a25c'; ctx.fillRect(Math.round(cx), py - Math.round(t * .1), w, k * 2);
+    }
+  }
+  // 모서리 기둥 + 화로
+  for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) {
+    if (x < 0 || y < 0 || x >= MW || y >= MH || !seen[idx(x, y)]) continue;
+    const [px, py] = sp(x, y), s = Math.round(t * 1.24), ox = Math.round(px - (s - t) / 2), oy = Math.round(py - (s - t) / 2);
+    ctx.fillStyle = '#000000aa'; ctx.fillRect(ox + k * 2, oy + k * 2, s, s);
+    const g = ctx.createLinearGradient(ox, oy, ox + s, oy + s); g.addColorStop(0, base); g.addColorStop(.55, mid); g.addColorStop(1, dark);
+    ctx.fillStyle = g; ctx.fillRect(ox, oy, s, s);
+    ctx.fillStyle = '#c9a25c'; ctx.fillRect(ox, oy, s, k); ctx.fillRect(ox, oy + s - k, s, k); ctx.fillRect(ox, oy, k, s); ctx.fillRect(ox + s - k, oy, k, s);
+    ctx.fillStyle = '#c9a25c66'; const i2 = Math.round(s * .14); ctx.fillRect(ox + i2, oy + i2, s - 2 * i2, k); ctx.fillRect(ox + i2, oy + s - i2 - k, s - 2 * i2, k); ctx.fillRect(ox + i2, oy + i2, k, s - 2 * i2); ctx.fillRect(ox + s - i2 - k, oy + i2, k, s - 2 * i2);
+    const bw = Math.round(s * .5), bx = ox + (s - bw) / 2, by = oy + Math.round(s * .42);
+    ctx.fillStyle = '#1a1214'; ctx.fillRect(Math.round(bx), by, bw, Math.round(s * .22)); ctx.fillStyle = '#8a6a3a'; ctx.fillRect(Math.round(bx), by, bw, k);
+    // 불꽃
+    const fcx = ox + s / 2, fb = by, fl = s * .42 * (.85 + .15 * Math.sin(T * 9 + x * 3));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const w = bw * (.75 - i * .2), h = fl * (1 - i * .22), sx = Math.sin(T * 7 + i * 2 + y) * K * .6;
+      ctx.fillStyle = ['#ff6a1a', '#ffb04a', '#fff0b0'][i]; ctx.globalAlpha = .85;
+      ctx.beginPath(); ctx.moveTo(fcx - w / 2, fb); ctx.quadraticCurveTo(fcx - w / 2 + sx, fb - h * .6, fcx + sx, fb - h); ctx.quadraticCurveTo(fcx + w / 2 + sx, fb - h * .6, fcx + w / 2, fb); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); ctx.globalAlpha = 1;
+    out.push([x + .5, y + .3]);
+  }
+  return out;
+}

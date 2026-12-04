@@ -199,6 +199,8 @@ function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)
 
 /* THEMES 순서. null = 그림 없음(층 진입 연출 생략) — 서고·거미 굴·수몰 신전·뼈의 회랑은 그림 받으면 채움 */
 const THEME_IMG=['assets/theme/crypt.webp','assets/theme/swamp.webp','assets/theme/lava.webp','assets/theme/ice.webp',null,null,null,null];
+/* 모바일(세로 9:16) 전용 배경. 없으면 THEME_IMG를 씀. 파일: assets/theme/m_<이름>.webp */
+const THEME_IMG_M=[null,null,null,null,null,null,null,null];
 let fcT=0;
 function showFloorCut(cb){const ti=tIdx(),src=THEME_IMG[ti];if(!src||!(floor%5===1)||UI.cut===false){cb&&cb();return;}
  const el=$('floorCut'),deep=floor>20;el.classList.toggle('deep',deep);$('fcImg').src=AS(src);$('fcFloor').textContent=`B${floor}${deep?' · 심층':''}`;$('fcName').textContent=theme().name;

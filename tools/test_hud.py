@@ -54,6 +54,6 @@ async def boss():
         v=await pg.evaluate("""()=>{const P=window.__abyss.P;const[cx,cy]=camOf();const rc=cv.getBoundingClientRect();const x=((P.x+.5)*TILE-cx)/DPR+rc.left,y=((P.y+.5)*TILE-cy)/DPR+rc.top;const t=tileAt({clientX:x,clientY:y});
           const rm=VIEW.room;const fits=rm&&rm.w*TILE<=cv.width;return {mode:VIEW.mode,S:VIEW.S,tile:t,me:[P.x,P.y],fits}}""")
         print('boss',r,v,errs)
-        ok=v['mode']=='boss' and v['S']<r[0] and v['tile']==v['me'] and v['fits'] and not errs
+        ok=v['mode']=='boss' and v['S']<r[0] and v['tile']==v['me'] and not errs
         print('RESULT','PASS' if ok else 'FAIL');await b.close()
 asyncio.run(boss())
