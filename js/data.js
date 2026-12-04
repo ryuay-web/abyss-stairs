@@ -99,26 +99,26 @@ const CARDS={
  shatter:{n:'산산조각',g:'쇄',c:'synergy',r:2,max:4,req:()=>has('frost'),d:n=>`빙결된 적에게 피해 +${50*n}%\n빙결된 적 처치 시 주변 냉기 +2`},
  conduct:{n:'전도',g:'도',c:'synergy',r:2,max:3,req:()=>has('static'),d:n=>`감전된 적을 때리면 ${30*n}% 확률로\n주변 적에게 번개 전이`},
  execute:{n:'처형',g:'처',c:'synergy',r:2,max:3,req:()=>(P.ups.crit||0)>=2,d:n=>`HP ${8+4*n}% 이하 일반 적을\n근접 공격하면 즉사`},
- neuro:{n:'신경독',g:'經',c:'synergy',r:1,max:3,req:()=>has('venom')||has('toxic'),d:n=>`원소 상태 걸린 적은 매 걸음 ${8*n}% 확률로 마비 1걸음\n(마비 후 4걸음 면역, 보스 제외)`},
- mastery:{n:'무기 숙련',g:'練',c:'stat',r:1,max:4,d:n=>`무기 공격력 +${25*n}%`},
- holy:{n:'신성 타격',g:'淨',c:'effect',r:0,max:6,d:n=>`언데드(해골·망령·해골왕)에게\n근접 피해 +${20*n}%`},
- stone:{n:'바위 주먹',g:'拳',c:'effect',r:0,max:6,d:n=>`근접 공격 시 ${6*n}% 확률로 1걸음 기절\n(기절 후 4걸음 면역)`},
- tremor:{n:'대지의 갑주',g:'甲',c:'stat',r:0,max:6,d:n=>`방어력 +1, 최대 HP +8\n합계 방어 +${n}, HP +${8*n}`},
- aftershock:{n:'여진',g:'餘',c:'synergy',r:1,max:4,req:()=>has('stone')||has('quake'),d:n=>`기절한 적에게 피해 +${25*n}%`},
- evade:{n:'바람걸음',g:'步',c:'stat',r:0,max:6,d:n=>`적의 공격 회피 +${5*n}%\n(회피 합계 최대 50%)`},
- tailwind:{n:'순풍',g:'順',c:'effect',r:1,max:5,d:n=>`이동한 바로 다음 걸음 근접 공격\n피해 +${15*n}%`},
- voidtouch:{n:'공허의 손길',g:'觸',c:'effect',r:2,max:4,hs:'void',d:n=>`근접 공격 시 적 최대 HP의 ${(1.5*n).toFixed(1)}%\n추가 피해 (보스는 절반)`},
- voidshell:{n:'공허의 껍질',g:'殼',c:'stat',r:2,max:3,hs:'void',d:n=>`받은 피해의 ${10*n}%를 MP로 전환`},
- entropy:{n:'엔트로피',g:'亂',c:'effect',r:2,max:4,hs:'chaos',d:n=>`근접 공격 시 무작위 상태이상 +${n}`},
- chaosheart:{n:'혼돈의 심장',g:'心',c:'stat',r:3,max:2,hs:'chaos',d:n=>`원소 반응이 일어날 때마다 MP +${2*n}`},
- decay:{n:'부식',g:'蝕',c:'stat',r:2,max:4,hs:'plague',d:n=>`화상·독·출혈 중인 적의 방어 -${n}`},
- miasma:{n:'독기',g:'氣',c:'effect',r:2,max:3,hs:'plague',d:n=>`적 처치 시 주변 1칸 적에게\n원소 상태(없으면 독) +${n}`},
- sentence:{n:'죄의 낙인',g:'罪',c:'effect',r:2,max:4,hs:'judge',d:n=>`정예·보스를 칠 때마다 죄 1 (최대 5)\n죄 1당 받는 피해 +${3*n}%`},
- penance:{n:'참회',g:'悔',c:'stat',r:2,max:3,hs:'judge',d:n=>`체력 30% 이하 적에게 피해 +${10*n}%`},
- moltenstep:{n:'녹은 발자국',g:'跡',c:'effect',r:2,max:3,hs:'magma',d:n=>`이동할 때 ${25*n}% 확률로 떠난 칸에 불길\n(적만 화상 +2/걸음, 2걸음)`},
- eruptcore:{n:'분화핵',g:'核',c:'effect',r:2,max:4,hs:'magma',d:n=>`화상 걸린 적 처치 시 주변 1칸에\n화상 +${n}, 피해 ${3*n}`},
- galestep:{n:'돌풍 걸음',g:'疾',c:'effect',r:2,max:4,hs:'tempest',d:n=>`이동 직후 첫 근접 공격에\n원소 상태 +${n}`},
- stormeye:{n:'폭풍의 눈',g:'眼',c:'effect',r:2,max:3,hs:'tempest',d:n=>`회피 성공 시 주변 1칸 적에게\n공격력 ${40*n}% 피해`},
+ neuro:{n:'신경독',g:'신',c:'synergy',r:1,max:3,req:()=>has('venom')||has('toxic'),d:n=>`원소 상태 걸린 적은 매 걸음 ${8*n}% 확률로 마비 1걸음\n(마비 후 4걸음 면역, 보스 제외)`},
+ mastery:{n:'무기 숙련',g:'숙',c:'stat',r:1,max:4,d:n=>`무기 공격력 +${25*n}%`},
+ holy:{n:'신성 타격',g:'성',c:'effect',r:0,max:6,d:n=>`언데드(해골·망령·해골왕)에게\n근접 피해 +${20*n}%`},
+ stone:{n:'바위 주먹',g:'권',c:'effect',r:0,max:6,d:n=>`근접 공격 시 ${6*n}% 확률로 1걸음 기절\n(기절 후 4걸음 면역)`},
+ tremor:{n:'대지의 갑주',g:'갑',c:'stat',r:0,max:6,d:n=>`방어력 +1, 최대 HP +8\n합계 방어 +${n}, HP +${8*n}`},
+ aftershock:{n:'여진',g:'여',c:'synergy',r:1,max:4,req:()=>has('stone')||has('quake'),d:n=>`기절한 적에게 피해 +${25*n}%`},
+ evade:{n:'바람걸음',g:'풍',c:'stat',r:0,max:6,d:n=>`적의 공격 회피 +${5*n}%\n(회피 합계 최대 50%)`},
+ tailwind:{n:'순풍',g:'순',c:'effect',r:1,max:5,d:n=>`이동한 바로 다음 걸음 근접 공격\n피해 +${15*n}%`},
+ voidtouch:{n:'공허의 손길',g:'촉',c:'effect',r:2,max:4,hs:'void',d:n=>`근접 공격 시 적 최대 HP의 ${(1.5*n).toFixed(1)}%\n추가 피해 (보스는 절반)`},
+ voidshell:{n:'공허의 껍질',g:'각',c:'stat',r:2,max:3,hs:'void',d:n=>`받은 피해의 ${10*n}%를 MP로 전환`},
+ entropy:{n:'엔트로피',g:'혼',c:'effect',r:2,max:4,hs:'chaos',d:n=>`근접 공격 시 무작위 상태이상 +${n}`},
+ chaosheart:{n:'혼돈의 심장',g:'심',c:'stat',r:3,max:2,hs:'chaos',d:n=>`원소 반응이 일어날 때마다 MP +${2*n}`},
+ decay:{n:'부식',g:'식',c:'stat',r:2,max:4,hs:'plague',d:n=>`화상·독·출혈 중인 적의 방어 -${n}`},
+ miasma:{n:'독기',g:'기',c:'effect',r:2,max:3,hs:'plague',d:n=>`적 처치 시 주변 1칸 적에게\n원소 상태(없으면 독) +${n}`},
+ sentence:{n:'죄의 낙인',g:'죄',c:'effect',r:2,max:4,hs:'judge',d:n=>`정예·보스를 칠 때마다 죄 1 (최대 5)\n죄 1당 받는 피해 +${3*n}%`},
+ penance:{n:'참회',g:'참',c:'stat',r:2,max:3,hs:'judge',d:n=>`체력 30% 이하 적에게 피해 +${10*n}%`},
+ moltenstep:{n:'녹은 발자국',g:'발',c:'effect',r:2,max:3,hs:'magma',d:n=>`이동할 때 ${25*n}% 확률로 떠난 칸에 불길\n(적만 화상 +2/걸음, 2걸음)`},
+ eruptcore:{n:'분화핵',g:'핵',c:'effect',r:2,max:4,hs:'magma',d:n=>`화상 걸린 적 처치 시 주변 1칸에\n화상 +${n}, 피해 ${3*n}`},
+ galestep:{n:'돌풍 걸음',g:'질',c:'effect',r:2,max:4,hs:'tempest',d:n=>`이동 직후 첫 근접 공격에\n원소 상태 +${n}`},
+ stormeye:{n:'폭풍의 눈',g:'눈',c:'effect',r:2,max:3,hs:'tempest',d:n=>`회피 성공 시 주변 1칸 적에게\n공격력 ${40*n}% 피해`},
  reso:{n:'원소 공명',g:'공',c:'synergy',r:3,max:4,req:()=>['ember','venom','frost','serrate','static'].filter(has).length>=2,d:n=>`적에게 걸린 상태이상 종류마다\n주는 피해 +${12*n}%`}
 };
 const SK={
@@ -153,5 +153,6 @@ const SK={
 for(const k in SK){const s=SK[k];CARDS[k]={n:s.n,g:s.g,hs:s.hs,c:s.combo?'combo':'skill',r:s.r,max:s.combo?3:5,skill:true,combo:!!s.combo,req:s.combo?()=>s.req.every(x=>P.skills.includes(x)):null,d:l=>s.d(l)};}
 const COMBOS=Object.keys(SK).filter(k=>SK[k].combo);
 const glyphCol=id=>{const c=CARDS[id];if(c.skill)return SK[id].col;return({ember:STC.burn,venom:STC.poison,frost:STC.chill,serrate:STC.bleed,static:STC.shock})[id]||({stat:'#d8d2e6',synergy:'#f7d98e'})[c.c]||'#ddd';};
-const glyph=id=>`<span class="gl r${CARDS[id].r}" style="background:${glyphCol(id)}">${esc(CARDS[id].g)}</span>`;
+/* 스킬은 도트 아이콘(js/icons.js) + 등급 테두리(r0~3)·연계(cb)·히든(hd). 그 밖의 카드는 글자 칸 */
+const glyph=id=>{const c=CARDS[id];if(c.skill&&typeof hasIcon==='function'&&hasIcon(id)){const s=SK[id];return`<span class="gl px r${c.r}${s.combo?' cb':''}${s.hs?' hd':''}" style="--ic:url(${iconURL(id)});--sc:${s.col}"></span>`;}return`<span class="gl r${c.r}" style="background:${glyphCol(id)}">${esc(c.g)}</span>`;};
 

@@ -3,10 +3,12 @@
 /* ================= 그리기 ================= */
 let DPR=1,K=3,TILE=48,vign=null,lc=null,lctx=null,last=performance.now(),T=0;
 const titleEmbers=[];
-function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;DPR=Math.min(3,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*DPR));cv.height=Math.max(1,Math.round(r.height*DPR));
+/* 무대 크기가 바뀔 때만 캔버스를 다시 만든다(같은 크기로 다시 대입하면 캔버스가 지워져 한 프레임 깜빡임).
+ * 바뀐 경우에도 같은 자리에서 바로 한 프레임 그려 빈 화면이 보이지 않게 한다. */
+function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;const dpr=Math.min(3,window.devicePixelRatio||1),nw=Math.max(1,Math.round(r.width*dpr)),nh=Math.max(1,Math.round(r.height*dpr));if(lc&&nw===cv.width&&nh===cv.height&&dpr===DPR)return;DPR=dpr;cv.width=nw;cv.height=nh;
  const mob=r.width<620;const across=mob?9.5:19,down=mob?9:11;K=clamp(Math.round(Math.min(cv.width/across,cv.height/down)/32)*2,2,10);TILE=K*16;
  lc=mkC(cv.width,cv.height);lctx=lc.getContext('2d');
- vign=mkC(cv.width,cv.height);const g=vign.getContext('2d');const R=Math.max(cv.width,cv.height)*.65;const gr=g.createRadialGradient(cv.width/2,cv.height/2,R*.4,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);}
+ vign=mkC(cv.width,cv.height);const g=vign.getContext('2d');const R=Math.max(cv.width,cv.height)*.65;const gr=g.createRadialGradient(cv.width/2,cv.height/2,R*.4,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);;if(P&&map&&typeof drawFrame==='function')try{drawFrame(last);}catch(e){}}
 /* ===== 모션 요청 2): 처치·레벨업·상자 ===== */
 /* 처치: 흰 번쩍임(0.12초, 살짝 부풂) → 도트 조각으로 부서져 흩어짐(중력·서서히 사라짐). 조각 궤적은 시드로 고정해 깜빡임 없음 */
 function drawShatter(c,px,py){const src=SPR[c.spr]||SPR.rat,t=c.t,s=TILE*(c.sc||1),ox=px+(TILE-s)/2,oy=py+TILE-s;
@@ -83,7 +85,8 @@ function drawTitle(dt){const W=cv.width,H=cv.height,tl=TILES[0];ctx.fillStyle='#
  ctx.globalCompositeOperation='lighter';for(const e of titleEmbers){e.y-=e.v*dt;e.x+=Math.sin(e.y*.02)*.3*DPR;ctx.globalAlpha=e.a*Math.min(1,e.y/(H*.4));ctx.fillStyle='#ff9a4a';ctx.fillRect(Math.round(e.x),Math.round(e.y),e.s,e.s);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  for(let i=titleEmbers.length-1;i>=0;i--)if(titleEmbers[i].y<-10)titleEmbers.splice(i,1);
  if(vign)ctx.drawImage(vign,0,0);}
-function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(now-last)/1000);last=now;if(hitStop>0){hitStop-=dt;dt=0;}else if(slowMo>0){slowMo-=dt;dt*=.3;}T+=dt;ctx.imageSmoothingEnabled=false;
+function draw(now){requestAnimationFrame(draw);drawFrame(now);}
+function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(hitStop>0){hitStop-=dt;dt=0;}else if(slowMo>0){slowMo-=dt;dt*=.3;}T+=dt;ctx.imageSmoothingEnabled=false;
  if(!lc)return;if(!P||!map){drawTitle(dt);return;}
  const L=Math.min(1,dt*16);P.dx+=(P.x-P.dx)*L;P.dy+=(P.y-P.dy)*L;if(Math.abs(P.x-P.dx)<.01)P.dx=P.x;if(Math.abs(P.y-P.dy)<.01)P.dy=P.y;
  for(const e of enemies){e.dx+=(e.x-e.dx)*L;e.dy+=(e.y-e.dy)*L;if(e.flashD>0)e.flashD-=dt;else e.flash=Math.max(0,e.flash-dt);if(e.hitD>0)e.hitD-=dt;else e.hitT=Math.max(0,e.hitT-dt);if(e.lunge){e.lunge.t+=dt;if(e.lunge.t>.22)e.lunge=null;}if(e.anim){e.anim.t+=dt;if(e.anim.t>e.anim.dur)e.anim=null;}}

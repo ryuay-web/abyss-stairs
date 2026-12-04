@@ -8,7 +8,10 @@ async def main():
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':760});errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(URL);await pg.wait_for_timeout(800);await pg.evaluate('performance.now=(()=>{let t=0;return()=>(t+=1000)})()');await pg.keyboard.press('Enter');await pg.wait_for_timeout(400)
-        r=await pg.evaluate("""()=>{const G=window.__abyss;let g=0;while(G.modalOpen&&g++<30){const mk=G.MK;if(mk.esc)mk.esc();else if(mk.num)mk.num[0]();}
+        CL="()=>{const G=window.__abyss;let g=0;while(G.modalOpen&&g++<30){const mk=G.MK;if(mk.esc)mk.esc();else if(mk.num)mk.num[0]();else if(mk.enter)mk.enter();else break;}}"
+        for _ in range(4):
+            await pg.evaluate(CL);await pg.wait_for_timeout(400)
+        r=await pg.evaluate("""()=>{const G=window.__abyss;let g=0;while(G.modalOpen&&g++<30){const mk=G.MK;if(mk.esc)mk.esc();else if(mk.num)mk.num[0]();else if(mk.enter)mk.enter();else break;}
         const res={};const P=G.P;P.weapon=Object.assign({},P.wM||P.weapon,{type:'sword'});P.wM=P.weapon;P.wAct='wM';
         // place enemy to the right
         let dx=0,dy=0;for(const[a,b]of [[1,0],[-1,0],[0,1],[0,-1]])if(walk(P.x+a,P.y+b)){dx=a;dy=b;break;}
