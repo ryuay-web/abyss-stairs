@@ -44,7 +44,7 @@ function hitEnemy(e,raw,o={}){
  if(u('conduct')&&shockBefore>0&&!o.noChain&&Math.random()<.3*u('conduct')){const t=near(e.x,e.y,3,e).sort((a,b)=>cheb(a.x,a.y,e.x,e.y)-cheb(b.x,b.y,e.x,e.y))[0];if(t){zapfx(e.x,e.y,t.x,t.y);hitEnemy(t,shockBefore*2+2,{noChain:true,pierce:true,silent:true});addSt(t,'shock',1);}}
  return dealt;}
 function legendThunder(t){if(P.weapon.spec!=='thunder'||!t||t.dead||Math.random()>=.25)return;addFx({type:'bolt',x:t.x,y:t.y,life:.3});lightAt(t.x,t.y,3,'#fff6a0',.3);sfx('zap');hitEnemy(t,S().atk*.8,{pierce:true,silent:true});for(const n of[t,...near(t.x,t.y,1,t)])addSt(n,'shock',3);}
-function spawnNear(type,x,y,opts={}){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2],[-2,0],[0,-2]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!enemyAt(nx,ny)&&!(nx===P.x&&ny===P.y)){const m=makeEnemy(type,nx,ny);Object.assign(m,opts);m.alert=true;m.dormant=false;enemies.push(m);burst(nx,ny,'#b06ce0',10,2,1);return m;}}return null;}
+function spawnNear(type,x,y,opts={}){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[0,2],[-2,0],[0,-2]]){const nx=x+a,ny=y+b;if(walk(nx,ny)&&!enemyAt(nx,ny)&&!(nx===P.x&&ny===P.y)){const m=makeEnemy(type,nx,ny);Object.assign(m,opts);if(m.summoned){const S=BAL.boss.minion;m.maxHp=m.hp=Math.max(1,Math.round(m.hp*S.hp));m.atk=Math.max(1,Math.round(m.atk*S.atk));}m.alert=true;m.dormant=false;enemies.push(m);burst(nx,ny,'#b06ce0',10,2,1);return m;}}return null;}
 let KILLH=0;
 /* 처치 중 회복 표시 (층 법칙 「피의 대가」) — 레벨업 회복은 제외 */
 function kill(e){KILLH=1;try{return killBody(e);}finally{KILLH=0;}}

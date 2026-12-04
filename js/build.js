@@ -16,7 +16,7 @@ const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}cat
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
 const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
-function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()*curseStone()*(P.stashTax?BAL.stash.tax:1)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
+function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()*curseStone()*(P.stashTax?BAL.stash.tax:1)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;{const k=why||'floor';(P.stoneBy=P.stoneBy||{})[k]=(P.stoneBy[k]||0)+g;}saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
 function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */

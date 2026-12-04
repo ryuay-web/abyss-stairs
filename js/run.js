@@ -287,16 +287,16 @@ function bossAct(e,d){if(!e.alert)return;e.tc++;const live=enemies.filter(x=>!x.
  switch(e.kind){
   case'lord':
    if(e.tc%(e.ph2?3:4)===0&&d<=8){const cs=[[P.x,P.y]];if(e.evo){const os=[[3,0],[-3,0],[0,3],[0,-3]].sort(()=>Math.random()-.5);cs.push([P.x+os[0][0],P.y+os[0][1]]);if(e.ph2)cs.push([P.x+os[1][0],P.y+os[1][1]]);}for(const[cx,cy]of cs)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(walk(cx+a,cy+b)&&!tele.some(t=>t.x===cx+a&&t.y===cy+b))tele.push({x:cx+a,y:cy+b,dmg:Math.round(e.atk*1.6),src:'화염진'});log(e.evo?'화염왕이 두 곳에 화염진을 그린다 — 피하라!':'군주가 발밑에 화염진을 그린다 — 피하라!','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}
-   if(e.tc%6===3&&live<12){let n=0;for(let i=0;i<2;i++)if(spawnNear(pick(e.ph2&&e.evo?['imp','imp','skel']:['skel','archer']),e.x,e.y,{summoned:true}))n++;if(n){log('군주가 망자를 불러냈다','warn');return;}}break;
+   if(e.tc%6===3&&live<12){let n=0;for(let i=0;i<2+bossMul(floor).summon;i++)if(spawnNear(pick(e.ph2&&e.evo?['imp','imp','skel']:['skel','archer']),e.x,e.y,{summoned:true}))n++;if(n){log('군주가 망자를 불러냈다','warn');return;}}break;
   case'queen':
    if(e.tc%4===0&&d<=8){let n=0;if(e.ph2&&e.evo)for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const x=P.x+a,y=P.y+b;if(walk(x,y)&&Math.random()<.35&&!haz.has(idx(x,y)))haz.set(idx(x,y),{type:'gas',life:5});}
    for(let i=0;i<30&&n<(e.evo?(e.ph2?8:5):3);i++){const x=P.x+ri(-2,2),y=P.y+ri(-2,2);if(walk(x,y)&&!(x===P.x&&y===P.y)&&!trapAt(x,y)&&!enemyAt(x,y)){traps.push({x,y,type:'web',hidden:false,cd:0,hot:false,fx:0});n++;}}log('여왕이 거미줄을 뿌렸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}
-   if(e.tc%5===2&&live<12){for(let i=0;i<(e.evo?(e.ph2?4:3):2);i++)spawnNear('spider',e.x,e.y,{summoned:true});log('새끼 거미들이 쏟아져 나온다','warn');return;}break;
+   if(e.tc%5===2&&live<12){for(let i=0;i<(e.evo?(e.ph2?4:3):2)+bossMul(floor).summon;i++)spawnNear('spider',e.x,e.y,{summoned:true});log('새끼 거미들이 쏟아져 나온다','warn');return;}break;
   case'giant':
    e.acc=!e.acc;if(!e.acc&&d>1&&!(e.ph2&&e.evo))return;
    if(e.tc%(e.ph2&&e.evo?2:3)===0){const rr=e.evo?3:2;for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b++)if(walk(e.x+a,e.y+b)&&!(a===0&&b===0))tele.push({x:e.x+a,y:e.y+b,dmg:Math.round(e.atk*1.4),chill:2,src:'냉기 폭발'});log(e.evo?'거신이 냉기를 모은다 — 3칸 밖으로 피하라!':'거인이 냉기를 모은다 — 2칸 밖으로 피하라!','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;
   case'king':
-   if(e.tc%5===0&&live<14){for(let i=0;i<(e.evo?(e.ph2?6:4):3);i++)spawnNear(pick(['skel','archer','spear']),e.x,e.y,{summoned:true});log('해골 왕이 군단을 불러낸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;}
+   if(e.tc%5===0&&live<14){for(let i=0;i<(e.evo?(e.ph2?6:4):3)+bossMul(floor).summon;i++)spawnNear(pick(['skel','archer','spear']),e.x,e.y,{summoned:true});log('해골 왕이 군단을 불러낸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;}
  if(d===1){enemyMelee(e,1.2);return;}
  if(e.range&&d<=e.range&&los(e.x,e.y,P.x,P.y)&&Math.random()<.6){enemyShoot(e);return;}
  stepToward(e);}

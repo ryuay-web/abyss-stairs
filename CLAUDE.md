@@ -13,7 +13,7 @@
 
 ## 작업 순서
 1. 작업 시작 시 예상 소요 시간을 먼저 알린다.
-2. 수정 후 반드시 `python3 tools/smoke.py 600`과 `python3 tools/test_rules.py`(절대 규칙) 실행 — 콘솔 오류 0, PASS여야 커밋한다. 해당 시스템을 건드리면 `test_elements`·`test_laws`·`test_relics`·`test_hidden`·`test_curses`·`test_eggs`도 실행. 난이도 확인은 `python3 tools/bot.py 5`(강화 없이 중앙값 B5 전후).
+2. 수정 후 반드시 `python3 tools/smoke.py 600`과 `python3 tools/test_rules.py`(절대 규칙) 실행 — 콘솔 오류 0, PASS여야 커밋한다. 해당 시스템을 건드리면 `test_elements`·`test_laws`·`test_relics`·`test_hidden`·`test_curses`·`test_eggs`도 실행. 난이도 확인은 `python3 tools/bot.py 5`(강화 없이 중앙값 B8 전후, `python3 tools/bal.py 16 s1`로 상점 강화 단계별 측정).
 3. 화면이 바뀌면 PC(1600×900)와 모바일(390×760) 스크린샷을 직접 확인한다. 모션은 깜빡임·잔상 오류가 없는지 본다.
 4. `CHANGELOG.md`에 날짜·버전·변경 요약을 추가하고 `docs/ROADMAP.md` 진행 상태를 갱신한다.
 5. 커밋 메시지는 한국어 한 줄 요약 + 필요 시 본문.

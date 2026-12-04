@@ -18,13 +18,18 @@ for(let k=0;k<n;k++){
   else if(document.querySelector('#mbox [data-s]')&&MK.esc)MK.esc();
   else if(MK.enter)MK.enter();else if(MK.esc)MK.esc();else break;continue;}
  const t0=G.turn;
- const foes=G.visFoes();
+ /* 예고 피하기: 지금 칸이 보스 예고·곧 터질 몬스터 예고 안이면 안전한 옆 칸으로 (사람처럼) */
+ {const dz=new Set([...tele.map(t=>t.x+','+t.y),...tgSoon()]);if(dz.has(P.x+','+P.y)){const ok=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const x=P.x+a,y=P.y+b;return walk(x,y)&&!enemyAt(x,y)&&!dz.has(x+','+y)&&!haz.has(idx(x,y));});if(ok.length){const[a,b]=ok[0];G.tryMove(a,b);if(G.turn!==t0)continue;}}}
+ let foes=G.visFoes();
+ /* 도망치는 적(도둑 등)을 30걸음 넘게 쫓으면 60걸음 동안 붙은 적만 상대 */
+ if((window.__ign||0)>G.turn)foes=foes.filter(e=>Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<=1);
  if(P.hp<S.maxHp*.35&&P.pot.hp>0){G.usePot('hp');if(G.turn!==t0)continue;}
  if(P.mp<10&&P.pot.mp>0&&foes.length){G.usePot('mp');if(G.turn!==t0)continue;}
  if(foes.length){const adj=foes.find(e=>Math.abs(e.x-P.x)+Math.abs(e.y-P.y)===1);
   let cast=false;for(let i=0;i<P.skills.length&&!cast;i++){const id=P.skills[i];if((P.cds[id]||0)>0||P.mp<G.skCost(id))continue;if(id==='guard'&&P.shield>S.maxHp*.3)continue;if(id==='prayer'&&P.hp>S.maxHp*.6)continue;G.castSkill(i);if(G.turn!==t0)cast=true;}
   if(cast)continue;
-  if(adj){G.tryMove(adj.x-P.x,adj.y-P.y);if(G.turn!==t0)continue;}
+  if(adj){window.__ch=0;G.tryMove(adj.x-P.x,adj.y-P.y);if(G.turn!==t0)continue;}
+  else if(G.turn!==window.__ct){window.__ct=G.turn;window.__ch=(window.__ch||0)+1;if(window.__ch>30){window.__ch=0;window.__ign=G.turn+60;}}
   G.shoot();if(G.turn!==t0)continue;
   const e=foes.sort((a,b)=>Math.abs(a.x-P.x)+Math.abs(a.y-P.y)-Math.abs(b.x-P.x)-Math.abs(b.y-P.y))[0];
   const d=G.nextStep((x,y)=>Math.abs(x-e.x)+Math.abs(y-e.y)===1)||G.nextStepLoose((x,y)=>Math.abs(x-e.x)+Math.abs(y-e.y)===1,true);if(d){G.tryMove(d[0],d[1]);if(G.turn!==t0)continue;}
@@ -32,7 +37,7 @@ for(let k=0;k<n;k++){
   /* 닿을 수 없는 적이면 탐색을 계속 */if(!d&&(G.turn%3)){}else{G.waitTurn();continue;}}
  if(P.x===G.stairs.x&&P.y===G.stairs.y&&!G.stairsLocked){G.descend();continue;}
  if(G.adjDoor()&&G.bossState==='closed'){G.openBossDoor();continue;}
- let d=G.nextStep((x,y)=>G.isFront(x,y)||G.items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'));
+ let d=G.nextStep((x,y)=>G.isFront(x,y)||G.items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'&&i.kind!=='spring'&&!(i.x===P.x&&i.y===P.y)));
  if(!d&&!G.stairsLocked)d=G.nextStep((x,y)=>x===G.stairs.x&&y===G.stairs.y);
  if(!d&&G.bossState==='closed')d=G.nextStep((x,y)=>G.bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));
  if(!d&&G.bossState==='sealed'){const b=G.enemies.find(e=>e.boss&&!e.dead);if(b)d=G.nextStep((x,y)=>Math.abs(x-b.x)+Math.abs(y-b.y)===1);}
@@ -68,4 +73,4 @@ async def main():
             print(strat,'floors',fl,'median',statistics.median(fl))
             for r in rs:print('  ',r['floor'],r['out'],r['turn'],r['job'],r['res'],r['errs'] or '')
         await b.close()
-asyncio.run(main())
+if __name__=='__main__':asyncio.run(main())

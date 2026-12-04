@@ -20,7 +20,10 @@ window.ABYSS_BAL = {
   /* 회복 */
   heal: { potion: 0.40, potionSkilled: 0.50, mpPotion: 0.60 },
   /* 적 성장 곡선: 배수 = 1 + a×(층-1) + b×(층-1)² */
-  curve: { hp: [0.22, 0.012], atk: [0.13, 0.006], defEvery: 3, xpPerFloor: 0.12 },
+  curve: { hp: [0.18, 0.012], atk: [0.11, 0.006], defEvery: 3, xpPerFloor: 0.12 },
+  /* 구간 보스 배수 (구간 순서 0=B5, 1=B10 …, 이후는 마지막 값). 소환 수 보정 summon(더하기) */
+  boss: { hp: [0.70, 0.80, 0.90, 1.0], atk: [0.80, 0.88, 0.95, 1.0], summon: [-1, 0, 0, 0],
+          minion: { hp: 0.70, atk: 0.85 } },  /* 소환된 적(보스·사령술 등) 체력·공격 배수 */
   /* 엘리트 */
   elite: { hp: 2.2, atk: 1.3, xp: 3, rateBase: 0.06, ratePerFloor: 0.02, rateMax: 0.50, weaponDrop: 0.30 },
   /* 일반 적 특성: 확률 = min(max, (층-from)×per) */
