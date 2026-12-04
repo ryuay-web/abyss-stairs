@@ -20,6 +20,30 @@ def weapon(img, n=32, colors=14):
     a = np.asarray(d); ys, xs = np.nonzero(a[..., 3]); d = d.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     c = Image.new('RGBA', (n, n)); c.paste(d, (1, n - 1 - d.height), d); return c
 
+def despeck(img, maxpx=24, top=6):
+    """원본 시트의 격자·글자 흔적 제거: 몸통과 떨어진 작은 덩어리 중 위쪽 가장자리(top줄 안)나 테두리에 닿은 것을 지움"""
+    a = np.array(img); A = a[..., 3] > 0; h, w = A.shape
+    lab = np.zeros((h, w), int); n = 0; sizes = {}
+    for y0 in range(h):
+        for x0 in range(w):
+            if A[y0, x0] and not lab[y0, x0]:
+                n += 1; st = [(y0, x0)]; lab[y0, x0] = n; cnt = 0
+                while st:
+                    y, x = st.pop(); cnt += 1
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            yy, xx = y + dy, x + dx
+                            if 0 <= yy < h and 0 <= xx < w and A[yy, xx] and not lab[yy, xx]: lab[yy, xx] = n; st.append((yy, xx))
+                sizes[n] = cnt
+    if n <= 1: return img
+    main = max(sizes, key=sizes.get)
+    for k, c in sizes.items():
+        if k == main or c > maxpx: continue
+        ys, xs = np.nonzero(lab == k)
+        if ys.min() < top or xs.min() == 0 or xs.max() == w - 1 or ys.max() == h - 1:
+            a[lab == k] = 0
+    return Image.fromarray(a)
+
 SPRITES = []  # (name, image, su)
 def add(names, sheet, cols, rows, n=32, colors=18, su=1, kind='unit', fill=1.0):
     cs = cells(os.path.join(RAW, sheet), cols, rows)
@@ -27,7 +51,7 @@ def add(names, sheet, cols, rows, n=32, colors=18, su=1, kind='unit', fill=1.0):
         if not nm or im is None: continue
         if kind == 'weapon': d = weapon(im)
         else: d = dot(im, n, colors, 'bottom', fill)
-        SPRITES.append((nm, outline(d) if kind == 'unit' else d, su))
+        SPRITES.append((nm, despeck(outline(d) if kind == 'unit' else d), su))
 
 add(['rat', 'slime', 'bat', 'thief', 'skel', 'archer', 'bomber', 'spider', 'mimic', 'spear'], 'px_monsters_crypt_gpt.png', 5, 2)
 add(['healer', 'wraith', 'orc', 'imp', 'shaman', 'wisp', 'gargoyle', 'golem'], 'px_monsters_deep_gpt.png', 4, 2)
@@ -37,7 +61,7 @@ add([None, 'w_sword', 'w_axe', 'w_dagger', 'w_spear', 'w_hammer', 'w_bow', 'w_st
 add(['lord', 'queen', 'giant', 'king'], 'px_bosses_sheet_gpt.png', 4, 2, n=64, colors=24, su=2)
 cs = cells(os.path.join(RAW, 'px_bosses_sheet_gpt.png'), 4, 2)
 for nm, im in zip(['lord2', 'queen2', 'giant2', 'king2'], cs[4:]):
-    SPRITES.append((nm, outline(dot(im, 80, 26)), 2.5))
+    SPRITES.append((nm, despeck(outline(dot(im, 80, 26))), 2.5))
 for th, sheet in (('c', 'props_crypt_gpt.png'), ('s', 'props_swamp_gpt.png'), ('l', 'props_lava_gpt.png'), ('i', 'props_ice_gpt.png')):
     add([f'p{th}{i}' for i in range(8)], sheet, 4, 2, colors=16, kind='obj', fill=.94)
 
