@@ -1473,3 +1473,42 @@ body.bossfight #toast{top:calc(var(--bossY,140px) + 30px);background:linear-grad
  #bnr{top:22%;width:520px}#bnr .bp{width:420px}#bnr .bp b{font-size:34px}#bnr>span{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){#bar #bShoot,#hCard.low .hpr::before,#hCard.low .hbar.hp{animation:none}}
+
+/* ================= 자동 탐색: 큰 그림 + 글자, 켜져 있는 동안 계속 효과 · 무기 전환은 대기 옆 ================= */
+#bar #bExplore{background:none;filter:none;border-radius:14px;display:block;--ex:#f2c46a}
+#bar #bExplore img,#bar #bExplore img.hi{left:50%;top:0;width:58px;height:58px;margin-left:-29px;filter:drop-shadow(0 3px 4px #000c);z-index:1}
+#bar #bExplore>span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max-content;min-width:78px;height:22px;padding:0 10px;display:grid;place-items:center;z-index:2;
+ background:url(../assets/ui/gpt/key_w.webp) center/100% 100% no-repeat;font:900 11.5px/1 'Hahmlet',serif;color:#f2dfb0;letter-spacing:.04em;text-shadow:0 1px 1px #000;filter:drop-shadow(0 2px 3px #000b)}
+/* 바닥의 은은한 원판(꺼짐) */
+#bar #bExplore::before{content:'';position:absolute;left:50%;top:-6px;width:70px;height:70px;margin-left:-35px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,#f2c46a22,#f2c46a00 70%)}
+#bar #bExplore:active:not(:disabled){transform:scale(.94);box-shadow:none}
+/* 켜짐: 금빛 빛살 회전 · 고리 맥박 · 그림 둥실 · 글자 '탐색 중' */
+#bar #bExplore.on::before{top:-14px;width:86px;height:86px;margin-left:-43px;
+ background:repeating-conic-gradient(from 0deg,#ffe3a055 0 7deg,#ffe3a000 7deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 40%,#0000 100%);mask:radial-gradient(closest-side,#000 40%,#0000 100%);animation:exRays 5s linear infinite}
+#bar #bExplore.on::after{content:'';position:absolute;left:50%;top:-3px;width:64px;height:64px;margin-left:-32px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px #ffd98088,0 0 18px #ffc65a99,inset 0 0 14px #ffc65a66;animation:exRing 1.4s ease-in-out infinite}
+#bar #bExplore.on img{animation:exBob 1.4s ease-in-out infinite}
+#bar #bExplore.on>span{font-size:0;color:#fff3c8}
+#bar #bExplore.on>span::after{content:'탐색 중';font-size:11.5px;animation:exTxt 1.4s ease-in-out infinite}
+@keyframes exRays{to{transform:rotate(360deg)}}
+@keyframes exRing{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+@keyframes exBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes exTxt{0%,100%{opacity:.75}50%{opacity:1;text-shadow:0 0 6px #ffd27a,0 1px 1px #000}}
+@media (prefers-reduced-motion:reduce){#bar #bExplore.on::before,#bar #bExplore.on::after,#bar #bExplore.on img,#bar #bExplore.on>span::after{animation:none}}
+/* 모바일: 판 = 회복약 · 마나약 · 자동 탐색(크게) / 판 위 = 대기 · 무기 전환 */
+@media (max-width:860px),(max-aspect-ratio:5/6){
+ #plq{width:252px}
+ #bExplore{left:148px;bottom:calc(8px + env(safe-area-inset-bottom));width:96px;height:74px}
+ #bar #bExplore img,#bar #bExplore img.hi{width:52px;height:52px;margin-left:-26px}
+ #bar #bExplore.on::after{width:58px;height:58px;margin-left:-29px}
+ #bWait{left:12px;bottom:calc(94px + env(safe-area-inset-bottom));width:50px;height:50px}
+ #bSwap{left:68px;bottom:calc(94px + env(safe-area-inset-bottom));width:50px;height:50px}
+}
+/* PC: 대기 · 무기 전환 · 자동 탐색(크게, 글자) */
+@media (min-width:861px) and (min-aspect-ratio:5/6){
+ #bWait{left:214px;bottom:41px;width:54px;height:54px}
+ #bSwap{left:272px;bottom:41px;width:54px;height:54px}
+ #bExplore{left:330px;bottom:24px;width:84px;height:86px}
+ #bar #bExplore img,#bar #bExplore img.hi{width:60px;height:60px;margin-left:-30px;top:0}
+ #bar #bExplore small{left:auto;right:2px;top:-8px;margin-left:0;z-index:3}
+}
