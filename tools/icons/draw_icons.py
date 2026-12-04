@@ -512,6 +512,7 @@ def i_awk_tempest(P):
     P.outline('#081420')
 
 def build(prev=None):
+    import draw_icons_hi; draw_icons_hi.register(D)
     sheet = Image.new('RGBA', (32*len(ORDER), 32), (0, 0, 0, 0))
     for i, k in enumerate(ORDER):
         P = Pix(); D[k](P); sheet.paste(P.im, (i*32, 0))

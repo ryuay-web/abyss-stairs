@@ -131,3 +131,32 @@ def angfrac(a, a0, a1):
     span = (a1-a0) % 360 or 360
     d = (a-a0) % 360
     return d/span if d <= span else None
+
+# ---------- 상위 등급용 ----------
+def aura(P, col, r=2.6, a0=120):
+    """빈 칸 중 그림 가까이에 반투명 기운(오라)"""
+    col = hx(col) if isinstance(col, str) else col
+    pts = [(x, y) for y in range(P.n) for x in range(P.n) if P.filled(x, y)]
+    S = set(pts); out = {}
+    R = int(math.ceil(r))
+    for y in range(P.n):
+        for x in range(P.n):
+            if (x, y) in S: continue
+            best = 99
+            for dy in range(-R, R+1):
+                for dx in range(-R, R+1):
+                    if (x+dx, y+dy) in S: best = min(best, math.hypot(dx, dy))
+            if best <= r:
+                a = int(a0*(1-(best-1)/r))
+                if a > 8 and (best < 1.6 or (x+y) % 2 == 0 or best < 2.2): out[(x, y)] = a
+    for (x, y), a in out.items(): P.p[x, y] = col[:3]+(max(0, min(255, a)),)
+
+def speck(P, ramp, prob, seed=1, keep=None):
+    """채워진 칸 일부를 한 단계 밝게/어둡게 → 질감"""
+    rnd = random.Random(seed); idx = {c[:3]: i for i, c in enumerate(ramp)}
+    for y in range(P.n):
+        for x in range(P.n):
+            c = P.get(x, y)
+            if c[:3] in idx and rnd.random() < prob:
+                i = idx[c[:3]]+rnd.choice((-1, 1))
+                if 0 <= i < len(ramp): P.p[x, y] = ramp[i]

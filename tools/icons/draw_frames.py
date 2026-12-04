@@ -1,5 +1,5 @@
 """스킬 아이콘 등급 테두리 (44×44, 안쪽 32×32 아이콘 자리 6..37) → assets/icons/frames.png
-칸 순서: 일반 · 희귀 · 영웅 · 전설 · 연계(덧그림) · 히든(덧그림)
+칸 순서: 일반 · 희귀 · 영웅 · 전설 · 연계(덧그림) · 히든(덧그림) · 신화(각성기 원형)
 덧그림은 장식만 있고 나머지는 투명 — 등급 테두리 위에 겹쳐 쓴다.
 """
 import math, sys
@@ -88,18 +88,44 @@ def frame(kind, overlay=False):
     return F
 
 
+def myth():
+    """신화(각성기) 원형 테두리 44×44: 금 고리(왼쪽 위 밝게) 안쪽 보라 띠 + 8방향 보석(붉은·보라 번갈아)"""
+    N = 44; F = Pix(N); C = 22.0
+    G = [hx(x) for x in ['#1a0e02', '#5a3608', '#9a6414', '#dca22a', '#ffd870', '#fff2c0', '#ffffff']]
+    Vt = [hx(x) for x in ['#1a0c36', '#40208a', '#7e58e6', '#c4b0ff']]
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x+.5-C, y+.5-C; d = math.hypot(dx, dy)
+            if 15.6 <= d < 21.6:
+                l = -(dx*-.62+dy*-.78)/max(d, 1)   # 빛 방향과의 정렬 (-1~1)
+                if d < 16.4 or d >= 20.8: F.set(x, y, hx('#08040e'))
+                elif d < 17.6: F.set(x, y, Vt[min(3, max(0, int((l+1)*1.6)+((x+y) % 2 == 0 and l > .3)))])
+                else:
+                    k = int((l+1)/2*5.99)+(1 if 18.4 < d < 19.4 else 0)
+                    F.set(x, y, G[max(1, min(6, k))])
+    for i in range(8):
+        a = math.radians(i*45-90); gx, gy = C+math.cos(a)*19.2, C+math.sin(a)*19.2
+        col = hx('#ff4a3a') if i % 2 == 0 else hx('#a888ff'); hi = hx('#ffd0c0') if i % 2 == 0 else hx('#ece4ff')
+        for ddx in range(-2, 3):
+            for ddy in range(-2, 3):
+                m = abs(ddx)+abs(ddy)
+                if m <= 2:
+                    F.set(gx-.5+ddx, gy-.5+ddy, hx('#08040e') if m == 2 else (hi if (ddx, ddy) in ((-1, 0), (0, -1)) else col))
+    return F
+
 def build():
     root = Path(__file__).resolve().parent.parent.parent
     kinds = [('common', False), ('rare', False), ('epic', False), ('legend', False), ('combo', True), ('hidden', True)]
-    sheet = Image.new('RGBA', (44*len(kinds), 44), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (44*(len(kinds)+1), 44), (0, 0, 0, 0))
     for i, (k, ov) in enumerate(kinds):
         sheet.paste(frame(k, ov).im, (i*44, 0))
+    sheet.paste(myth().im, (len(kinds)*44, 0))
     (root/'assets/icons').mkdir(parents=True, exist_ok=True)
     sheet.save(root/'assets/icons/frames.png')
     return sheet
 
-if __name__ == '__main__':
-    build(); print('frames ok')
+if __name__ == '__main__' and False:
+    build()
 
 # ---------------- 카드 테두리 (border-image용 48×48, 모서리 14칸) ----------------
 CARD = {'common': ['#1a1720', '#3a3542', '#625b6e', '#8e87a0', '#bab4c8'],
@@ -170,4 +196,4 @@ def build_cards():
     badges().save(root/'assets/icons/badges.png')
 
 if __name__ == '__main__':
-    build_cards(); print('cards ok')
+    build(); build_cards(); print('frames ok')
