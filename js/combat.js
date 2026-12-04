@@ -12,10 +12,10 @@ function react(e,k){if(reacting||e.dead)return;const s=e.st;reacting=true;
  else if(k==='shock'&&s.frozen){s.frozen+=1;s.shock+=2;ft(e.x,e.y,'초전도!','#d9f4ff',true);zapfx(e.x,e.y-1,e.x,e.y);sfx('react');onReact();}
  else if(k==='shock'&&s.poison>=3&&!e.corroded){e.corroded=true;e.def=Math.max(0,e.def-2);ft(e.x,e.y,'부식!','#b5f07a',true);sfx('react');onReact();}
  }finally{reacting=false;}}
-function dmgEnemy(e,d,color,big=false){if(e.dead)return 0;d=Math.max(1,Math.round(d));e.hp-=d;e.flash=.12;e.flashD=fxDelay;e.hitT=.18;e.hitD=fxDelay;const dx=e.x-P.x,dy=e.y-P.y,m=Math.hypot(dx,dy)||1;e.kx=dx/m;e.ky=dy/m;ft(e.x,e.y,d,color,big);if(big&&!fxDelay&&UI.shake!==false)hitStop=Math.max(hitStop,.06);if(e.dormant)wake(e);if(e.hp<=0)kill(e);else if(e.boss&&!e.ph2&&e.hp<=e.maxHp*.5)bossPhase2(e);return d;}
+function dmgEnemy(e,d,color,big=false){if(e.dead)return 0;d=Math.max(1,Math.round(d));e.hp-=d;e.flash=.07;e.flashD=fxDelay;e.hitT=.18;e.hitD=fxDelay;const dx=e.x-P.x,dy=e.y-P.y,m=Math.hypot(dx,dy)||1;e.kx=dx/m;e.ky=dy/m;ft(e.x,e.y,d,color,big);if(big&&!fxDelay&&UI.shake!==false)hitStop=Math.max(hitStop,.06);if(e.dormant)wake(e);if(e.hp<=0)kill(e);else if(e.boss&&!e.ph2&&e.hp<=e.maxHp*.5)bossPhase2(e);return d;}
 function hitEnemy(e,raw,o={}){
  if(!e||e.dead)return 0;
- if(e.ai==='phase'&&o.melee&&Math.random()<.3){ft(e.x,e.y,'회피','#c9c2d6');return 0;}
+ if(e.ai==='phase'&&o.melee&&Math.random()<.3){ftIcon(e.x,e.y,'miss');return 0;}
  if(o.melee&&u('execute')&&!e.boss&&e.hp<=e.maxHp*(.08+.04*u('execute'))){ft(e.x,e.y,'처형','#ff3b3b',true);sfx('crit');burst(e.x,e.y,'#ff3b3b',14);return dmgEnemy(e,e.hp,'#ff3b3b',true);}
  let m=relicDmg(e)*hidDmg(e,o)*curseDmg(),crit=false;
  if(riderExecute(e,o))return e.hp;
@@ -35,7 +35,7 @@ function hitEnemy(e,raw,o={}){
  const d=Math.max(1,Math.round(raw*dmgRoll()*m-(o.pierce?0:Math.max(0,e.def-hidDefCut(e))*(hasLaw('shell')?1+BAL.law.shell:1)*BAL.dmg.defMul*(rt('steel')>=3?1-BAL.st.steelPierce3:1))));
  if(o.melee){const fb=(rt('fire')>=2?1:0)+(rt('fire')>=4?1:0);const rs=u('entropy')+(rt('chaos')>=2?1:0)+(rt('chaos')>=4?1:0);if(rs>0)addSt(e,pick(RAND_ST),rs);if(!e.dead&&Math.random()<.06*u('stone')+.04*rt('earth'))stunE(e,1);addSt(e,'burn',u('ember')+aff('burn')+fb);addSt(e,'poison',aff('poison'));addSt(e,'chill',u('frost')+aff('chill'));addSt(e,'bleed',u('serrate')+aff('bleed'));addSt(e,'shock',u('static')+aff('shock'));elemOnHit(e,o);}
  if(e.dead)return 0;
- const dealt=dmgEnemy(e,d,crit?'#ffe14d':'#ffffff',crit);if(dealt)moImpact(e);
+ const dealt=dmgEnemy(e,d,crit?'#ffe14d':'#ffffff',crit);if(dealt){moImpact(e);if(o.melee&&!castingId)vfxHit(e,crit?'#ffe14d':o.ranged?'#d8f0ff':'#fff2c8',crit);}
  if(!o.silent)sfx(crit?'crit':'hit');
  if(crit){burst(e.x,e.y,'#ffe14d',8,4);if(hj('poisoner')&&!e.dead)addSt(e,'poison',4);}
  if(o.melee){const st=S(),lee=Math.min(leechCap(),st.leech+riderLeech(e))*(hasLaw('boilblood')?1-BAL.law.boilblood:1);if(lee&&dealt&&BAL.dtype.leech.includes(dtypeOf(o))){/* 한 걸음 흡혈 회복 상한 */const room=Math.max(0,Math.round(S().maxHp*BAL.cap.leechStep)-(P.leechStep||0));P.acc.leech+=Math.min(dealt*lee,room);if(P.acc.leech>=1){const g=Math.floor(P.acc.leech);P.acc.leech-=g;P.leechStep=(P.leechStep||0)+g;healP(g,false);}}
@@ -77,7 +77,7 @@ function gainXP0(x){x=Math.round(x*curseXp()*(META.perks.secret?1.1:1)*(1+.05*((
 function healP(n,show=true){if(KILLH&&hasLaw('nokillheal'))return 0;n=Math.round(n*(1+.1*rt('light'))*lawHeal()*curseHeal());const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;
- if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade-(hasLaw('heavy')?BAL.law.heavyEvade:0)){lastDodge=true;ft(P.x,P.y,'회피','#9ff0d0');hidOnEvade(src);if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
+ if(src&&!src.dead&&S().evade>0&&Math.random()<S().evade-(hasLaw('heavy')?BAL.law.heavyEvade:0)){lastDodge=true;ftIcon(P.x,P.y,'miss');hidOnEvade(src);if(hasM('wind')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,S().atk,{melee:true,silent:true});return 0;}
  if((P.invul||0)>0){ft(P.x,P.y,'불괴','#7cc7ff');return 0;}
  if(src&&P.bossFight)P.bossHit=true;
  /* 이스터에그 축복: 마지막 촛불(다음 피해 절반) · 따뜻한 망토(층 첫 함정·지형 피해 절반) */
@@ -86,7 +86,7 @@ function hurtPlayer(d,src,cause){
  d=relicHurt(d,src,cause);if(d<=0)return 0;d*=curseTaken();
  let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
  if(P.shield>0){const a=Math.min(P.shield,dmg);P.shield-=a;dmg-=a;if(a)ft(P.x,P.y,'막음 '+a,'#7cc7ff');}
- if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
+ if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;if(src&&src.x!=null){P.hkx=Math.sign(P.x-src.x);P.hky=Math.sign(P.y-src.y);}else P.hkx=P.hky=0;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
  if(src&&!src.dead&&u('thorns')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,3*u('thorns')*(hj('fortress')?2:1),{pierce:true,silent:true});
  if(P.hp<=0)die(cause||(src?src.name:''));
  return dmg;}

@@ -260,8 +260,8 @@ function act(e){const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y),c=cheb(e.x,e.y,P.x,P
  if(tgAct(e,d,c))return;
  switch(e.ai){
   case'bomb':if(e.fuse){e.fuse=0;ft(e.x,e.y,'펑!','#ff8a3a',true);e.hp=0;kill(e);return;}if(c<=1){e.fuse=1;ft(e.x,e.y,'치익…','#ffb040');sfx('trap');return;}break;
-  case'thief':if(e.stolen.length){stepAway(e);stepAway(e);return;}if(d===1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};const k=P.pot.hp>0?'hp':P.pot.mp>0?'mp':null;if(k){P.pot[k]--;e.stolen.push(k);ft(P.x,P.y,'물약 도난!','#ffd23a',true);log(`${e.name}이(가) ${k==='hp'?'회복약':'마나약'}을 훔쳐 달아난다!`,'warn');sfx('pick');return;}enemyMelee(e);return;}break;
-  case'spear':if(e.charge){const hit=e.charge.some(([x,y])=>x===P.x&&y===P.y);e.lunge={dx:Math.sign(e.charge[0][0]-e.x),dy:Math.sign(e.charge[0][1]-e.y),t:0};if(hit){fxDelay=.08;const dl=hurtPlayer(enemyDmg(e,1.4),e);onEnemyHit(e,dl);fxDelay=0;}else ft(e.x,e.y,'빗나감','#c9c2d6');e.charge=null;return;}
+  case'thief':if(e.stolen.length){stepAway(e);stepAway(e);return;}if(d===1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};const k=P.pot.hp>0?'hp':P.pot.mp>0?'mp':null;if(k){P.pot[k]--;e.stolen.push(k);ftIcon(P.x,P.y,'steal',true);log(`${e.name}이(가) ${k==='hp'?'회복약':'마나약'}을 훔쳐 달아난다!`,'warn');sfx('pick');return;}enemyMelee(e);return;}break;
+  case'spear':if(e.charge){const hit=e.charge.some(([x,y])=>x===P.x&&y===P.y);e.lunge={dx:Math.sign(e.charge[0][0]-e.x),dy:Math.sign(e.charge[0][1]-e.y),t:0};if(hit){fxDelay=.08;const dl=hurtPlayer(enemyDmg(e,1.4),e);onEnemyHit(e,dl);fxDelay=0;}else ftIcon(e.x,e.y,'miss');e.charge=null;return;}
    if((e.x===P.x||e.y===P.y)&&d<=2&&los(e.x,e.y,P.x,P.y)){const dx=Math.sign(P.x-e.x),dy=Math.sign(P.y-e.y);e.charge=[[e.x+dx,e.y+dy],[e.x+2*dx,e.y+2*dy]].filter(([x,y])=>walk(x,y));ft(e.x,e.y,'!','#ff6a5a',true);return;}break;
   case'healer':if(e.tc%3===0){const hurt=near(e.x,e.y,3,e).filter(t=>t.hp<t.maxHp&&!t.dormant);if(hurt.length){ring(e.x,e.y,3,'#7be36a');for(const t of hurt){const h=Math.ceil(t.maxHp*.25);t.hp=Math.min(t.maxHp,t.hp+h);ft(t.x,t.y,'+'+h,'#7be36a');}log(`${e.name}이(가) 주변 적을 치유했다`,'warn');sfx('poison');return;}}break;}
  const moves=(e.speed===2||hasTr(e,'swift'))?2:1;if(e.speed<1&&!hasTr(e,'swift')){e.acc=!e.acc;if(!e.acc)return;}
@@ -270,7 +270,7 @@ function act(e){const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y),c=cheb(e.x,e.y,P.x,P
   if(e.range&&dd<=e.range&&los(e.x,e.y,P.x,P.y)){enemyShoot(e);return;}
   if(e.erratic&&Math.random()<.35){stepRandom(e);continue;}
   stepToward(e);if(e.ai==='bomb'&&cheb(e.x,e.y,P.x,P.y)<=1){e.fuse=1;ft(e.x,e.y,'치익…','#ffb040');return;}}}
-function enemyMelee(e,mul=1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};fxDelay=.09;const dl=hurtPlayer(enemyDmg(e,mul),e);onEnemyHit(e,dl);fxDelay=0;}
+function enemyMelee(e,mul=1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};fxDelay=.13;vfxEnemySwing(e);const dl=hurtPlayer(enemyDmg(e,mul),e);onEnemyHit(e,dl);fxDelay=0;}
 function enemyShoot(e,mul=1){const ang=Math.atan2(P.y-e.y,P.x-e.x),dd=Math.hypot(P.x-e.x,P.y-e.y),draw=e.proj==='arrow'?.14:.08,dur=.07+dd*.04;
  e.anim={kind:e.proj==='arrow'?'bow':'cast',ang,t:0,dur:.3};proj(e.x,e.y,P.x,P.y,e.proj||'efire',dur,draw);fxDelay=draw+dur;const dl=hurtPlayer(enemyDmg(e,mul),e);onEnemyHit(e,dl);fxDelay=0;}
 
