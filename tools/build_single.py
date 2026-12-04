@@ -35,7 +35,7 @@ html = re.sub(r'<script src="([^"]+)"></script>', js_inline, html)
 
 # JS에서 경로로 부르는 이미지(엠블럼·테마·주인공)를 window.ASSET에 data URI로 넣는다
 assets = {}
-for sub in ('emblem', 'theme', 'hero', 'job'):
+for sub in ('emblem', 'theme', 'hero', 'job', 'icons/hud'):
     for p in sorted((ROOT / 'assets' / sub).glob('*.webp')):
         assets[f'assets/{sub}/{p.name}'] = 'data:image/webp;base64,' + base64.b64encode(p.read_bytes()).decode()
 for rel in ('assets/px/atlas.png', 'assets/ui/oh16.png'):

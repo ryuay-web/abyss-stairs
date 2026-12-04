@@ -92,6 +92,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .act.on{border-color:#c4b0ff;box-shadow:inset 0 0 0 1px #c4b0ff66,0 0 10px #8f6cff55;color:#e9e0ff}
 .act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;border:1px solid #663d41;background:linear-gradient(#3a2224,#261617);box-shadow:inset 0 1px 0 #ffffff12;font-size:12px;font-weight:700;white-space:nowrap;min-height:56px}
 .act img{width:16px;height:16px;image-rendering:pixelated}
+.act img.hi{width:22px;height:22px;image-rendering:auto;filter:drop-shadow(0 1px 0 #0008)}.act img.hi.px{width:16px;height:16px;image-rendering:pixelated}
+.chip.ci{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 3px;font-weight:700}.chip.ci img{width:16px;height:16px;image-rendering:auto}
 .act small{font-size:10px;color:#9d9288;font-weight:500}
 .act b{color:var(--gold)}
 .act:hover:not(:disabled){background:linear-gradient(#4a2b2e,#301b1d)}
@@ -888,7 +890,7 @@ h2.title{background:linear-gradient(#f6e3b4 10%,#d4a85a 55%,#8a5a26);-webkit-bac
  #dpad button{font-size:14px}
  #acts{gap:4px;max-width:none}
  .act{min-height:38px;font-size:12px;gap:2px}
- .act img{width:14px;height:14px}
+ .act img{width:14px;height:14px} .act img.hi{width:26px;height:26px} .act img.hi.px{width:14px;height:14px}
  body.nodpad .act{min-height:44px}
 }
 .mpl{font-style:normal}

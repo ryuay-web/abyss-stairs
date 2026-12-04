@@ -26,6 +26,7 @@ function vfxIcon(k) {
   d.g.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.' || !d.p[ch]) continue; g.fillStyle = d.p[ch]; g.fillRect(x, y, 1, 1); } });
   return VFX.ic[k] = c;
 }
+const vfxIconURL = k => VFX.ft[k] || (VFX.ft[k] = (() => { const c = vfxIcon(k); if (!c) return ''; const b = document.createElement('canvas'); b.width = c.width * 4; b.height = c.height * 4; const g = b.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, b.width, b.height); return b.toDataURL(); })());
 /* 글자 대신 아이콘 알림: ft와 같은 흐름(떠오르며 사라짐) */
 function ftIcon(x, y, key, big = false) {
   if (!vfxIcon(key)) return;
