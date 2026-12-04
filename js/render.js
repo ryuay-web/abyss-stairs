@@ -44,8 +44,14 @@ function drawSlash(cx,cy,a0,a1,r,f,col,w=2.6){if(a1<a0)[a0,a1]=[a1,a0];const al=
 function drawTorch(px,py,seed){const k=K,fr=Math.floor(T*7+seed)%3;ctx.fillStyle='#3a2a1a';ctx.fillRect(px+7*k,py+9*k,2*k,5*k);ctx.fillStyle='#5c3a22';ctx.fillRect(px+6*k,py+8*k,4*k,2*k);
  const fl=[[[7,4,2,4],[6,5,4,3],[7,2,1,2]],[[7,4,2,4],[6,5,4,3],[8,2,1,2]],[[7,3,2,5],[6,5,4,3],[7,1,1,2]]][fr];ctx.fillStyle='#ff7a2a';for(const[a,b,c,d]of fl)ctx.fillRect(px+a*k,py+b*k,c*k,d*k);ctx.fillStyle='#ffd36a';ctx.fillRect(px+7*k,py+5*k,2*k,3*k);ctx.fillStyle='#fff6d0';ctx.fillRect(px+7*k,py+6*k,1*k,2*k);}
 function drawHaz(h,px,py,x,y){const k=K,n=noise[idx(x,y)];
- if(h.type==='lava'){ctx.fillStyle='#b8401a';ctx.fillRect(px,py,TILE,TILE);const p=.5+.5*Math.sin(T*1.6+n*6);ctx.fillStyle=`rgba(255,170,60,${.35+.25*p})`;ctx.fillRect(px+2*k,py+3*k,5*k,3*k);ctx.fillRect(px+9*k,py+9*k,5*k,3*k);ctx.fillStyle='#4a1c10';ctx.fillRect(px+8*k,py+2*k,4*k,2*k);ctx.fillRect(px+2*k,py+10*k,4*k,2*k);ctx.fillRect(px+(6+Math.floor(n*4))*k,py+6*k,2*k,2*k);}
- else if(h.type==='mire'){ctx.fillStyle='#2c4a26';ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle='#3f6a32';ctx.fillRect(px+k,py+k,TILE-2*k,TILE-2*k);const b=Math.floor((T*1.5+n*5)%3);ctx.fillStyle='#9be36a';ctx.fillRect(px+(4+b*3)*k,py+(5+b)*k,2*k,2*k);ctx.fillStyle='#1e3018';ctx.fillRect(px+10*k,py+3*k,3*k,k);}
+ if(h.type==='lava'){/* 용암 웅덩이: 가장자리 굳은 껍질 + 안쪽 흐르는 밝은 띠 */const same=(a,b)=>{const q=haz.get(idx(x+a,y+b));return q&&q.type==='lava';},p=.5+.5*Math.sin(T*1.4+n*6);
+  ctx.fillStyle='#9a2e0e';ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle=`rgb(${210+Math.round(30*p)},${80+Math.round(40*p)},24)`;ctx.fillRect(px+2*k,py+2*k,TILE-4*k,TILE-4*k);
+  ctx.fillStyle='#2a0e06';const e=Math.round((1+n)*k);if(!same(0,-1))ctx.fillRect(px,py,TILE,e+k);if(!same(-1,0))ctx.fillRect(px,py,e,TILE);if(!same(1,0))ctx.fillRect(px+TILE-e,py,e,TILE);if(!same(0,1))ctx.fillRect(px,py+TILE-e,TILE,e);
+  for(let j=0;j<2;j++){const f=(T*.25+n+j*.5)%1;ctx.fillStyle=`rgba(255,224,130,${.55*Math.sin(Math.PI*f)})`;ctx.fillRect(px+Math.round((2+f*9)*k),py+Math.round((4+j*6+n*2)*k),4*k,k);}
+  ctx.fillStyle='#5a1a08';ctx.fillRect(px+(6+Math.floor(n*4))*k,py+(7+Math.floor(n*3))*k,2*k,k);}
+ else if(h.type==='mire'){/* 테마 물: 늪 녹색 / 거미 굴 끈적이 / 수몰 신전 청록 물. 가장자리는 이웃이 물이 아니면 어두운 테두리 */const am=theme().amb,C=am==='drip'?['#0e3a3e','#1c5a5a','#7af0e0']:am==='spider'?['#23261c','#3a3f2c','#c8d0a0']:['#1e3a1c','#35582c','#9be36a'];
+  const same=(a,b)=>{const q=haz.get(idx(x+a,y+b));return q&&q.type==='mire';};ctx.globalAlpha=.86;ctx.fillStyle=C[1];ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle=C[0];if(!same(0,-1))ctx.fillRect(px,py,TILE,2*k);if(!same(-1,0))ctx.fillRect(px,py,k,TILE);if(!same(1,0))ctx.fillRect(px+TILE-k,py,k,TILE);if(!same(0,1))ctx.fillRect(px,py+TILE-k,TILE,k);
+  const w=(T*.6+n*7)%1;ctx.globalAlpha=.28*Math.sin(Math.PI*w);ctx.fillStyle=C[2];ctx.fillRect(px+Math.round((2+w*8)*k),py+Math.round((4+n*6)*k),4*k,k);ctx.fillRect(px+Math.round((9-w*6)*k),py+Math.round((10-n*3)*k),3*k,k);ctx.globalAlpha=1;}
  else if(h.type==='frost'){ctx.fillStyle='#8fb8d8';ctx.globalAlpha=.55;ctx.fillRect(px,py,TILE,TILE);ctx.globalAlpha=1;ctx.fillStyle='#e8f6ff';ctx.fillRect(px+3*k,py+4*k,k,k);ctx.fillRect(px+11*k,py+9*k,k,k);ctx.fillRect(px+7*k,py+12*k,k,k);ctx.fillStyle='#ffffff55';ctx.fillRect(px+2*k,py+2*k,6*k,k);}
  else if(h.type==='fire'||h.type==='pyre'){const fr=Math.floor(T*8+n*3)%2;ctx.fillStyle='#2a1410';ctx.fillRect(px+3*k,py+13*k,10*k,k);for(const[q,hh]of[[4,5+fr],[7,8-fr],[10,6+fr]]){ctx.fillStyle='#e0501a';ctx.fillRect(px+q*k,py+(13-hh)*k,3*k,hh*k);ctx.fillStyle='#ff9a3a';ctx.fillRect(px+q*k,py+(14-hh)*k+k,2*k,(hh-2)*k);ctx.fillStyle='#ffe08a';ctx.fillRect(px+(q+.5)*k,py+10*k,k,3*k);}}
  else if(h.type==='gas'){ctx.globalAlpha=.32;ctx.fillStyle='#7be36a';ctx.beginPath();ctx.arc(px+TILE/2+Math.sin(T+n*6)*k*2,py+TILE/2,TILE*.55,0,6.283);ctx.fill();ctx.globalAlpha=1;}}
@@ -89,11 +95,13 @@ function draw(now){requestAnimationFrame(draw);bgmPick();let dt=Math.min(.05,(no
  const x0=Math.max(0,Math.floor(camX/TILE)),y0=Math.max(0,Math.floor(camY/TILE)),x1=Math.min(MW-1,Math.ceil((camX+W)/TILE)),y1=Math.min(MH-1,Math.ceil((camY+H)/TILE));
  const sp=(x,y)=>[Math.round(x*TILE-camX),Math.round(y*TILE-camY)];
  const lights=[{x:P.dx+.5,y:P.dy+.5,r:8.2,a:1}];
+ if(!FA.key)buildFloorArt();const FAc=FA.c;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=idx(x,y);if(!seen[k])continue;const[px,py]=sp(x,y);let t;
   if(map[k])t=(y>0&&map[k-MW]===0)?6:Math.floor(noise[k]*4);else t=(y+1<MH&&map[k+MW]>=1)?4:5;
-  ctx.drawImage(tl,t*TS,0,TS,TS,px,py,TILE,TILE);
+  if(FAc)ctx.drawImage(FAc,x*TS,y*TS,TS,TS,px,py,TILE,TILE);else ctx.drawImage(tl,t*TS,0,TS,TS,px,py,TILE,TILE);
   if(map[k]===2){drawDoor(px,py,bossState==='sealed');if(vis[k]||seen[k])lights.push({x:x+.5,y:y+.5,r:1.6,a:.65,col:bossState==='sealed'?'#ff4a5a':'#f7d98e'});}
   const h=map[k]&&haz.get(k);if(h){drawHaz(h,px,py,x,y);if(vis[k]&&(h.type==='lava'||h.type==='fire')&&(x+y)%2===0)lights.push({x:x+.5,y:y+.5,r:1.4,a:.55,col:'#ff7a2a'});}}
+ drawFloorMotion(camX,camY,x0,y0,x1,y1);ctx.fillStyle='#05040a';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!seen[idx(x,y)]){const[px,py]=sp(x,y);ctx.fillRect(px,py,TILE,TILE);}
  for(const tc of torches){if(!seen[idx(tc.x,tc.y)])continue;const[px,py]=sp(tc.x,tc.y);if(px<-TILE||py<-TILE||px>W||py>H)continue;drawTorch(px,py,tc.seed);}
  for(const t of traps){if((t.hidden&&!hasR('abysseye'))||!seen[idx(t.x,t.y)])continue;const[px,py]=sp(t.x,t.y);if(px<-TILE||py<-TILE||px>W||py>H)continue;drawTrap(t,px,py);if(t.hot&&vis[idx(t.x,t.y)])lights.push({x:t.x+.5,y:t.y+.5,r:1.8,a:.7,col:'#ff5a2a'});}
  for(const pr of props){const k=idx(pr.x,pr.y);if(!seen[k]||!SPR[pr.n])continue;const[px,py]=sp(pr.x,pr.y);if(pr.b){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(px+TILE/2,py+TILE-1.5*K,TILE*.36,TILE*.09,0,0,6.283);ctx.fill();}sprite(pr.n,px,py);if(pr.l&&vis[k])lights.push({x:pr.x+.5,y:pr.y+.4,r:2.6+.15*Math.sin(T*3+pr.x),a:.85,col:pr.l});}

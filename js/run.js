@@ -28,7 +28,7 @@ function resumeRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle()
  for(const it of items)if(it.kind==='weapon'&&it.x===P.x&&it.y===P.y&&!it.asked){it.asked=1;pending.push({t:'weapon',it});}
  if(typeof onResume==='function')onResume();
  bfs();computeFOV();renderLog();log(`이어하기 — B${floor} · ${turn}걸음`,'floor');banner(`B${floor}`,'이어하기','#c4b4ff');updateUI();openNext();}
-function onResume(){bandsLegacy();if(!P.laws)P.laws=[];if(!P.relics)P.relics=[];if(!('el' in P)){/* 4단계 이전 판: 가장 높은 원소·속성으로 고정 */const top=a=>{let b=null,v=0;for(const s of a){const r=rt(s);if(r>v){v=r;b=s;}}return b;};P.el=top(ELEM);P.at=top(ATTR);}
+function onResume(){FA.key='';bandsLegacy();if(!P.laws)P.laws=[];if(!P.relics)P.relics=[];if(!('el' in P)){/* 4단계 이전 판: 가장 높은 원소·속성으로 고정 */const top=a=>{let b=null,v=0;for(const s of a){const r=rt(s);if(r>v){v=r;b=s;}}return b;};P.el=top(ELEM);P.at=top(ATTR);}
 if(!P.res)Object.assign(P,{res:{},hid:{},jobMax:0,jobHp:0,reacts:0,lastMove:-9});
  /* 무기 슬롯: 저장에서 불러오면 P.weapon과 슬롯이 다른 객체가 되므로 다시 묶음 */if(!P.wM&&!P.wR&&P.weapon){P[wSlotOf(P.weapon)]=P.weapon;P.wAct=wSlotOf(P.weapon);}P.wAct=P.wAct&&P[P.wAct]?P.wAct:(P.wM?'wM':'wR');P.weapon=P[P.wAct];checkJobs(true);}
 /* 적 발견: 방향을 글과 화살표로 알림 */

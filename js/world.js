@@ -100,7 +100,7 @@ function genFloor(){
    if(floor>=BAL.curse.springFrom&&Math.random()<BAL.curse.spring)put1({kind:'spring'});
    if(floor%5>=3&&Math.random()<E.bossMemo.rate&&(CT.BOSS_MEMO||{})[nbK])put1({kind:'memo',bk:nbK});}}
  if(floor===1||Math.random()<.45){const p=free(pick(others));if(p)items.push({x:p.x,y:p.y,kind:'weapon',w:randWeapon(floor===1?1:0)});}
- if(P.mapTo&&floor<=P.mapTo)seen.fill(1);
+ if(P.mapTo&&floor<=P.mapTo)seen.fill(1);FA.key='';
  /* 계단의 아이: 이번 층 정예 위치 · 따뜻한 망토: 이번 층 첫 함정·지형 피해 절반 */
  P.eliteMarks=P.eliteNext?enemies.filter(e=>e.elite&&!e.dead).map(e=>({x:e.x,y:e.y})):[];if(P.eliteNext&&P.eliteMarks.length)setTimeout(()=>log(`계단의 아이가 말한 기척 — 정예 ${P.eliteMarks.length}`,'warn'),0);P.eliteNext=0;
  P.envCut=P.cloakNext?1:0;P.cloakNext=0;
