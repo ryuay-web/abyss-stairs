@@ -31,7 +31,7 @@ CHECK = r"""()=>{const G=window.__abyss,P=G.P,out={};
  P.hidWpn=0;P.ups.decay=4;P.ups.miasma=3;recalcRes();const n0=items.filter(i=>i.kind==='weapon'&&i.w.hid).length;hidWeaponCheck();hidWeaponCheck();const n1=items.filter(i=>i.kind==='weapon'&&i.w.hid).length;
  out.weapon={tier:rt('plague'),drops:n1-n0,ok:rt('plague')>=2&&n1-n0===1};
  // 8) 히든 직업 조건
- const bad=HJ.filter(h=>{const ks=Object.keys(h.need),el=ks.filter(k=>ELEM.includes(k)).length,at=ks.filter(k=>ATTR.includes(k)).length,hd=ks.filter(k=>SCH[k].hidden).length;return at>1||hd>1||(el>1&&!ks.includes('chaos'));}).map(h=>h.id);
+ const bad=[...HJ,...MYTH].filter(h=>{const ks=Object.keys(h.need).filter(k=>!NEEDK[k]),nk=Object.keys(h.need).filter(k=>NEEDK[k]),el=ks.filter(k=>ELEM.includes(k)).length+nk.filter(k=>k==='_el').length,at=ks.filter(k=>ATTR.includes(k)).length+nk.filter(k=>k==='_at').length,hd=ks.filter(k=>SCH[k].hidden).length+nk.filter(k=>k==='_hid').length;return at>1||hd>1||el>1;}).map(h=>h.id);
  out.hjobs={bad,ok:!bad.length};
  return out;}"""
 async def main():

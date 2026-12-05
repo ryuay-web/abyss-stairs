@@ -78,6 +78,8 @@ window.ABYSS_BAL = {
         earth1: 0.10, earth2: 0.25, wind1: 0.30, steel1: 0.10, steel2: 0.35, steel2n: 3,
         venom1: 2, venom2: 0.40, blood1: 0.03, blood2: 0.35, shadow1: 0.35, shadow2: 0.40,
         light1: 2, light2p: 0.15, light2: 0.02, arcane1: 2, arcane2: 0.15, ward1: 0.08, ward2: 0.6 },
+  /* 신화 직업(히든 직업 + 계열 IV + 이번 도전 실적): 피해 +30%, 받는 피해 -10% 등 */
+  myth: { dmg: 0.30, react: 1.5, reactMp: 2, dot: 1.5, shield: 0.05, mp: 0.20, cut: 0.10, thorns: 1.5 },
   critCard: { p: 0.08, luck: 0.01 },  // 크리티컬 카드: 선택지 카드마다 8%(+행운 1당 1%p) 확률로 2단계 한 번에. 시작 카드 제외, 최대 단계를 넘지 않을 때만
   perf: { dprMax: 2, fps: 60, idleFps: 30, idleMs: 1500, lightRes: 0.5, voidRes: 0.5, voidFps: 15, titleFps: 40 }, // 발열: 화면 배율 상한, 최대·유휴 프레임, 조명·벽 너머 배경 해상도 배율
   auto: { hp: 0.30, waitMax: 4, foldMs: 3500 }, // 자동 메뉴: 멈춤·회복약 HP 비율, 길이 없을 때 기다리는 걸음, 펼친 뒤 접히는 시간(ms)
@@ -115,7 +117,7 @@ window.ABYSS_BAL = {
            antidote: 0.5, pactHp: 0.15, aegis: 0.20, aegisPot: 0.30, serpentIn: 0.6, serpentOut: 0.3, sandStone: 0.25,
            crownCap: 0.25, crownHp: 0.20, scaleStone: 0.40, scaleHp: 0.15, earthDmg: 0.10, abyssh: 0.25 },
   /* 히든 6 (7단계): 해금 실적(한 도전), 히든은 하나만 (첫 히든 카드로 고정) */
-  hid: { unlock: { void: 25, chaos: 5, plague: 20, judge: 4, magma: 20, tempest: 20 },
+  hid: { verdictBoss: 3, unlock: { void: 25, chaos: 5, plague: 20, judge: 4, magma: 20, tempest: 20 },
          dot: 0.08, judgeDmg: 0.08, magmaBurn: 0.10, magmaFire: 0.08, tempMove: 0.08, tempEvd: 0.02,
          sinMax: 5, sinTake: 0.03, rotT: 4, rotDmg: [4, 2], fireT: 2, lane: 4, weaponMul: 0.30 },
   /* 저주: 무기 생성 시 확률(rate, from층부터) · 저주받은 층 lawRate · 저주 층 전부(효과 ×cursefl). 정화의 샘 B6~ 층마다 spring. 저주 무기로 보스 처치 시 심연석 stone */

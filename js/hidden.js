@@ -40,7 +40,7 @@ function hidOnHit(e,o){if(e.dead)return;if(u('sentence')&&(e.elite||e.boss))e.si
  if(o.melee&&!o.ranged&&P.gale){P.gale=0;if(P.el)addElemSt(e,u('galestep'));}
  if(e.hp<=e.maxHp*.3)e.lowKill=1;}
 /* 지속 피해 배율 (화상·독·출혈) */
-const hidDot=k=>(1+BAL.hid.dot*rt('plague'))*(k==='burn'?1+BAL.hid.magmaBurn*rt('magma'):1);
+const hidDot=k=>(1+BAL.hid.dot*rt('plague'))*(mj('m_plague')?BAL.myth.dot:1)*(k==='burn'?1+BAL.hid.magmaBurn*rt('magma'):1);
 /* 지속 피해의 방어: 부식 */
 const hidDefCut=e=>u('decay')&&(e.st.burn>0||e.st.poison>0||e.st.bleed>0)?u('decay'):0;
 /* 능력치: 폭풍 회피 */
@@ -71,7 +71,7 @@ Object.assign(CAST,{
  verdict(l){const vs=visFoes();if(!vs.length)return false;const t=vs.slice().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];castAnim(t);sfx('crit');flash('#ffd86a',.25);
   addFx({type:'bolt',x:t.x,y:t.y,color:'#ffe9a0',life:.4});ring(t.x,t.y,1.4,'#ffd86a');
   if(!t.boss&&t.hp<=t.maxHp*.25){ft(t.x,t.y,'선고','#ffd86a',true);dmgEnemy(t,t.hp,'#ffd86a',true);return true;}
-  if(t.boss&&hasM('judge')&&!P.verdictUsed&&t.hp<=t.maxHp*.1){P.verdictUsed=1;ft(t.x,t.y,'최후 선고','#ffd86a',true);dmgEnemy(t,t.hp,'#ffd86a',true);return true;}
+  if(t.boss&&hasM('judge')&&!P.verdictUsed&&t.hp<=t.maxHp*.1){/* 보스 즉사 금지 → 피해 ×3 */P.verdictUsed=1;ft(t.x,t.y,'최후 선고','#ffd86a',true);shake=Math.max(shake,1.2);flash('#ffd86a',.4);hitEnemy(t,S().atk*(1.8+.3*l)*(1+.15*(t.sin||0))*spellMul()*BAL.hid.verdictBoss,{canCrit:true,silent:true});return true;}
   hitEnemy(t,S().atk*(1.8+.3*l)*(1+.15*(t.sin||0))*spellMul(),{canCrit:true,silent:true});return true;},
  eruption(l){const vs=visFoes();if(!vs.length)return false;const c=clusterOf(vs),r=1+(hj('magmalord')?1:0);castAnim(c);sfx('boom');shake=Math.max(shake,1);flash('#ff7a2a',.3);ring(c.x,c.y,r+.8,'#ff7a2a');lightAt(c.x,c.y,4,'#ff7a2a',.6);
   for(let y=c.y-r;y<=c.y+r;y++)for(let x=c.x-r;x<=c.x+r;x++){burst(x,y,'#ffb040',4,2,.6);putPyre(x,y,BAL.hid.fireT);const e=enemyAt(x,y);if(e&&!e.dead){addSt(e,'burn',4);hitEnemy(e,S().atk*(1.2+.2*(l-1))*spellMul(),{silent:true});}}return true;},

@@ -65,7 +65,7 @@ function killBody(e){
  if(!summoned)gainXP(e.xp*(e.elite&&hasR('horn')?BAL.relic.hornXp:1));
  if(e.boss&&!summoned){pending.push({t:'relic'});curseOnBoss();heirCheck();}else if(e.elite&&!summoned)relicDrop('elite');
  const[dx,dy]=dropSpot(e.x,e.y);
- if(e.boss){slowMo=.5;crackFx(e.x,e.y,3,'#ffd36a',true);crackDebris(e.x,e.y,'#5a5068',10);fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:dx,y:dy,kind:'chest'});dropWeapon(dx,dy,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
+ if(e.boss){cnt().bossKill=(cnt().bossKill||0)+1;slowMo=.5;crackFx(e.x,e.y,3,'#ffd36a',true);crackDebris(e.x,e.y,'#5a5068',10);fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:dx,y:dy,kind:'chest'});dropWeapon(dx,dy,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
  else if(e.ai==='mimic'){items.push({x:dx,y:dy,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
  else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:dx,y:dy,kind:'chest'});if(Math.random()<BAL.elite.weaponDrop)dropWeapon(dx,dy,Math.random()<BAL.wdrop.eliteBonusRate?1:0);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
@@ -88,10 +88,10 @@ function hurtPlayer(d,src,cause){
  if(P.eggCut){d*=1-BAL.egg.bless.candle;P.eggCut=0;ft(P.x,P.y,'촛불','#ffd36a');}else if(P.envCut&&!src&&cause!=='가시 반사'){d*=1-BAL.egg.bless.cloak;P.envCut=0;ft(P.x,P.y,'망토','#ffb08a');}
  if(hasLaw('pressure'))d*=1+BAL.law.pressure;
  d=relicHurt(d,src,cause);if(d<=0)return 0;d*=curseTaken()*uqTaken(src);
- let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
+ let dmg=Math.max(1,Math.round(d*(hasM('ward')?.85:1)*(hj('fortress')?.88:1)*(mj('m_bastion')?1-BAL.myth.cut:1)*((P.guardT||0)>0?1-BAL.swap.guardCut:1)));
  const sh0=P.shield;if(P.shield>0){const a=Math.min(P.shield,dmg);P.shield-=a;dmg-=a;if(a)ft(P.x,P.y,'막음 '+a,'#7cc7ff');}
  if(dmg>0){if(u('voidshell'))P.mp=Math.min(S().maxMp,P.mp+Math.round(dmg*.1*u('voidshell')));P.hp-=dmg;P.hurtT=.2;P.hurtD=fxDelay;if(src&&src.x!=null){P.hkx=Math.sign(P.x-src.x);P.hky=Math.sign(P.y-src.y);}else P.hkx=P.hky=0;ft(P.x,P.y,'-'+dmg,'#ff5a5a',dmg>=12);sfx('hurt');shake=Math.max(shake,Math.min(1,dmg/12));if(u('rage'))P.rage=Math.floor(P.rage/2);}
- if(src&&!src.dead&&u('thorns')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,3*u('thorns')*(hj('fortress')?2:1),{pierce:true,silent:true});
+ if(src&&!src.dead&&u('thorns')&&cheb(src.x,src.y,P.x,P.y)<=1)hitEnemy(src,3*u('thorns')*(hj('fortress')?2:1)*(mj('m_bastion')?BAL.myth.thorns:1),{pierce:true,silent:true});
  uqReflect(src,sh0);
  if(P.hp<=0)die(cause||(src?src.name:''));
  return dmg;}

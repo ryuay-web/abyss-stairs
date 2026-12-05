@@ -166,7 +166,7 @@ const CAST={
   const dmg=(20+8*l+S().atk)*spellMul();for(const e of vs){ring(e.x,e.y,1.3,pick(['#ff8a3a','#8fe0ff','#ffe14d']));lightAt(e.x,e.y,2.5,'#ffd36a');hitEnemy(e,dmg,{pierce:true,silent:true});addSt(e,'burn',4);addSt(e,'chill',3);addSt(e,'shock',4);}fxDelay=D;return true;}
 };
 function stormTick(){if(!(P.storm>0))return;const ts=near(P.x,P.y,1).filter(e=>!e.dormant);if(!ts.length)return;P.anim={kind:'spin',ang:0,t:0,dur:.28};const D=fxDelay;fxDelay=D+.08;for(const t of ts)hitEnemy(t,S().atk*(.6+.2*P.stormLv),{melee:true,silent:true});fxDelay=D;sfx('swing');}
-const skCost=id=>Math.max(1,Math.round(SK[id].mp*brMp(id)*(isCombo(id)?1-BAL.comboSk.mp:1)*(1-.08*rt('arcane'))*(hasLaw('mpcost')?1+BAL.law.mpcost:1)*curseCost()));
+const skCost=id=>Math.max(1,Math.round(SK[id].mp*brMp(id)*(mj('m_void')?1-BAL.myth.mp:1)*(isCombo(id)?1-BAL.comboSk.mp:1)*(1-.08*rt('arcane'))*(hasLaw('mpcost')?1+BAL.law.mpcost:1)*curseCost()));
 const skCd=id=>Math.max(1,SK[id].cd+brCd(id)-(isCombo(id)?BAL.comboSk.cd:0)-u('focus')-(hasM('arcane')?1:0)-(hasR('pactring')?1:0));
 
 /* ================= 직업 각성 스킬 (주 계열 III단계) ================= */

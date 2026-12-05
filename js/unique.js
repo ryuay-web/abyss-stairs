@@ -51,6 +51,11 @@ function uqDmg(e, o) {
   }
   if ((o.melee || castingId) && uqN('u_shadow2') && !e.uqHit && !e.boss && !e.alert) { m *= 1 + B.shadow2 * uqN('u_shadow2'); ft(e.x, e.y, '암습', '#c9a0ff'); }
   if (o.melee || castingId) e.uqHit = 1;
+  /* 신화 직업 */
+  if (P.mjob) { const M = BAL.myth;
+    if (o.melee && !castingId) { P.uqMeleeT = turn; if (mj('m_crimson')) m *= 1 + M.dmg; }
+    if (mj('m_judge') && (e.elite || e.boss)) m *= 1 + M.dmg;
+    if (mj('m_sky') && (e.st.burn > 0 || e.st.shock > 0)) m *= 1 + M.dmg; }
   return m;
 }
 /* 치명 확률 추가 (내 공격) */
@@ -61,7 +66,7 @@ function uqCrit(e, o) {
 }
 const uqDefCut = e => uqN('u_venom1') && hasElemSt(e) ? BAL.uq.venom1 * uqN('u_venom1') : 0;
 const uqLeech = e => uqN('u_blood1') && hasElemSt(e) ? BAL.uq.blood1 * uqN('u_blood1') : 0;
-const uqSpell = id => uqN('u_arcane2') && id && P.lastSkill && P.lastSkill !== id ? 1 + BAL.uq.arcane2 * uqN('u_arcane2') : 1;
+const uqSpell = id => (uqN('u_arcane2') && id && P.lastSkill && P.lastSkill !== id ? 1 + BAL.uq.arcane2 * uqN('u_arcane2') : 1) * (mj('m_void') ? 1 + BAL.myth.dmg : 1);
 /* MP·HP 회복: 기존 층 한도에서 차감 */
 function uqMp(n) { const g = Math.min(Math.floor(n), mpCap() - P.mpUsed, S().maxMp - P.mp); if (g > 0) { P.mp += g; P.mpUsed += g; } return g > 0 ? g : 0; }
 function uqHeal(n) { if (!inCombat()) return 0; const g = Math.min(Math.round(n), regenCap() - P.regUsed, S().maxHp - P.hp); if (g > 0) { P.regUsed += g; healP(g, false); ft(P.x, P.y, '+' + g, '#9be38f'); } return g > 0 ? g : 0; }
@@ -84,6 +89,7 @@ function uqOnKill(e) {
     if (uqN('u_fire1') && st.burn > 0) for (const t of near(e.x, e.y, 1, e)) addSt(t, 'burn', B.fire1 * uqN('u_fire1'));
     if (uqN('u_storm2') && st.shock >= B.storm2n) { ring(e.x, e.y, 2.2, '#fff6a0'); sfx('zap'); for (const t of near(e.x, e.y, 2, e)) hitEnemy(t, S().atk * B.storm2 * uqN('u_storm2'), { pierce: true, silent: true, type: DT.PROC }); }
     if (uqN('u_venom2') && el) { const n = Math.round(elemStack(e) * B.venom2 * uqN('u_venom2')), t = near(e.x, e.y, 4, e).filter(x => !x.dormant).sort((a, b) => cheb(a.x, a.y, e.x, e.y) - cheb(b.x, b.y, e.x, e.y))[0]; if (t && n > 0) { zapfx(e.x, e.y, t.x, t.y); addElemSt(t, n); } }
+    if (mj('m_crimson') && P.uqMeleeT === turn) addShield(Math.round(S().maxHp * BAL.myth.shield));
     if (!e.summoned) {
       if (uqN('u_shadow1') && el) P.uqShadow = B.shadow1 * uqN('u_shadow1');
       if (uqN('u_light1') && el) { let k = B.light1 * uqN('u_light1'); for (; k > 0; k--) { const s = PST_K.filter(x => P.pst[x] > 0).sort((a, b) => P.pst[b] - P.pst[a])[0]; if (!s) break; P.pst[s]--; } }

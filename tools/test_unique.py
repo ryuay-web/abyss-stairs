@@ -48,6 +48,13 @@ async def main():
         # 8) 선혈 갑주: 흡혈 회복 → 보호막, 상한 60%
         r=await pg.evaluate("()=>{"+ROOM+MK+"""P.el='fire';P.ups.u_blood2=3;P.ups.leech=3;const e=mk('skel',1,0);e.st.burn=3;P.hp=Math.round(S().maxHp*.5);P.shield=0;turn++;hitEnemy(e,40,{melee:true});const sh=P.shield;P.shield=shieldCap();turn++;hitEnemy(e,40,{melee:true});const cap=P.shield<=shieldCap();delete P.ups.u_blood2;delete P.ups.leech;return{sh,cap,ok:sh>0&&cap};}""")
         print('blood2',r);ok&=r['ok']
+        # 9) 원소 군주: 원소 1개 고정 규칙에서도 얻을 수 있음 (혼돈 4 + 원소 7)
+        r=await pg.evaluate("()=>{"+ROOM+"""const o=recalcRes;window.recalcRes=()=>{};P.hjob=null;P.mjob=null;P.el='fire';P.at='ward';P.res={chaos:4,fire:7};checkJobs(true);const h=P.hjob;window.recalcRes=o;return{h,ok:h==='elemlord'};}""")
+        print('elemlord',r);ok&=r['ok']
+        # 10) 신화 직업: 히든 직업 + 계열 IV + 실적 → 진홍의 성창, 근접 +30%
+        r=await pg.evaluate("()=>{"+ROOM+MK+"""const o=recalcRes;window.recalcRes=()=>{};P.hjob='bloodknight';P.mjob=null;P.el='steel';P.at='blood';P.res={steel:10,blood:10};cnt().eliteKill=7;checkJobs(true);const before=P.mjob;cnt().eliteKill=8;checkJobs(true);const after=P.mjob;window.recalcRes=o;
+          const e=mk('golem',1,0);e.def=0;P.mjob=null;turn++;const d0=hitEnemy(e,20,{melee:true});P.mjob='m_crimson';turn++;const d1=hitEnemy(e,20,{melee:true});return{before,after,d0,d1,ok:!before&&after==='m_crimson'&&d1>d0,name:jobName()};}""")
+        print('myth',r);ok&=r['ok']
         await b.close()
     ok=ok and not errs
     print('RESULT','PASS' if ok else 'FAIL','ERR',errs[:3])

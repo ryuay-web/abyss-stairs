@@ -33,11 +33,18 @@ const rc=s=>P&&P.res?(P.res[s]||0)+(typeof heirBonus==='function'?heirBonus(s):0
 const rt=s=>{let t=tierOf(rc(s));if(t===0&&typeof hasR==='function'&&hasR('resostone')&&rc(s)>=tiersArr()[0]-1&&rc(s)>0)t=1;return t>1&&typeof hasLaw==='function'&&hasLaw('broken')?t-1:t;};
 const hasM=s=>rt(s)>=4;
 const hj=id=>!!(P&&P.hjob===id);
+/* 직업 조건의 계열 키: _el = 고른 원소 계열, _at = 고른 속성 계열 (원소 1·속성 1 고정 규칙에 맞춘 조건) */
+const NEEDK={_el:{n:'원소 계열',c:'#e8b070'},_at:{n:'속성 계열',c:'#b8a0e8'},_hid:{n:'히든 계열',c:'#ffb43a'}};
+const needRc=k=>k==='_el'?(P.el?rc(P.el):0):k==='_at'?(P.at?rc(P.at):0):k==='_hid'?Math.max(0,...HIDK.map(rc)):rc(k);
+const MYTH=CT.MYTH_JOBS||[];
+const mj=id=>!!(P&&P.mjob===id);
+/* 신화 직업 실적: P.cnt(+bossKill) · reacts · heat(화상 처치+예고 회피) */
+const mythRun=k=>{const c=P.cnt||{};return k==='reacts'?(P.reacts||0):k==='heat'?(c.burnKill||0)+(c.tgDodge||0):(c[k]||0);};
 const undead=e=>['skel','archer','spear','wraith'].includes(e.type)||e.kind==='king';
-const reactMul=()=>(1+.25*rt('chaos'))*(hasM('chaos')?2:1)*(hj('elemlord')?2:1);
+const reactMul=()=>(1+.25*rt('chaos'))*(hasM('chaos')?2:1)*(hj('elemlord')?2:1)*(mj('m_chaos')?BAL.myth.react:1);
 let castingId=null;const AWK={};
 function primary(){let b=null,bn=0;for(const s of SCHK){const n=rc(s);if(n>bn||(n===bn&&n>0&&s===P.prim)){b=s;bn=n;}}return tierOf(bn)>0?b:null;}
-function jobName(){if(P.hjob){const h=HJ.find(x=>x.id===P.hjob);if(h)return h.n;}const p=primary();return p?SCH[p].job[rt(p)-1]:'모험가';}
+function jobName(){if(P.mjob){const m=MYTH.find(x=>x.id===P.mjob);if(m)return m.n;}if(P.hjob){const h=HJ.find(x=>x.id===P.hjob);if(h)return h.n;}const p=primary();return p?SCH[p].job[rt(p)-1]:'모험가';}
 function recalcRes(){P.res={};for(const id in P.ups){for(const s of CARD_SCH[id]||[])P.res[s]=(P.res[s]||0)+P.ups[id];}}
 function checkJobs(silent){recalcRes();if(!P.hid)P.hid={};
  hidCheck(silent);hidWeaponCheck();
@@ -46,8 +53,9 @@ function checkJobs(silent){recalcRes();if(!P.hid)P.hid={};
   if(!silent){healP(Math.round(S().maxHp*(CT.PROMOTE?CT.PROMOTE.heal:.25)),false);const nm=SCH[p].job[t-1];banner(t>=4?'마스터 달성':'직업 승급',`${nm} · ${SCH[p].n} ${CT.TIER_NAME[t]}단계`,SCH[p].c);log(`직업 승급: ${nm}${t>=4?' — '+SCH[p].master:''}`,'gold');sfx('level');burst(P.x,P.y,SCH[p].c,24,3,1);}
   metaFind('job_'+p+'_'+t);if(!silent)moTierUp(p,t);if(t>=4)earnPerk('master');if(!silent)pending.unshift({t:'promo',s:p,tier:t});}
  awkCheck(silent);
- if(!P.hjob){for(const h of HJ){if(Object.entries(h.need).every(([k,v])=>rc(k)>=v)){P.hjob=h.id;metaFind('hj_'+h.id);earnPerk('secret');if(!silent){banner('히든 직업',h.n,'#ffb43a');log(`히든 직업 「${h.n}」 — ${h.d}`,'gold');sfx('r3');flash('#ffd36a',.35);}break;}}}}
-function onReact(){P.reacts=(P.reacts||0)+1;if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts>=20)earnPerk('alchemist');}
+ if(!P.hjob){for(const h of HJ){if(Object.entries(h.need).every(([k,v])=>needRc(k)>=v)){P.hjob=h.id;metaFind('hj_'+h.id);earnPerk('secret');if(!silent){banner('히든 직업',h.n,'#ffb43a');log(`히든 직업 「${h.n}」 — ${h.d}`,'gold');sfx('r3');flash('#ffd36a',.35);}break;}}}
+ if(P.hjob&&!P.mjob){for(const m of MYTH){if(m.from.includes(P.hjob)&&Object.entries(m.need).every(([k,v])=>needRc(k)>=v)&&Object.entries(m.run).every(([k,v])=>mythRun(k)>=v)){P.mjob=m.id;metaFind('mj_'+m.id);if(!silent){banner('신화 직업',m.n,'#ff7ad0');log(`신화 직업 「${m.n}」 — ${m.d}`,'gold');sfx('r4');flash('#ff9ad8',.45);shake=Math.max(shake,.8);}break;}}}}
+function onReact(){P.reacts=(P.reacts||0)+1;if(mj('m_chaos'))uqMp(BAL.myth.reactMp);if(hj('elemlord'))P.mp=Math.min(S().maxMp,P.mp+3);if(u('chaosheart'))P.mp=Math.min(S().maxMp,P.mp+2*u('chaosheart'));if(P.reacts>=20)earnPerk('alchemist');}
 function addShield(n){const cap=shieldCap();if(P.shield>=cap)return 0;const g=Math.min(cap-P.shield,Math.round(n*(1+.1*rt('ward'))));P.shield+=g;if(hj('paladin')&&g>0)healP(Math.round(g*.2),false);return g;}
 function stunE(e,t=1){if(e.dead||e.boss&&Math.random()<.5||hasTr(e,'unstoppable')||e.st.simm>0)return false;e.st.stun=Math.max(e.st.stun,t);e.st.simm=t+4+(hasLaw('immune')?BAL.law.immune:0)-(hasR('earth')?1:0);ft(e.x,e.y,'기절','#ffe9a0');if(typeof uqOnStun==='function')uqOnStun(e);return true;}
 function pushE(e,dx,dy,n){let hitWall=false;for(let i=0;i<n;i++){const nx=e.x+dx,ny=e.y+dy;if(!walk(nx,ny)||enemyAt(nx,ny)||(nx===P.x&&ny===P.y)){hitWall=true;break;}e.x=nx;e.y=ny;}return hitWall;}
