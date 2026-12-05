@@ -24,8 +24,13 @@ const PROPDEF=[{k:'c',blk:[0,2,4,5],flat:[1,6],corner:3,light:{2:'#ffb46a'}},
  {k:'s',blk:[0,2],flat:[1,3,5,6,7],hang:4,light:{0:'#c6ff8a',3:'#9be36a'}},
  {k:'l',blk:[1,2,4,5,7],flat:[0,3,6],light:{2:'#ff8a3a',5:'#ff6a20',0:'#ff7a2a'}},
  {k:'i',blk:[0,1,2,5,7],flat:[3,6],hang:4,light:{2:'#a8dcff',7:'#8fd0ff'}}];
+/* 신규 테마 전용 소품(THEMES 번호 → 정의). 없으면 base의 소품을 씀. hang은 위쪽 벽에 거는 것(배열이면 무작위) */
+const PROPX={4:{k:'b',blk:[0,5,4],flat:[6,7],hang:[1,2,3],light:{1:'#ffb46a',7:'#ffb46a'}},
+ 5:{k:'w',blk:[5,6,7,2],flat:[4],corner:0,hang:[1,3],light:{4:'#c6ff8a',7:'#9be36a'}},
+ 6:{k:'t',blk:[0,1,3,5,6,7],flat:[4],hang:[2],light:{5:'#8af0e0',1:'#6ad0e0'}},
+ 7:{k:'o',blk:[0,5,6,7],flat:[4],hang:[1,2,3],light:{1:'#ff9a5a',5:'#ffb46a'}}};
 function reachCount(sx,sy){const q=[idx(sx,sy)],v=new Uint8Array(MW*MH);v[q[0]]=1;let n=0;while(q.length){const k=q.pop();n++;const x=k%MW,y=(k/MW)|0;for(const[a,b]of DIR4){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const j=idx(nx,ny);if(!v[j]&&(map[j]===1||map[j]===2)){v[j]=1;q.push(j);}}}return n;}
-function placeProps(start,bossRoom){const D=PROPDEF[theme().base];if(!D||!window.PXA)return;const base=reachCount(P.x,P.y);let cur=base;
+function placeProps(start,bossRoom){const D=PROPX[tIdx()]||PROPDEF[theme().base];if(!D||!window.PXA)return;const base=reachCount(P.x,P.y);let cur=base;
  const inR=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
  const used=new Set([idx(P.x,P.y),idx(stairs.x,stairs.y)]);
  for(const r of rooms){if(r===bossRoom)continue;
@@ -37,7 +42,7 @@ function placeProps(start,bossRoom){const D=PROPDEF[theme().base];if(!D||!window
   for(const c of cand){if(nb<=0)break;if(!c.wallN||!far(c.x,c.y))continue;const k=idx(c.x,c.y);map[k]=3;const n=reachCount(P.x,P.y);if(n<cur-1){map[k]=1;continue;}cur=n;used.add(k);props.push({x:c.x,y:c.y,n:'p'+D.k+pick(D.blk),b:1});nb--;}
   for(const c of cand){if(nf<=0)break;const k=idx(c.x,c.y);if(used.has(k)||!far(c.x,c.y))continue;used.add(k);props.push({x:c.x,y:c.y,n:'p'+D.k+pick(D.flat),b:0});nf--;}
   if(D.corner!=null&&Math.random()<.6&&!used.has(idx(r.x,r.y))&&!near(r.x,r.y)){used.add(idx(r.x,r.y));props.push({x:r.x,y:r.y,n:'p'+D.k+D.corner,b:0});}
-  if(D.hang!=null&&Math.random()<.5){const x=r.x+1+Math.floor(Math.random()*Math.max(1,r.w-2)),y=r.y;if(!used.has(idx(x,y))&&map[idx(x,y-1)]===0&&!near(x,y)){used.add(idx(x,y));props.push({x,y,n:'p'+D.k+D.hang,b:0});}}}
+  if(D.hang!=null&&Math.random()<.5){const x=r.x+1+Math.floor(Math.random()*Math.max(1,r.w-2)),y=r.y;if(!used.has(idx(x,y))&&map[idx(x,y-1)]===0&&!near(x,y)){used.add(idx(x,y));props.push({x,y,n:'p'+D.k+(Array.isArray(D.hang)?pick(D.hang):D.hang),b:0});}}}
  for(const p of props){const li=D.light&&D.light[+p.n.slice(2)];if(li)p.l=li;}}
 function genFloor(){if(typeof VIEW!=="undefined")VIEW.snap=true;
  map=new Uint8Array(MW*MH);seen=new Uint8Array(MW*MH);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());

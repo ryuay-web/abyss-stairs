@@ -325,7 +325,7 @@ function drawBossSigil(B, camX, camY, be, state) {
   // 안쪽 고리 + 육망성(두 삼각형이 서로 반대로 돔)
   ctx.globalAlpha = lv * .8; ctx.strokeStyle = c1; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, rr - TILE * .42, 0, Math.PI * 2); ctx.stroke();
   const tr = rr - TILE * .5;
-  for (const [dir, off] of [[1, 0], [-1, Math.PI]]) { const b = T * .25 * sp * dir + off; ctx.beginPath(); for (let j = 0; j < 3; j++) { const a = b - Math.PI / 2 + j * 2 * Math.PI / 3, X = cx + Math.cos(a) * tr, Y = cy + Math.sin(a) * tr; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.closePath(); ctx.stroke(); }
+  for (const [dir, off] of [[1, 0], [-1, Math.PI]]) { const b = T * .09 * sp * dir + off; ctx.beginPath(); for (let j = 0; j < 3; j++) { const a = b - Math.PI / 2 + j * 2 * Math.PI / 3, X = cx + Math.cos(a) * tr, Y = cy + Math.sin(a) * tr; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.closePath(); ctx.stroke(); }
   // 중심 눈
   ctx.globalAlpha = lv; ctx.fillStyle = c2; const pr = TILE * (.12 + .05 * Math.sin(T * 3 * sp)); ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.fill();
   ctx.restore();

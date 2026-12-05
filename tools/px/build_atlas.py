@@ -62,7 +62,8 @@ add(['lord', 'queen', 'giant', 'king'], 'px_bosses_sheet_gpt.png', 4, 2, n=64, c
 cs = cells(os.path.join(RAW, 'px_bosses_sheet_gpt.png'), 4, 2)
 for nm, im in zip(['lord2', 'queen2', 'giant2', 'king2'], cs[4:]):
     SPRITES.append((nm, despeck(outline(dot(im, 80, 26))), 2.5))
-for th, sheet in (('c', 'props_crypt_gpt.png'), ('s', 'props_swamp_gpt.png'), ('l', 'props_lava_gpt.png'), ('i', 'props_ice_gpt.png')):
+for th, sheet in (('c', 'props_crypt_gpt.png'), ('s', 'props_swamp_gpt.png'), ('l', 'props_lava_gpt.png'), ('i', 'props_ice_gpt.png'),
+                  ('b', 'props_library_gpt.png'), ('w', 'props_spider_gpt.png'), ('t', 'props_sunken_gpt.png'), ('o', 'props_ossuary_gpt.png')):
     add([f'p{th}{i}' for i in range(8)], sheet, 4, 2, colors=16, kind='obj', fill=.94)
 
 # 묶기: 위에서부터 줄 단위 배치
