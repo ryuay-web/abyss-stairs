@@ -32,8 +32,13 @@ function cardHTML(id,i){const c=CARDS[id],cur=P.ups[id]||0;
  return`<button class="pick r${c.r}" data-id="${id}">${i!=null?`<kbd>${i+1}</kbd>`:''}<div class="top">${glyph(id)}<span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span></div>${schTags(id)}<div class="nm">${esc(c.n)}</div><div class="lv">${c.skill?(cur?`Lv ${cur} → <b>Lv ${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>')}</div><div class="ds">${esc(c.d(cur+1))}</div>${cardPreview(id)}${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}</button>`;}
 function openModal(html,mk,opt){modalOpen=true;$('mbox').innerHTML=(opt&&opt.back&&mk&&mk.esc?`<button class="mback" id="mBack">← 뒤로 <kbd>Esc</kbd></button>`:'')+html;$('modal').classList.add('on');MK=mk||{};hideTip();$('side').classList.remove('open');;const mb=$('mBack');if(mb)mb.onclick=()=>MK.esc&&MK.esc();}
 function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};curOpen=null;updateUI();saveGame();setTimeout(openNext,140);}
-let chestHold=0;
+let chestHold=0,holdUntil=0,holdFor=null;
+/* 화면에 남은 연출 시간(초): 큰 스킬로 처치했을 때 연출을 본 뒤 레벨업·카드 창을 연다 */
+function fxLeft(){let m=0;for(const f of fx){if(f.type==='crack'||f.type==='light'||f.type==='lvup')continue;m=Math.max(m,Math.max(0,f.delay||0)+f.life);}for(const p of projs)m=Math.max(m,Math.max(0,p.delay||0)+p.dur-p.t);return Math.min(m,BAL.modalHold.max)+(slowMo>0?slowMo:0);}
 function openNext(){if(modalOpen||dead||!pending.length)return;
+ if(holdFor!==pending[0]){holdFor=pending[0];const s=fxLeft();holdUntil=s>BAL.modalHold.min?performance.now()+s*1000:0;}
+ if(performance.now()<holdUntil){setTimeout(openNext,holdUntil-performance.now()+10);return;}
+ holdFor=null;holdUntil=0;
  /* 상자 열림 모션을 보여 준 뒤 카드 창 */if(pending[0]==='chest'&&performance.now()<chestHold){setTimeout(openNext,chestHold-performance.now()+10);return;}
  const p=pending.shift();curOpen=p;
  if(typeof p==='string')showChoice(p);

@@ -12,7 +12,7 @@ CLOSE="()=>{const G=window.__abyss;let g=0;while(G.modalOpen&&g++<12){const mk=G
 CHECK = r"""()=>{const G=window.__abyss,P=G.P,out={};
  // 1) 구간
  P.bands=[];for(let i=0;i<12;i++)bandAt(i);const B=P.bands;
- const rep=B.some((b,i)=>B.slice(Math.max(0,i-3),i).some(x=>x.th===b.th));
+ /* 기본 구간은 직전 3구간과 테마가 겹치지 않음. 강화·특이는 이미 기본으로 지난 테마이며 바로 앞 구간과 다름 */const rep=B.some((b,i)=>b.ty==='base'?B.slice(Math.max(0,i-3),i).some(x=>x.th===b.th):(i>0&&B[i-1].th===b.th)||!B.slice(0,i).some(x=>x.ty==='base'&&x.th===b.th));
  const bossOK=B.every(b=>b.bk===THEMES[b.th].boss);
  const evoOK=B.every((b,i)=>b.evo===(i>=4||B.slice(0,i).some(x=>x.bk===b.bk)));
  out.band={first:B[0].ty,rep,bossOK,evoOK,types:B.map(b=>b.ty[0]).join(''),ok:B[0].ty==='base'&&!rep&&bossOK&&evoOK};

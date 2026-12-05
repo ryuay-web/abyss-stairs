@@ -90,7 +90,12 @@ function usePot(k){if(!canAct())return;const st=S();if(P.pot[k]<=0){log(k==='hp'
  sfx('pick');endTurn();}
 function nearestVisible(){let b=null,bd=1e9;for(const e of enemies){if(e.dead||e.dormant||!vis[idx(e.x,e.y)])continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;b=e;}}return b;}
 const visFoes=()=>enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]);
-const spellMul=()=>brDmg(castingId)*curseSpell()*hidWpnMul()*(hasR('abyssh')?1+BAL.relic.abyssh:1)*(castingId&&(CARD_SCH[castingId]||[]).includes(P.el)?riderSpell():1)*(1+(WT[P.weapon.type].spell||0))*(1+.15*P.combo)*(1+(CT.SKILL_POW||.12)*(castingId?Math.max(0,...(CARD_SCH[castingId]||[]).map(rt)):0))*(1+.06*rt('void'));
+/* 연계 스킬: 조합의 보상으로 크게 강화 (피해·MP·대기, 재료 스킬 대기 단축) — BAL.comboSk */
+const isCombo=id=>!!(id&&SK[id]&&SK[id].combo);
+const comboDmg=id=>isCombo(id)?BAL.comboSk.dmg:1;
+function comboAfterCast(id){if(!isCombo(id))return;const C=BAL.comboSk;for(const r of SK[id].req)if(P.cds[r]>0)P.cds[r]=Math.max(0,P.cds[r]-C.feed);
+ ring(P.x,P.y,1.4,'#ffd36a');addFx({type:'ring',x:P.x,y:P.y,r:2.4,color:'#fff2c0',life:.6,max:.6,delay:.08});ft(P.x,P.y,'연계 스킬','#ffd36a',true);}
+const spellMul=()=>brDmg(castingId)*comboDmg(castingId)*curseSpell()*hidWpnMul()*(hasR('abyssh')?1+BAL.relic.abyssh:1)*(castingId&&(CARD_SCH[castingId]||[]).includes(P.el)?riderSpell():1)*(1+(WT[P.weapon.type].spell||0))*(1+.15*P.combo)*(1+(CT.SKILL_POW||.12)*(castingId?Math.max(0,...(CARD_SCH[castingId]||[]).map(rt)):0))*(1+.06*rt('void'));
 /* 절대 규칙: 보호막 상한은 최대 HP의 60% 고정 (수호 단계로 늘지 않음) */
 const shieldCap=()=>Math.round(S().maxHp*BAL.cap.shield);
 function castAnim(t){const ang=t?Math.atan2(t.y-P.y,t.x-P.x):-PI/2;if(t)P.face=Math.cos(ang)<0?-1:1;P.anim={kind:'cast',ang,t:0,dur:.24};}
@@ -153,8 +158,8 @@ const CAST={
   const dmg=(20+8*l+S().atk)*spellMul();for(const e of vs){ring(e.x,e.y,1.3,pick(['#ff8a3a','#8fe0ff','#ffe14d']));lightAt(e.x,e.y,2.5,'#ffd36a');hitEnemy(e,dmg,{pierce:true,silent:true});addSt(e,'burn',4);addSt(e,'chill',3);addSt(e,'shock',4);}fxDelay=D;return true;}
 };
 function stormTick(){if(!(P.storm>0))return;const ts=near(P.x,P.y,1).filter(e=>!e.dormant);if(!ts.length)return;P.anim={kind:'spin',ang:0,t:0,dur:.28};const D=fxDelay;fxDelay=D+.08;for(const t of ts)hitEnemy(t,S().atk*(.6+.2*P.stormLv),{melee:true,silent:true});fxDelay=D;sfx('swing');}
-const skCost=id=>Math.max(1,Math.round(SK[id].mp*brMp(id)*(1-.08*rt('arcane'))*(hasLaw('mpcost')?1+BAL.law.mpcost:1)*curseCost()));
-const skCd=id=>Math.max(1,SK[id].cd+brCd(id)-u('focus')-(hasM('arcane')?1:0)-(hasR('pactring')?1:0));
+const skCost=id=>Math.max(1,Math.round(SK[id].mp*brMp(id)*(isCombo(id)?1-BAL.comboSk.mp:1)*(1-.08*rt('arcane'))*(hasLaw('mpcost')?1+BAL.law.mpcost:1)*curseCost()));
+const skCd=id=>Math.max(1,SK[id].cd+brCd(id)-(isCombo(id)?BAL.comboSk.cd:0)-u('focus')-(hasM('arcane')?1:0)-(hasR('pactring')?1:0));
 
 /* ================= 직업 각성 스킬 (주 계열 III단계) ================= */
 const awkLv=()=>Math.max(1,rt(P.awk)-2);
@@ -194,7 +199,7 @@ function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)
  castingId=id;moCast(id);const ok=CAST[id](l);castingId=null;if(ok)moRune();
  if(!ok){P.combo=prev;if(id!=='guard')log(id==='whirl'||id==='thunderspin'?'주변에 적이 없다':id==='toxicfire'?'독에 걸린 적이 보이지 않는다':'시야에 적이 없다','dim');sfx('deny');return;}
  if(P.combo>0){ft(P.x,P.y,`연계 ×${P.combo+1}`,'#ffd36a',true);sfx('combo');}
- P.lastSkill=id;P.comboT=0;if(hasM('void')&&Math.random()<.25)ft(P.x,P.y,'공허: MP 0','#7a5cff',true);else P.mp-=cost;if(staffCut)P.swapBuff=null;P.cds[id]=skCd(id)+1;P.sbReady=true;brAfterCast(id);
+ P.lastSkill=id;P.comboT=0;if(hasM('void')&&Math.random()<.25)ft(P.x,P.y,'공허: MP 0','#7a5cff',true);else P.mp-=cost;if(staffCut)P.swapBuff=null;P.cds[id]=skCd(id)+1;P.sbReady=true;brAfterCast(id);comboAfterCast(id);
  if(u('echo')&&id!=='bladestorm'&&id!=='guard'&&id!=='icecage'&&Math.random()<.2*u('echo')){fxDelay=.4;ft(P.x,P.y,'메아리','#ffb43a',true);castingId=id;CAST[id](l);castingId=null;fxDelay=0;}
  endTurn();}
 
@@ -213,9 +218,12 @@ function showFloorCut(cb){const ti=tIdx(),src=themeArt(ti);if(!src||!(floor%5===
  $('fcRule').innerHTML=bt.ty!=='base'?`<span class="fcband b-${bt.ty}">${BAND_TY[bt.ty].n} 구간</span>`:'';
  $('fcInfo').innerHTML=`<div class="fcboss k-${bf.kind}${bf.evo?' evo':''}"><i><img src="${sIcon(bf.spr)}" alt=""></i><div><small>B${bfl}의 봉인${bf.evo?' · <em>진화체</em>':''}</small><b>${esc(bf.n)}</b></div></div>`
   +(lw.length?`<div class="fclaw"><h4>층 법칙</h4><div class="fcll">${lw.map(id=>`<div>${gImg('law',id,`<em>${esc((CT.LAWS[id]||{}).g||'法')}</em>`)}<p><b>${esc(lawN(id))}</b><small>${esc(lawD(id))}</small></p></div>`).join('')}</div></div>`:'');
- modalOpen=true;el.classList.remove('on','out');void el.offsetWidth;el.classList.add('on');sfx('stairs');
- const done=()=>{if(!el.classList.contains('on')||el.classList.contains('out'))return;clearTimeout(fcT);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');modalOpen=false;MK={};cb&&cb();},380);};
- MK={enter:done,esc:done};el.onclick=done;fcT=setTimeout(done,(BAL.view||{}).cutMs||3200);}
+ modalOpen=true;el.classList.remove('on','out','ready');void el.offsetWidth;el.classList.add('on');sfx('stairs');
+ /* 자동으로 넘어가지 않는다: 그림이 뜬 뒤 최소 시간이 지나면 '눌러서 진입' (렉으로 화면이 스쳐 지나가는 문제) */
+ let go=0;const minMs=(BAL.view||{}).cutMin||1400,ready=()=>{clearTimeout(fcT);fcT=setTimeout(()=>{go=performance.now();el.classList.add('ready');},minMs);};
+ const im=$('fcImg');(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(ready);
+ const done=force=>{if(!el.classList.contains('on')||el.classList.contains('out')||(!go&&force!==true))return;clearTimeout(fcT);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out','ready');modalOpen=false;MK={};cb&&cb();},380);};
+ MK={enter:()=>done(),esc:()=>done(true)};el.onclick=()=>done();}/* Esc는 바로 넘김(의도한 건너뛰기), 탭·Enter는 최소 시간 뒤 */
 function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs.y){log('계단 위에서만 내려갈 수 있다','dim');sfx('deny');return;}
  if(stairsLocked){log('봉인된 계단이다. 보스를 쓰러뜨려야 한다.','warn');sfx('deny');return;}
  hidOnDescend();floor++;riderFloorReset();const st=S();if(!hasR('abysspact'))healP(Math.round(st.maxHp*((hasM('light')?.3:.15)+BAL.shared.aid*u('c_aid'))),false);P.cycl=0;if(!hasR('abyssh'))P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.4));P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};P.storm=0;P.shield=0;P.regUsed=0;P.mpUsed=0;P.skip=0;
@@ -223,7 +231,9 @@ function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs
  genFloor();relicFloor();curseFloor();floorTrans();sfx('stairs');const bf=floor%5===0?bossDef(floor):null,bt=bandOf(floor),nb=floor%5===1&&bt.ty!=='base'?` · ${BAND_TY[bt.ty].n} 구간`:'';banner(`B${floor}`,theme().name+nb+(bf?' · '+bf.n:'')+(P.laws.length?' · 법칙 '+P.laws.map(lawN).join(', '):''),bf?'#ff6a5a':nb?BAND_TY[bt.ty].c:'#c4b4ff');log(`B${floor} · ${theme().name}${nb}${bf?` — ${bf.n}${bf.evo?'(진화체)':''}의 기운이 느껴진다`:''}`,'floor');if(P.laws.length)log('층 법칙 — '+P.laws.map(id=>`${lawN(id)}: ${lawD(id)}`).join(' / '),'warn');updateUI();showFloorCut(()=>{updateUI();openNext();});}
 
 /* ================= 턴 ================= */
-function cycle(){turn++;playerUpkeep();if(!dead)tickHazards();if(!dead)resolveTele();if(!dead)enemyPhase();computeFOV();}
+/* 원거리 공격은 플레이어가 볼 수 있는 칸에서만 (보이지 않는 곳에서 날아오는 공격 없음) */
+const canShootP=e=>vis[idx(e.x,e.y)]&&los(e.x,e.y,P.x,P.y);
+function cycle(){turn++;computeFOV();playerUpkeep();if(!dead)tickHazards();if(!dead)resolveTele();if(!dead)enemyPhase();computeFOV();}
 function endTurn(){cycle();let g=0;while(!dead&&P.skip>0&&g++<2){P.skip--;P.skipImm=3;log('몸이 움직이지 않는다!','warn');ft(P.x,P.y,'행동 불가','#8fe0ff');cycle();}updateUI();openNext();saveGame();}
 function playerUpkeep(){P.leechStep=0;hidUpkeep();curseUpkeep();if(P.reload>0)P.reload--;if(P.guardT>0)P.guardT--;if(P.awkCd>0)P.awkCd--;if(P.invul>0)P.invul--;if(P.eye>0)P.eye--;if((P.turnKills||0)>=4)earnPerk('slayer');P.turnKills=0;if(P.cycl>0)P.cycl--;const st=S();
  for(const k in P.cds)if(P.cds[k]>0)P.cds[k]--;
@@ -278,7 +288,7 @@ function act(e){const d=Math.abs(e.x-P.x)+Math.abs(e.y-P.y),c=cheb(e.x,e.y,P.x,P
  const moves=(e.speed===2||hasTr(e,'swift'))?2:1;if(e.speed<1&&!hasTr(e,'swift')){e.acc=!e.acc;if(!e.acc)return;}
  for(let i=0;i<moves&&!e.dead;i++){const dd=Math.abs(e.x-P.x)+Math.abs(e.y-P.y);
   if(dd===1&&e.ai!=='bomb'){enemyMelee(e);return;}
-  if(e.range&&dd<=e.range&&los(e.x,e.y,P.x,P.y)){enemyShoot(e);return;}
+  if(e.range&&dd<=e.range&&canShootP(e)){enemyShoot(e);return;}
   if(e.erratic&&Math.random()<.35){stepRandom(e);continue;}
   stepToward(e);if(e.ai==='bomb'&&cheb(e.x,e.y,P.x,P.y)<=1){e.fuse=1;ft(e.x,e.y,'치익…','#ffb040');return;}}}
 function enemyMelee(e,mul=1){e.lunge={dx:P.x-e.x,dy:P.y-e.y,t:0};fxDelay=.13;vfxEnemySwing(e);const dl=hurtPlayer(enemyDmg(e,mul),e);onEnemyHit(e,dl);fxDelay=0;}
@@ -309,7 +319,7 @@ function bossAct(e,d){if(!e.alert)return;e.tc++;const live=enemies.filter(x=>!x.
   case'king':
    if(e.tc%5===0&&live<14){for(let i=0;i<(e.evo?(e.ph2?6:4):3)+bossMul(floor).summon;i++)spawnNear(pick(['skel','archer','spear']),e.x,e.y,{summoned:true});log('해골 왕이 군단을 불러낸다','warn');e.anim={kind:'cast',ang:0,t:0,dur:.4};return;}break;}
  if(d===1){enemyMelee(e,1.2);return;}
- if(e.range&&d<=e.range&&los(e.x,e.y,P.x,P.y)&&Math.random()<.6){enemyShoot(e);return;}
+ if(e.range&&d<=e.range&&canShootP(e)&&Math.random()<.6){enemyShoot(e);return;}
  stepToward(e);}
 
 

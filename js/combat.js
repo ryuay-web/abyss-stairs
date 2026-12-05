@@ -64,11 +64,14 @@ function killBody(e){
  if(e.stolen.length){for(const k of e.stolen)P.pot[k]++;log(`도둑에게서 물약 ${e.stolen.length}개를 되찾았다`,'good');}
  if(!summoned)gainXP(e.xp*(e.elite&&hasR('horn')?BAL.relic.hornXp:1));
  if(e.boss&&!summoned){pending.push({t:'relic'});curseOnBoss();heirCheck();}else if(e.elite&&!summoned)relicDrop('elite');
- if(e.boss){slowMo=.5;crackFx(e.x,e.y,3,'#ffd36a',true);crackDebris(e.x,e.y,'#5a5068',10);fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
- else if(e.ai==='mimic'){items.push({x:e.x,y:e.y,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
+ const[dx,dy]=dropSpot(e.x,e.y);
+ if(e.boss){slowMo=.5;crackFx(e.x,e.y,3,'#ffd36a',true);crackDebris(e.x,e.y,'#5a5068',10);fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:dx,y:dy,kind:'chest'});dropWeapon(dx,dy,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
+ else if(e.ai==='mimic'){items.push({x:dx,y:dy,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
- else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<BAL.elite.weaponDrop)dropWeapon(e.x,e.y,Math.random()<BAL.wdrop.eliteBonusRate?1:0);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
- else{const r=Math.random(),D=BAL.drop;if(r<D.hp)items.push({x:e.x,y:e.y,kind:'hp'});else if(r<D.hp+D.mp)items.push({x:e.x,y:e.y,kind:'mp'});else if(r<D.hp+D.mp+D.weapon)dropWeapon(e.x,e.y,0);}}
+ else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:dx,y:dy,kind:'chest'});if(Math.random()<BAL.elite.weaponDrop)dropWeapon(dx,dy,Math.random()<BAL.wdrop.eliteBonusRate?1:0);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
+ else{const r=Math.random(),D=BAL.drop;if(r<D.hp)items.push({x:dx,y:dy,kind:'hp'});else if(r<D.hp+D.mp)items.push({x:dx,y:dy,kind:'mp'});else if(r<D.hp+D.mp+D.weapon)dropWeapon(dx,dy,0);}}
+/* 벽 안(망령 등)에서 죽으면 가장 가까운 바닥 칸에 떨어뜨린다 */
+function dropSpot(x,y){if(walk(x,y))return[x,y];const seen=new Set([idx(x,y)]),q=[[x,y]];while(q.length){const[a,b]=q.shift();for(const[ox,oy]of DIR4){const nx=a+ox,ny=b+oy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const k=idx(nx,ny);if(seen.has(k))continue;seen.add(k);if(walk(nx,ny))return[nx,ny];q.push([nx,ny]);}}return[P.x,P.y];}
 function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);crackFx(x,y,1.5,'#ff8a3a',true);crackDebris(x,y,'#4a3a38',7);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
@@ -106,7 +109,7 @@ function playerEnter(){const t=trapAt(P.x,P.y);if(t)triggerTrap(t);const h=haz.g
 function triggerTrap(t){t.hidden=false;const nm=TRAPS[t.type].n;
  switch(t.type){
   case'spike':t.fx=.5;sfx('trap');log(`${nm}을 밟았다!`,'warn');hurtPlayer(5+floor*1.6,null,nm);addPSt('bleed',2);break;
-  case'dart':{const dirs=DIR4.map(([a,b])=>{let x=P.x,y=P.y;for(let i=0;i<8;i++){if(!walk(x+a,y+b))break;x+=a;y+=b;}return{x,y,d:Math.abs(x-P.x)+Math.abs(y-P.y)};}).sort((a,b)=>b.d-a.d)[0];sfx('bow');proj(dirs.x,dirs.y,P.x,P.y,'arrow',.15);fxDelay=.15;log(`${nm}! 화살이 날아왔다`,'warn');hurtPlayer(4+floor*1.3,null,nm);fxDelay=0;break;}
+  case'dart':{const dirs=DIR4.map(([a,b])=>{let x=P.x,y=P.y;for(let i=0;i<8;i++){if(!walk(x+a,y+b)||!vis[idx(x+a,y+b)])break;x+=a;y+=b;}return{x,y,d:Math.abs(x-P.x)+Math.abs(y-P.y)};}).sort((a,b)=>b.d-a.d)[0];sfx('bow');proj(dirs.x,dirs.y,P.x,P.y,'arrow',.15);fxDelay=.15;log(`${nm}! 화살이 날아왔다`,'warn');hurtPlayer(4+floor*1.3,null,nm);fxDelay=0;break;}
   case'gas':sfx('poison');log(`${nm}! 독가스가 퍼진다`,'warn');for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(walk(P.x+a,P.y+b))haz.set(idx(P.x+a,P.y+b),{type:'gas',life:4});addPSt('poison',2);traps.splice(traps.indexOf(t),1);break;
   case'alarm':sfx('alarm');banner('경보!','층의 적이 몰려온다','#ff6a5a');log('경보가 울렸다! 적이 몰려온다','warn');for(const e of enemies)if(!e.dormant)e.alert=true;for(let i=0;i<2;i++){const r=pick(rooms);const x=ri(r.x,r.x+r.w-1),y=ri(r.y,r.y+r.h-1);if(walk(x,y)&&!enemyAt(x,y)&&cheb(x,y,P.x,P.y)>4){const m=makeEnemy(pickType(),x,y);m.alert=true;enemies.push(m);}}traps.splice(traps.indexOf(t),1);break;
   case'web':log('거미줄에 걸렸다! 1걸음 움직일 수 없다','warn');sfx('trap');if(!(P.skipImm>0))P.skip=Math.min(1,(P.skip||0)+1);traps.splice(traps.indexOf(t),1);break;
@@ -124,7 +127,7 @@ function search(){let n=0;for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y
 
 /* ================= 플레이어 행동 ================= */
 let lastAct=0;
-function canAct(){if(dead||modalOpen||!P)return false;const n=performance.now();if(n-lastAct<85)return false;lastAct=n;return true;}
+function canAct(){if(dead||modalOpen||!P)return false;const n=performance.now();if(pending.length&&n<holdUntil)return false;if(n-lastAct<85)return false;lastAct=n;return true;}
 function tryMove(ox,oy){if(!canAct())return;if(ox)P.face=ox;P.fdir=[ox,oy];const nx=P.x+ox,ny=P.y+oy;const e=enemyAt(nx,ny);
  if(e){playerMelee(e,ox,oy);endTurn();return;}
  /* 사슬추: 사이가 비어 있으면 2칸(전환 효과 3칸) 앞의 적을 치고 1칸 끌어옴 */

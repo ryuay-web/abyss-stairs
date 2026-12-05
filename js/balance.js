@@ -72,6 +72,8 @@ window.ABYSS_BAL = {
   essence: { atk: 1, hp: 3, stone: 5 },
   branch: { focusDmg: 0.30, focusCd: 1, hasteCd: 2, hasteDmg: 0.10, thrift: 0.35, aegis: 0.08 },
   /* 상호작용 물건(제단·작은 축복·무덤·샘·특수 NPC)이 가끔 듣지 않을 확률: base + step × ((층-1)/per 내림), 최대 max. 계단·문·상자·물약·무기·쪽지는 제외 */
+  comboSk: { dmg: 1.5, mp: 0.20, cd: 1, feed: 1 }, // 연계 스킬: 피해 ×1.5, MP -20%, 대기 -1, 재료 스킬 남은 대기 -1
+  modalHold: { min: 0.08, max: 1.2 },   // 처치 연출을 보여 준 뒤 레벨업·카드 창 (초)
   eggFail: { base: 0.01, step: 0.01, per: 10, max: 0.06 },
   egg: { noteRate: 0.35, shrineRate: 0.06, shrineFrom: 2,
          shrine: { heal: 0.25, mp: 0.40, shield: 0.15 },
@@ -86,13 +88,13 @@ window.ABYSS_BAL = {
           odd: { egg: 2.0, note: 1.5, mixFav: 1.5 } }, /* 특이: 축복·NPC ×2, 쪽지 ×1.5, 다른 테마 적 섞임 */
   theme: { favW: 2.0 },                              /* 테마 대표 적 가중치 */
   /* 층 법칙: from층부터. 구간 단계별 평균 개수(소수 = 확률), 강화 구간 +1, 최대 max. 이번 단계 법칙 가중치 curW, 이전 단계 1 */
-  law: { from: 3, max: 3, curW: 3,
+  law: { from: 3, max: 2, curW: 3,
          tiers: [ { from: 3,  ids: ['dim', 'traps', 'rats', 'bats', 'murky'] },
                   { from: 6,  ids: ['weakheal', 'coldair', 'poisonfog', 'heavy', 'dryspring', 'alert'] },
                   { from: 11, ids: ['dark', 'shell', 'mpcost', 'boilblood', 'iceguard', 'burnfloor'] },
                   { from: 16, ids: ['brittle', 'elitefl', 'immune', 'nokillheal', 'hunter', 'cursedfl'] },
                   { from: 21, ids: ['pressure', 'oblivion', 'mirror', 'broken', 'thirst', 'cursefl'] } ],
-         count: [0.5, 1, 1.5, 2, 2.5],
+         count: [0.6, 1, 1, 1.3, 1.6],   /* 기본 1개, 깊은 층은 최대 2개 (강화 구간 +1도 max에서 잘림) */
          pack: 3, murky: 0.30, weakheal: 0.20, coldEvery: 10, poisonfog: 0.30, heavyEvade: 0.05, dryspring: 0.5,
          shell: 0.30, mpcost: 0.25, boilblood: 0.5, burnTiles: 6, brittle: 0.15, elitefl: 2.0, immune: 2,
          pressure: 0.15, thirst: 0.40 },
@@ -126,7 +128,7 @@ window.ABYSS_BAL = {
     col: ['#ffb46a', '#c6ff8a', '#ff8a3a', '#a8dcff', '#ffd38a', '#d8e0b0', '#8af0e0', '#ff9a7a'] },
   /* 메인 화면 표지(js/cover.js): 희귀 연출 확률(진입마다), 진행 단계가 바뀐 표지 다음 한 번 가중, 빛 조각 기본·최대, 카메라 왕복 초 */
   cover: { rare: .05, solomon: .01, shadow: .02, memory: .03, silent: .03, page: .25, bird: .1, newMul: 2, frag: 3, fragMax: 7, camSec: 20, crackPer: 10 },
-  view: { bossZoom: 1.2, bossScale: 1.3, mobNormal: 1.33, cutMs: 3200, titleMs: 8000, voidFx: 'mix', mobBox: 0 }, // mobNormal: 모바일 일반방 확대(정예방은 기본 배율, 보스방은 기본÷bossZoom)
+  view: { bossZoom: 1.2, bossScale: 1.3, mobNormal: 1.33, cutMs: 3200, cutMin: 1400, titleMs: 8000, voidFx: 'mix', mobBox: 0 }, // mobNormal: 모바일 일반방 확대(정예방은 기본 배율, 보스방은 기본÷bossZoom)
   dtype: {
     leech: ['melee', 'shot'],
     crit: ['melee', 'shot', 'spell']

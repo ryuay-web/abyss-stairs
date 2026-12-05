@@ -41,7 +41,7 @@ function tgAct(e,d,c){
  if(e.tg){e.tg.t--;if(e.tg.t>0){return true;}tgResolve(e);return true;}
  const D=TGDEF[e.type];if(!D||e.boss||e.dormant)return false;
  const cd=Math.max(2,D.cd-(e.elite?1:0));if(e.tc-(e.tgLast||-99)<cd)return false;
- if(!D.when(e,d,c))return false;
+ if(!vis[idx(e.x,e.y)]||!D.when(e,d,c))return false;/* 보이지 않는 적은 예고 공격을 시작하지 않는다 */
  const g=D.make(e);if(!g||!g.tiles.length)return false;
  /* 안전 경로 보장: 다음 걸음에 터질 칸 + 이 예고가 지금 칸과 상하좌우를 모두 덮으면 1걸음 늦춤 */
  if(g.t===1){const soon=tgSoon(e);for(const[x,y]of tgHitTiles(g))soon.add(x+','+y);const outs=[[P.x,P.y],...DIR4.map(([a,b])=>[P.x+a,P.y+b])].filter(([x,y])=>walk(x,y)&&!(enemyAt(x,y)&&!(x===P.x&&y===P.y)));if(outs.every(([x,y])=>soon.has(x+','+y)))g.t=2;}

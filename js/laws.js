@@ -1,5 +1,6 @@
 /* 심연의 계단 — 5층 구간(테마·구간 종류·보스) + 층 법칙 (5단계)
- * - 구간마다 테마를 무작위로 고른다(직전 3구간과 겹치지 않게). 구간 종류: 기본·강화·특이. B1~5는 기본.
+ * - 구간마다 테마를 무작위로 고른다(직전 3구간과 겹치지 않게). 구간 종류: 기본·강화·특이. B1~5는 지하 묘지 기본.
+ * - 강화·특이는 기본 구간을 이미 지난 테마에서만(바로 앞 구간 테마 제외) → B6~10은 항상 기본, B11부터 강화·특이 가능.
  * - 보스는 테마가 정한다. 이번 도전에서 이미 만난 보스면 진화체. 체력·공격 등 수치는 원래 그 구간 보스 값을 그대로 씀(난이도 곡선 유지).
  * - 구간 정보는 P.bands에 저장 → 다시 불러와도 재추첨 없음.
  * - 층 법칙: 층 생성 때 정해져 P.laws에 저장. 보스층에는 없음. 수치 BAL.law, 이름·설명 CT.LAWS.
@@ -8,7 +9,11 @@ const BAND_TY={base:{n:'기본',c:'#c4b4ff'},hard:{n:'강화',c:'#ff8a5a'},odd:{
 function bandAt(i){if(!P)return{th:0,ty:'base',bk:'king'};P.bands=P.bands||[];const B=BAL.band;
  while(P.bands.length<=i){const k=P.bands.length,recent=P.bands.slice(-B.noRepeat).map(b=>b.th);
   let pool=THEMES.map((t,j)=>j).filter(j=>!recent.includes(j));if(!pool.length)pool=THEMES.map((t,j)=>j);
-  const th=k===0?0:pick(pool),bk=THEMES[th].boss,/* 첫 구간은 입문용 지하 묘지 고정 */ty=k===0?'base':['base','hard','odd'][wpick(B.typeW)];
+  /* 첫 구간은 입문용 지하 묘지 고정. 강화·특이 구간은 그 테마의 기본 구간을 이미 지난 테마에서만 (처음 보는 테마가 변이로 나오지 않게) */
+  let ty=k===0?'base':['base','hard','odd'][wpick(B.typeW)],th=0;
+  if(k>0){const met=new Set(P.bands.filter(b=>b.ty==='base').map(b=>b.th)),last=P.bands[k-1].th,pool2=[...met].filter(j=>j!==last);
+   if(ty!=='base'&&pool2.length)th=pick(pool2);else{ty='base';th=pick(pool);}}
+  const bk=THEMES[th].boss;
   P.bands.push({th,ty,bk,evo:k>=4||P.bands.some(b=>b.bk===bk)});}
  return P.bands[i];}
 const bandIdx=f=>Math.floor((f-1)/5);

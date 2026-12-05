@@ -232,7 +232,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
   {const md=Math.abs(e.x-P.x)+Math.abs(e.y-P.y);if(e.alertT>0)e.alertT-=dt;let ic=-1;
    if(e.st.stun)ic=3;else if(e.st.frozen)ic=4;else if(e.tg&&!dead)ic=0;
    else if(!dead&&e.alert&&e.ai!=='bomb'&&md===1)ic=9;
-   else if(!dead&&e.alert&&e.range&&md<=e.range&&los(e.x,e.y,P.x,P.y))ic=8;
+   else if(!dead&&e.alert&&e.range&&md<=e.range&&canShootP(e))ic=8;
    else if(e.alertT>0)ic=0;else if(e.boss&&e.ph2)ic=5;else if(!e.alert&&!e.boss)ic=2;else if(e.elite)ic=6;
    if(ic>=0){const s2=Math.max(1,Math.round(K*.5)),scB=sprSc(e.spr),bob=ic===2?Math.round(Math.sin(T*2+e.x)*s2):ic===9||ic===8?0:Math.round(Math.sin(T*5+e.x)*s2*.6);
     /* 적 칸 오른쪽 위 모서리에 붙여 어느 적의 표시인지 분명하게 */

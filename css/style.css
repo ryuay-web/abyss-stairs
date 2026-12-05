@@ -1825,3 +1825,10 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 @media (prefers-reduced-motion:reduce){.t-lg .lg-shine,.t-lg .lg-gem,.t-lg .lg-cracks img.gl{animation:none}}
 /* 스킬 갈래 선택: 설명을 항상 보이게 */
 .pick .brd{margin:8px 2px 2px;font-size:13.5px;line-height:1.55;color:#e6dcc8;text-align:left}
+/* 층 진입 컷: 최소 표시 시간 뒤에만 '눌러서 진입'이 켜지고 탭이 먹는다 */
+#floorCut .fc-tap{opacity:0;animation:none;transition:opacity .4s}
+#floorCut.ready .fc-tap{opacity:1;color:var(--lt);font-weight:700;font-size:12px;letter-spacing:.42em;text-shadow:0 1px 0 #000,0 0 8px #000;animation:fcGo 1.6s ease-in-out infinite}
+#floorCut .fc-tap:before,#floorCut .fc-tap:after{content:'';display:inline-block;width:4px;height:4px;margin:0 10px 2px;background:var(--lt);transform:rotate(45deg);box-shadow:0 0 5px var(--lt)}
+#floorCut:not(.ready){cursor:default}
+@keyframes fcGo{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#floorCut.ready .fc-tap{animation:none}}

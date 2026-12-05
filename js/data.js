@@ -150,7 +150,7 @@ const SK={
  bladestorm:{n:'칼날 폭풍',g:'刃',col:'#ffd0e0',r:2,mp:10,cd:7,combo:true,req:['whirl','dash'],d:l=>`MP 10 · 대기 7걸음\n${3+(l>>1)}걸음 동안 매 걸음 주변 적을 자동 공격\n공격력×${(.6+.2*l).toFixed(1)}`},
  cataclysm:{n:'원소 대붕괴',g:'滅',col:'#ffb43a',r:3,mp:18,cd:8,combo:true,req:['fireball','nova','chain'],d:l=>`MP 18 · 대기 8걸음\n시야 안 모든 적에게 ${20+8*l}+공격력 피해\n화상 4 · 냉기 3 · 감전 4 (원소 반응 유발)`}
 };
-for(const k in SK){const s=SK[k];CARDS[k]={n:s.n,g:s.g,hs:s.hs,c:s.combo?'combo':'skill',r:s.r,max:s.combo?3:5,skill:true,combo:!!s.combo,req:s.combo?()=>s.req.every(x=>P.skills.includes(x)):null,d:l=>s.d(l)};}
+for(const k in SK){const s=SK[k];CARDS[k]={n:s.n,g:s.g,hs:s.hs,c:s.combo?'combo':'skill',r:s.r,max:s.combo?3:5,skill:true,combo:!!s.combo,req:s.combo?()=>s.req.every(x=>P.skills.includes(x)):null,d:l=>s.d(l)+(s.combo?`\n연계 스킬: 피해 ×${BAL.comboSk.dmg} · MP -${Math.round(BAL.comboSk.mp*100)}% · 대기 -${BAL.comboSk.cd} · 쓰면 재료 스킬 대기 -${BAL.comboSk.feed}`:'')};}
 const COMBOS=Object.keys(SK).filter(k=>SK[k].combo);
 const glyphCol=id=>{const c=CARDS[id];if(c.skill)return SK[id].col;return({ember:STC.burn,venom:STC.poison,frost:STC.chill,serrate:STC.bleed,static:STC.shock})[id]||({stat:'#d8d2e6',synergy:'#f7d98e'})[c.c]||'#ddd';};
 /* 스킬은 도트 아이콘(js/icons.js) + 등급 테두리(r0~3)·연계(cb)·히든(hd). 그 밖의 카드는 글자 칸 */
