@@ -1539,3 +1539,35 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 @keyframes bnrIc{0%{transform:translateY(16px) scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes bnrFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (min-width:861px) and (min-aspect-ratio:5/6){#bnr .bi{width:104px;height:104px}}
+
+/* ================= 테마 일러스트: 던전 밖에서만 (구간 진입 연출 · 층 법칙 창 · 쓰러짐) ================= */
+/* 던전 배경: 그림 대신 테마 빛이 아주 옅게 깔린 어둠 */
+#stage{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--thl,#c4b4ff) 7%,#07050a) 0,#07050a 55%,#030205 100%)}
+/* 구간 진입 연출 */
+#floorCut{--lt:#d9b46a}
+#fcImg{animation:fcZoom 3.4s cubic-bezier(.2,.6,.3,1) both}
+@keyframes fcZoom{from{transform:scale(1.12) translateY(2%)}to{transform:scale(1.02)}}
+.fc-shade{background:radial-gradient(ellipse at 50% 45%,transparent 35%,#000b 100%),linear-gradient(transparent 45%,#000000e0 88%)}
+.fc-mote{position:absolute;inset:0;pointer-events:none;opacity:.75;background-image:radial-gradient(2px 2px at 12% 80%,var(--lt),transparent),radial-gradient(1.5px 1.5px at 28% 60%,var(--lt),transparent),radial-gradient(2px 2px at 47% 90%,var(--lt),transparent),radial-gradient(1.5px 1.5px at 63% 70%,var(--lt),transparent),radial-gradient(2.5px 2.5px at 78% 85%,var(--lt),transparent),radial-gradient(1.5px 1.5px at 90% 65%,var(--lt),transparent),radial-gradient(2px 2px at 36% 95%,var(--lt),transparent),radial-gradient(1.5px 1.5px at 85% 95%,var(--lt),transparent);animation:fcMote 3.4s linear both;filter:blur(.3px)}
+@keyframes fcMote{from{transform:translateY(8%);opacity:0}20%{opacity:.8}to{transform:translateY(-22%);opacity:.3}}
+.fc-txt{bottom:9%;padding:0 18px}
+.fc-name{background:linear-gradient(#fff3d0,color-mix(in srgb,var(--lt) 70%,#c9934a));-webkit-background-clip:text;background-clip:text}
+.fc-lore{font:700 clamp(14px,1.6vw,19px) 'Hahmlet',serif;color:color-mix(in srgb,var(--lt) 75%,#fff);letter-spacing:.18em;margin-top:8px;text-shadow:0 0 14px color-mix(in srgb,var(--lt) 60%,transparent),0 2px 4px #000;animation:fcUp .6s .4s ease-out both}
+.fc-rule{width:min(420px,72vw);height:14px;background:url(../assets/ui/gpt/div_thin.webp) center/100% 100% no-repeat}
+.fc-info{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin-top:12px;animation:fcUp .6s .6s ease-out both}
+.fcb{font:700 12.5px 'Hahmlet',serif;padding:3px 12px;border-radius:20px;color:var(--c,#f0d8b0);border:1px solid color-mix(in srgb,var(--c,#c9a25c) 60%,transparent);background:#0a0709cc}
+.fcb.seal{--c:#ff8a6a}
+.fcl{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:4px}
+.fcl span{display:flex;align-items:center;gap:6px;font:600 13px 'Hahmlet',serif;color:#f0d8c0;text-shadow:0 1px 2px #000}
+.fcl .gx,.fcl em{width:30px;height:30px}.fcl em{display:grid;place-items:center;font-style:normal;border:1px solid #b8603a;color:#ffb08a;background:#3a1a14}
+.fc-tap{margin-top:14px;font:600 11px 'Hahmlet',serif;color:#ffffff70;letter-spacing:.2em;animation:fcTap 1.6s ease-in-out 1.2s infinite both}
+@keyframes fcTap{0%,100%{opacity:.25}50%{opacity:.8}}
+#floorCut.out{animation:fcOut .38s ease-in both}
+@keyframes fcOut{to{opacity:0;transform:scale(1.04)}}
+/* 층 법칙 창 · 쓰러짐 화면 머리 그림 */
+.thArt{position:relative;margin:-6px -10px 10px;height:118px;overflow:hidden;border-radius:4px}
+.thArt img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;filter:brightness(.85)}
+.thArt::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#120c0ef0)}
+.thArt span{position:absolute;left:12px;bottom:8px;z-index:1;font:700 13px 'Hahmlet',serif;letter-spacing:.12em;color:color-mix(in srgb,var(--lt) 75%,#fff);text-shadow:0 1px 3px #000}
+.thArt.dead img{filter:grayscale(.6) brightness(.6) sepia(.25)}
+@media (min-width:861px) and (min-aspect-ratio:5/6){.thArt{height:150px}}

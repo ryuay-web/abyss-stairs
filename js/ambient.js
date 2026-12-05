@@ -124,3 +124,49 @@ function ambBoss(dt,e,lv,W,H){const B=AMS.boss,kind=e.kind,ph2=!!e.ph2||e.hp<e.m
    p.tr.forEach(([tx,ty],j)=>{const s=Math.max(1,Math.round((6-j*.8)*S));ctx.globalAlpha=lv*(.5-j*.07)*(.7+.3*Math.sin(T*3+p.ph));ctx.fillStyle=`rgb(${col})`;ctx.fillRect(Math.round(tx-s/2),Math.round(ty-s/2),s,s);});}
   ctx.globalCompositeOperation='source-over';for(let j=0;j<3;j++){const fx2=((T*.03*(j+1)+j*.33)%1)*W*1.4-W*.2,fy=H*(.86+j*.04),rx=W*.35;const g=ctx.createRadialGradient(fx2,fy,0,fx2,fy,rx);g.addColorStop(0,`rgba(90,60,140,${.16*lv})`);g.addColorStop(1,'rgba(90,60,140,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(fx2-rx,fy-rx,rx*2,rx*2);}}
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}
+
+/* ===== 벽 너머(맵 밖) 연출 — BAL.view.voidFx: 'plain' 단색 · 'abyss' 심연(안개·떠도는 계단·순례자 촛불·빛 알갱이) · 'rock' 암반(틈새 빛) · 'mix' 벽 둘레 3칸 암반 + 그 너머 심연
+ * 조명 뒤에 한 장으로 그리고, 본 타일 자리는 지운다(맵 위에는 절대 안 덮음). 그림 재료는 테마·배율이 바뀔 때만 다시 만든다. */
+const VOID={key:'',rock:null,stairs:null,fog:null,mask:null,rim:null,mk:'',tmp:null,tmp2:null,motes:[],cand:[]};
+const voidMode=()=>(BAL.view||{}).voidFx||'plain';
+function voidBuild(){const th=theme(),st=faStyle(),key=tIdx()+'|'+K;if(VOID.key===key)return;VOID.key=key;
+ const N=256,c=mkC(N,N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,A=h2r(th.waM),B=h2r(th.wa),Hh=h2r(th.waH),moss=h2r(st.moss),s=tIdx()*97+13,o=[0,0,0,0,0];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=vor(x,y,14,s,o),e=v[1]-v[0],hh=v[2];let col=lerp3(A,B,hh,[0,0,0]);
+  const n=vnoise(x,y,5,s+3);let k=(.62+n*.3)*.62;if(e<1.6)k*=.28;else if(e<2.8)k*=.6;else if(v[4]-y>8&&e>4&&(x+y)%2===0&&fhash(x>>2,y>>2,s)<.1)col=lerp3(col,Hh,.4,col);
+  col=[col[0]*k,col[1]*k,col[2]*k];if(fhash(x>>1,y>>1,s+9)<.03&&e>3)col=lerp3(col,moss,.55,col);
+  const i=(y*N+x)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255;}
+ g.putImageData(im,0,0);const r=mkC(N*K,N*K),rg=r.getContext('2d');rg.imageSmoothingEnabled=false;rg.drawImage(c,0,0,N*K,N*K);VOID.rock=r;
+ /* 떠도는 계단 조각(먼 배경) + 그 위 순례자 촛불 위치 */
+ const SW=520,SH=380,sc=mkC(SW,SH),sg=sc.getContext('2d');VOID.cand=[];
+ for(let i=0;i<5;i++){const bx=20+fhash(i,1,s)*(SW-120),by=20+fhash(i,2,s)*(SH-80),steps=3+Math.floor(fhash(i,3,s)*3),w=14+Math.floor(fhash(i,4,s)*8),hg=4,dir=fhash(i,5,s)<.5?1:-1;
+  for(let k=0;k<steps;k++){const x=Math.round(bx+k*w*.6*dir),y=by+k*hg;sg.fillStyle=th.wa;sg.fillRect(x,y,w,hg);sg.fillStyle=th.waH;sg.fillRect(x,y,w,1);sg.fillStyle=th.waM;sg.fillRect(x,y+hg-1,w,1);
+   sg.fillStyle='#08060a';for(let q=0;q<3+k;q++)sg.fillRect(x+2+q,y+hg+q,w-4-2*q,1);
+   if(fhash(i,k+9,s)<.5)VOID.cand.push([x+2+Math.floor(fhash(i,k+3,s)*(w-4)),y-1,fhash(i,k+5,s)*6]);}}
+ VOID.stairs=sc;VOID.SW=SW;VOID.SH=SH;
+ const F=48,fc=mkC(F,F),fg=fc.getContext('2d'),fi=fg.createImageData(F,F),L=h2r(th.lt);for(let y=0;y<F;y++)for(let x=0;x<F;x++){const n=vnoise(x,y,8,s+21)*.7+vnoise(x,y,3,s+22)*.3,a=Math.max(0,n-.42)*2,i=(y*F+x)*4;fi.data[i]=L[0];fi.data[i+1]=L[1];fi.data[i+2]=L[2];fi.data[i+3]=Math.min(255,a*70);}
+ fg.putImageData(fi,0,0);VOID.fog=fc;VOID.motes=[];}
+/* 본 타일 마스크(타일당 1px) + 둘레 3칸 테두리 */
+function voidMask(){const key=floor+'|'+turn+'|'+MW+'|'+voidMode();if(VOID.mk===key&&VOID.mask)return;VOID.mk=key;
+ if(!VOID.mask||VOID.mask.width!==MW||VOID.mask.height!==MH){VOID.mask=mkC(MW,MH);VOID.rim=mkC(MW,MH);}
+ const m=VOID.mask.getContext('2d'),mi=m.createImageData(MW,MH),r=VOID.rim.getContext('2d'),ri=r.createImageData(MW,MH),D=new Float32Array(MW*MH).fill(9);
+ for(let k=0;k<MW*MH;k++)if(seen[k]){mi.data[k*4+3]=255;D[k]=0;}
+ for(let p=0;p<7;p++)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=y*MW+x;if(!D[k])continue;let b=D[k];if(x>0)b=Math.min(b,D[k-1]+1);if(y>0)b=Math.min(b,D[k-MW]+1);if(x<MW-1)b=Math.min(b,D[k+1]+1);if(y<MH-1)b=Math.min(b,D[k+MW]+1);D[k]=b;}
+ const RR=voidMode()==='rock'?6:3;for(let k=0;k<MW*MH;k++)ri.data[k*4+3]=D[k]===0?255:Math.max(0,1-(D[k]-1)/RR)*255;
+ m.putImageData(mi,0,0);r.putImageData(ri,0,0);}
+function vCan(n,W,H){const k='tmp'+(n||'');if(!VOID[k]||VOID[k].width!==W||VOID[k].height!==H)VOID[k]=mkC(W,H);const g=VOID[k].getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);return g;}
+function tileCover(g,img,sz,ox,oy,W,H,dy){for(let x=ox;x<W;x+=sz)for(let y=oy;y<H;y+=sz)g.drawImage(img,x,y+(dy||0),sz,sz);}
+function drawVoidGlow(c,camX,camY,W,H,T,dt){const mode=voidMode();if(mode==='plain'||!P||!map)return;voidBuild();voidMask();const th=theme(),lv=ambLv()||.35,g=vCan('',W,H);
+ const wrap=(v,sz)=>-(((v%sz)+sz)%sz);
+ if(mode!=='rock'){/* 심연 */const SZ=VOID.SW*K*.9,sp=.2,ox=wrap(camX*sp+T*3*K,SZ),oy=wrap(camY*sp,SZ*VOID.SH/VOID.SW),SH2=SZ*VOID.SH/VOID.SW,bob=Math.sin(T*.5)*2*K;
+  g.imageSmoothingEnabled=false;g.globalAlpha=.75;for(let x=ox;x<W;x+=SZ)for(let y=oy;y<H;y+=SH2)g.drawImage(VOID.stairs,x,y+bob,SZ,SH2);
+  g.globalAlpha=1;for(let x=ox;x<W;x+=SZ)for(let y=oy;y<H;y+=SH2)for(const[cx,cy,ph]of VOID.cand){const px=Math.round(x+cx*SZ/VOID.SW),py=Math.round(y+bob+cy*SH2/VOID.SH);if(px<-20||py<-20||px>W+20||py>H+20)continue;
+   const f=.7+.3*Math.sin(T*4+ph*3),u=Math.max(1,Math.round(K*.9));const gr=g.createRadialGradient(px,py-u,0,px,py-u,u*4);gr.addColorStop(0,`rgba(255,190,110,${.35*f})`);gr.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=gr;g.fillRect(px-u*4,py-u*5,u*8,u*8);
+   g.fillStyle='#e8dcc0';g.fillRect(px,py,u,u*2);g.fillStyle=f>.85?'#fff2c0':'#ffb46a';g.fillRect(px,py-u*2,u,u*2);}
+  g.imageSmoothingEnabled=true;const FS=900*K*.5;for(const[sp2,dr,al]of[[.35,5,.55],[.6,-8,.4]]){g.globalAlpha=al*lv;tileCover(g,VOID.fog,FS,wrap(camX*sp2+T*dr*K,FS),wrap(camY*sp2,FS),W,H);}
+  if(VOID.motes.length<Math.round(50*lv))VOID.motes.push({x:Math.random(),y:Math.random(),v:.012+Math.random()*.02,s:Math.random()<.3?2:1,p:Math.random()*6});
+  g.fillStyle=th.lt;for(const m of VOID.motes){m.y-=m.v*dt;if(m.y<-.05)m.y=1.05;const x=((m.x*W-camX*.5)%W+W)%W,y=((m.y*H-camY*.5)%H+H)%H;g.globalAlpha=(.3+.4*Math.sin(T*1.7+m.p))*lv;g.fillRect(Math.round(x),Math.round(y),K*m.s*.6,K*m.s*.6);}}
+ if(mode!=='abyss'){/* 암반(둘레) */const r=vCan(2,W,H);const RS=VOID.rock.width;r.globalAlpha=1;r.imageSmoothingEnabled=false;tileCover(r,VOID.rock,RS,wrap(camX,RS),wrap(camY,RS),W,H);
+  /* 틈새 빛 */r.fillStyle=th.lt;const s=tIdx()*97+13;for(let x=wrap(camX,RS);x<W;x+=RS)for(let y=wrap(camY,RS);y<H;y+=RS)for(let q=0;q<7;q++){const px=fhash(q,1,s)*240,py=fhash(q,2,s)*240;r.globalAlpha=(.18+.3*(.5+.5*Math.sin(T*1.2+q*1.7)))*lv;for(let t=0;t<7;t++)r.fillRect(x+Math.round(px+t*(fhash(q,t,s)<.5?1:-1))*K,y+Math.round(py+t)*K,K,K);}
+  r.globalAlpha=1;r.globalCompositeOperation='destination-in';r.imageSmoothingEnabled=true;r.drawImage(VOID.rim,-camX,-camY,MW*TILE,MH*TILE);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(VOID.tmp2,0,0);}
+ g.globalAlpha=1;g.globalCompositeOperation='destination-out';g.imageSmoothingEnabled=false;g.drawImage(VOID.mask,-camX,-camY,MW*TILE,MH*TILE);g.globalCompositeOperation='source-over';
+ c.drawImage(VOID.tmp,0,0);}

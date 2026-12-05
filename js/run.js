@@ -197,18 +197,22 @@ function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)
  if(u('echo')&&id!=='bladestorm'&&id!=='guard'&&id!=='icecage'&&Math.random()<.2*u('echo')){fxDelay=.4;ft(P.x,P.y,'메아리','#ffb43a',true);castingId=id;CAST[id](l);castingId=null;fxDelay=0;}
  endTurn();}
 
-/* THEMES 순서. null = 그림 없음(층 진입 연출 생략) — 서고·거미 굴·수몰 신전·뼈의 회랑은 그림 받으면 채움 */
+/* 테마 일러스트(THEMES 순서). 던전 안 배경에는 쓰지 않고, 구간 진입 연출·층 법칙 창·쓰러짐 화면에 쓴다. null = 그림 없음 */
 const THEME_IMG=['assets/theme/crypt.webp','assets/theme/swamp.webp','assets/theme/lava.webp','assets/theme/ice.webp',null,null,null,null];
 /* 모바일(세로 9:16) 전용 배경. 없으면 THEME_IMG를 씀. 파일: assets/theme/m_<이름>.webp */
-/* 배경 위 어둡게 덮는 정도(0~1): 처음부터 어둡게 그린 새 그림은 낮게 */
-const THEME_DIM=[.28,.55,.55,.55,.3,.3,.3,.3];
-const THEME_IMG_M=['assets/theme/m_crypt.webp',null,null,null,null,null,null,null];
+const THEME_IMG_M=['assets/theme/m_crypt.webp','assets/theme/m_swamp.webp','assets/theme/m_lava.webp',null,null,null,null,null];
+/* 화면에 맞는 테마 그림(모바일은 세로판 우선) */
+const themeArt=(ti=tIdx())=>{const s=(isMobile()&&THEME_IMG_M[ti])||THEME_IMG[ti];return s?AS(s):'';};
 let fcT=0;
-function showFloorCut(cb){const ti=tIdx(),src=THEME_IMG[ti];if(!src||!(floor%5===1)||UI.cut===false){cb&&cb();return;}
- const el=$('floorCut'),deep=floor>20;el.classList.toggle('deep',deep);$('fcImg').src=AS(src);$('fcFloor').textContent=`B${floor}${deep?' · 심층':''}`;$('fcName').textContent=theme().name;
- modalOpen=true;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('stairs');
- const done=()=>{if(!el.classList.contains('on')||el.classList.contains('out'))return;clearTimeout(fcT);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');modalOpen=false;MK={};cb&&cb();},280);};
- MK={enter:done,esc:done};el.onclick=done;fcT=setTimeout(done,1700);}
+function showFloorCut(cb){const ti=tIdx(),src=themeArt(ti);if(!src||!(floor%5===1)||UI.cut===false){cb&&cb();return;}
+ const el=$('floorCut'),deep=floor>20,th=THEMES[ti],bt=bandOf(floor),bf=bossDef(Math.ceil(floor/5)*5),lore=(CT.THEME_LORE||[])[ti]||'';
+ el.classList.toggle('deep',deep);el.style.setProperty('--lt',th.lt);$('fcImg').src=src;
+ $('fcFloor').textContent=`B${floor}${deep?' · 심층':''}`;$('fcName').textContent=th.name;$('fcLore').textContent=lore;
+ $('fcInfo').innerHTML=`${bt.ty!=='base'?`<span class="fcb" style="--c:${BAND_TY[bt.ty].c}">${BAND_TY[bt.ty].n} 구간</span>`:''}<span class="fcb seal">봉인 · ${esc(bf.n)}${bf.evo?' (진화)':''}</span>`
+  +((P.laws||[]).length?`<div class="fcl">${P.laws.map(id=>`<span>${gImg('law',id,`<em>${esc((CT.LAWS[id]||{}).g||'法')}</em>`)}<b>${esc(lawN(id))}</b></span>`).join('')}</div>`:'');
+ modalOpen=true;el.classList.remove('on','out');void el.offsetWidth;el.classList.add('on');sfx('stairs');
+ const done=()=>{if(!el.classList.contains('on')||el.classList.contains('out'))return;clearTimeout(fcT);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');modalOpen=false;MK={};cb&&cb();},380);};
+ MK={enter:done,esc:done};el.onclick=done;fcT=setTimeout(done,(BAL.view||{}).cutMs||3200);}
 function descend(){if(dead||modalOpen||!P)return;if(P.x!==stairs.x||P.y!==stairs.y){log('계단 위에서만 내려갈 수 있다','dim');sfx('deny');return;}
  if(stairsLocked){log('봉인된 계단이다. 보스를 쓰러뜨려야 한다.','warn');sfx('deny');return;}
  hidOnDescend();floor++;riderFloorReset();const st=S();if(!hasR('abysspact'))healP(Math.round(st.maxHp*(hasM('light')?.3:.15)),false);P.cycl=0;if(!hasR('abyssh'))P.mp=Math.min(st.maxMp,P.mp+Math.round(st.maxMp*.4));P.pst={burn:0,poison:0,bleed:0,chill:0,pT:0};P.storm=0;P.shield=0;P.regUsed=0;P.mpUsed=0;P.skip=0;

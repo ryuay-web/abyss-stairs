@@ -38,7 +38,7 @@ const camOf=()=>{const[fx,fy]=viewFocus();let cx,cy;
 function viewRect(camX,camY){const W=cv.width,H=cv.height,mob=W/DPR<620,[fx,fy]=viewFocus();
  if(VIEW.mode==='boss'&&VIEW.room){const r=VIEW.room,m=TILE*2.2;return[r.x*TILE-camX-m,(r.y-1)*TILE-camY-m,r.w*TILE+2*m,(r.h+1)*TILE+2*m,TILE*1.1];}
  const big=VIEW.mode==='elite'&&VIEW.S===VIEW.S0;
- if(mob){const w=W,h=Math.min(H,W*4/3+(big?110*DPR:0));return[0,fy-h/2,w,h,46*DPR];}
+ if(mob){const box=(BAL.view||{}).mobBox;if(!box)return[0,0,W,H,46*DPR];const w=W,h=Math.min(H,W*box+(big?110*DPR:0));return[0,fy-h/2,w,h,46*DPR];}
  return[0,0,W,H,60*DPR];}
 /* 가장자리가 부드럽게 사라지는 가림판(크기별로 한 번만 만듦) */
 function viewMask(w,h,fe){w=Math.max(2,Math.round(w));h=Math.max(2,Math.round(h));fe=Math.max(1,Math.round(fe));const key=w+'x'+h+'x'+fe;let c=VIEW.masks.get(key);if(c)return c;if(VIEW.masks.size>8)VIEW.masks.clear();
@@ -220,7 +220,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
  for(const e of ents)if(e.boss)lights.push({x:e.dx+.5,y:e.dy,r:e.evo?3.4:2.6,a:.7,col:{lord:'#ff4a3a',queen:'#9be36a',giant:'#9fe0ff',king:'#c49aff'}[e.kind]});
  {const g=lctx;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='rgba(4,3,10,.78)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
   for(const l of lights){const x=l.x*TILE-camX,y=l.y*TILE-camY,r=l.r*TILE;if(x<-r||y<-r||x>W+r||y>H+r)continue;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${l.a})`);gr.addColorStop(.5,`rgba(0,0,0,${l.a*.75})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
-  ctx.drawImage(lc,0,0);
+  ctx.drawImage(lc,0,0);drawVoidGlow(ctx,camX,camY,W,H,T,dt);
   ctx.save();ctx.globalCompositeOperation='lighter';for(const l of lights){if(!l.col)continue;const x=l.x*TILE-camX,y=l.y*TILE-camY,r=l.r*TILE*.8;if(x<-r||y<-r||x>W+r||y>H+r)continue;const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,l.col+'2e');gr.addColorStop(1,l.col+'00');ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,2*r,2*r);}ctx.restore();}
  for(const f of fx)if(f.delay<=0&&f.type==='flash'){ctx.globalAlpha=f.a*(f.life/f.max);ctx.fillStyle=f.color;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
  drawAmb(dt,camX,camY);moStatus(dt,camX,camY);
