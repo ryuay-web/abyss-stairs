@@ -259,7 +259,7 @@ function renderTitle(){if(META.refundMsg){const m=META.refundMsg;delete META.ref
  const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',stash:`전설·신화 ${stash().vault.length}/${stash().cap} · 계승 ${stash().heir.length}`,shop:`심연석 ${(META.stone||0).toLocaleString()}`};
  const mi=([a,n],i)=>{const cls=`t-mi${i===tSel?' on':''}${(a==='cont'&&!SV)||(a==='start'&&emp<0)?' dis':''}`;if(i<2)return`<button class="${cls} pri" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`;const u=GI('menu',a);return`<button class="${cls} sec" data-i="${i}"><i>${u?`<img src="${u}" alt="">`:''}</i><b>${n}</b><small>${esc(sub[a])}</small></button>`;};
  $('tMenu').innerHTML=`<div class="t-pri">${TITLE_ACTS.slice(0,2).map((x,i)=>mi(x,i)).join('')}</div><div class="t-sec">${TITLE_ACTS.slice(2).map((x,i)=>mi(x,i+2)).join('')}</div>`;
- const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} <b>${B[k]?'B'+B[k]:'—'}</b>`).join(' · ')} · 도전 ${META.runs||0}회 · v11`;
+ const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} ${B[k]?'<b>B'+B[k]+'</b>':'없음'}`).join(' · ')}<span class="tf-sep"></span>도전 ${META.runs||0}회 · v11`;
  $('tConfirm').classList.toggle('on',tConfirm);}
 function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
  if(a==='cont'){if(!tSV){titleToast('저장된 도전이 없습니다');sfx('deny');renderTitle();return;}hideTitle();resumeRun();}

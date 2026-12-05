@@ -60,6 +60,13 @@ add(['player'], 'px_hero_v2_gpt.png', 1, 1, fill=.92, colors=40)   # 기본 캐�
 for nm, im in zip([f'player_{k}' for k in ('fire', 'frost', 'storm', 'venom', 'blood', 'steel', 'shadow', 'ward', 'arcane', 'light', 'earth', 'wind')], blobs(os.path.join(RAW, 'px_hero_schools_gpt.png'), 12, 3)):
     SPRITES.append((nm, despeck(outline(dot(im, 64, 36, 'bottom', .92))), 1))   # 주 계열 외형(덩어리 단위로 잘라 이웃 칸 망토가 섞이지 않게)
 add([None, 'w_sword', 'w_axe', 'w_dagger', 'w_spear', 'w_hammer', 'w_bow', 'w_staff'], 'px_hero_weapons_gpt.png', 4, 2, kind='weapon')
+# 맵 오브젝트 13종 (이스터에그·제단·무덤·쪽지·샘·NPC 3) — 5×3칸, 작은 물건은 칸을 덜 채움
+EGG = 'px_eggs_gpt.png'
+add(['shrine', 'grave', None, None, 'tomb', None, 'well', 'statue', 'cloak', 'spring'], EGG, 5, 3, colors=30, kind='obj', fill=.9)
+add([None, None, 'note', 'candle'], EGG, 5, 3, colors=28, kind='obj', fill=.72)
+add([None] * 5 + ['coin'], EGG, 5, 3, colors=20, kind='obj', fill=.55)
+add([None] * 10 + ['npcG', 'npcM'], EGG, 5, 3, colors=32, fill=.9)
+add([None] * 12 + ['npcC'], EGG, 5, 3, colors=32, fill=.74)   # 아이는 작게
 add(['lord', 'queen', 'giant', 'king'], 'px_bosses_sheet_gpt.png', 4, 2, n=128, colors=40, su=2)
 cs = cells(os.path.join(RAW, 'px_bosses_sheet_gpt.png'), 4, 2)
 for nm, im in zip(['lord2', 'queen2', 'giant2', 'king2'], cs[4:]):

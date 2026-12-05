@@ -1785,3 +1785,21 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 #hSt .hs.px:not(.cmb) img{width:20px;height:20px;margin:0 0 5px 2px}
 #hSt .hs:not(.cmb) b{position:static;font:800 11px/1 'Hahmlet',serif;font-variant-numeric:tabular-nums;margin-bottom:2px;
  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 3px #000}
+
+/* ================= 메인 화면 큰 버튼 v2: 명판 안에는 이름만, 설명은 명판 아래 한 줄 =================
+ * plaque.webp(400×138) 안쪽 어두운 칸: 가로 .20~.83 · 세로 .36~.78(가운데 .57) → 명판 높이 62px이면 글자 칸 26px뿐이라
+ * 이름+설명을 한 줄에 넣으면 장식에 붙음. 이름은 칸 가운데(위 여백 .14), 설명은 명판 밖 아래에 가운데 정렬. */
+#title .t-mi.pri,#title .t-mi.pri.on,#title .t-mi.pri:hover{--ph:clamp(60px,7.6vh,74px);height:auto;padding:0;gap:2px;flex-direction:column;align-items:center;justify-content:flex-start;background:none}
+#title .t-mi.pri b{display:grid;place-items:center;width:100%;height:var(--ph);padding-top:calc(var(--ph)*.13);box-sizing:border-box;
+ background:url(../assets/ui/gpt/plaque.webp) center/100% 100% no-repeat;font-size:clamp(21px,2.2vw,26px);letter-spacing:.08em;line-height:1}
+#title .t-mi.pri small{max-width:88%;margin:0;font-size:12px;line-height:16px;color:#c8b28c;letter-spacing:.02em;text-align:center;text-shadow:0 1px 2px #000,0 0 6px #000}
+#title .t-mi.pri.on small,#title .t-mi.pri:hover small{color:#efd9a8}
+#title .t-mi.pri.on::after{top:calc(var(--ph)*.57);left:12%}
+#title .t-pri{gap:8px}
+@media (max-width:860px){#title .t-mi.pri,#title .t-mi.pri.on,#title .t-mi.pri:hover{--ph:58px}#title .t-mi.pri b{font-size:20px}#title .t-mi.pri small{font-size:11px;line-height:15px}#title .t-mi.pri.on::after{left:10%}}
+#title .t-mi.pri small{font-size:13px}
+#title .t-mi.pri.on::after{left:17%}
+/* 작은 메뉴 설명: 낱말 중간에서 끊지 않음 */
+#title .t-mi.sec small{word-break:keep-all;overflow-wrap:normal;padding:0 2px}
+@media (max-width:860px){#title .t-mi.pri small{font-size:11px}#title .t-mi.pri.on::after{left:15%}}
+.t-foot .tf-sep{display:inline-block;width:1px;height:.9em;margin:0 .7em;vertical-align:-.1em;background:#c9a25c66}
