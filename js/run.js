@@ -114,10 +114,10 @@ const CAST={
   for(const e of hits){addSt(e,'bleed',2+l);hitEnemy(e,S().atk*(1+.3*l)*spellMul(),{melee:true,canCrit:true,silent:true});burst(e.x,e.y,'#c9a0ff',8,3);}
   fxDelay=D;if(last){pickup();playerEnter();}return true;},
  meteor(l){const vs=visFoes();if(!vs.length)return false;const t=vs.sort((a,b)=>near(b.x,b.y,2).length-near(a.x,a.y,2).length)[0];const D=fxDelay;castAnim(t);
-  addFx({type:'meteor',x:t.x,y:t.y,life:.42,delay:D});fxDelay=D+.42;sfx('boom');ring(t.x,t.y,2.6,'#ff7a3a');ring(t.x,t.y,1.6,'#ffd36a');burst(t.x,t.y,'#ff8a3a',40,7,1);flash('#ff9a5a',.35);lightAt(t.x,t.y,5,'#ff7a3a',.6);
+  addFx({type:'meteor',x:t.x,y:t.y,life:.42,delay:D});fxDelay=D+.42;sfx('boom');ring(t.x,t.y,2.6,'#ff7a3a');ring(t.x,t.y,1.6,'#ffd36a');burst(t.x,t.y,'#ff8a3a',40,7,1);flash('#ff9a5a',.35);crackFx(t.x,t.y,2.2,'#ff7a3a',true);crackDebris(t.x,t.y,'#3a2418',8);lightAt(t.x,t.y,5,'#ff7a3a',.6);
   setTimeout(()=>{shake=Math.max(shake,1.3);},(D+.42)*1000);
   const dmg=(25+10*l+S().atk)*spellMul();for(const e of vs)if(Math.hypot(e.x-t.x,e.y-t.y)<=2.3){addSt(e,'burn',5+l);hitEnemy(e,dmg,{pierce:true,silent:true});}fxDelay=D;return true;},
- quake(l){const ts=near(P.x,P.y,2).filter(e=>!e.dormant);if(!ts.length)return false;const D=fxDelay;P.anim={kind:'cast',ang:PI/2,t:0,dur:.3};sfx('heavy');shake=Math.max(shake,1);ring(P.x,P.y,2.6,'#c8a46a');burst(P.x,P.y,'#a88a5a',26,5,.3);fxDelay=D+.12;
+ quake(l){const ts=near(P.x,P.y,2).filter(e=>!e.dormant);if(!ts.length)return false;const D=fxDelay;P.anim={kind:'cast',ang:PI/2,t:0,dur:.3};sfx('heavy');shake=Math.max(shake,1);ring(P.x,P.y,2.6,'#c8a46a');burst(P.x,P.y,'#a88a5a',26,5,.3);crackFx(P.x,P.y,2.2,'#c8a46a',false);crackDebris(P.x,P.y,'#7a6448',8);fxDelay=D+.12;
   for(const t of ts){hitEnemy(t,S().atk*(.9+.2*l)*spellMul(),{canCrit:true,silent:true});if(!t.dead&&Math.random()<.4+.05*l)stunE(t,1);}fxDelay=D;return true;},
  gust(l){const t=nearestVisible();if(!t)return false;let dx,dy;const ax=t.x-P.x,ay=t.y-P.y;if(Math.abs(ax)>=Math.abs(ay)){dx=Math.sign(ax);dy=0;}else{dx=0;dy=Math.sign(ay);}
   const hits=[];for(let i=1;i<=4;i++){const x=P.x+dx*i,y=P.y+dy*i;if(!walk(x,y))break;const e=enemyAt(x,y);if(e&&!e.dormant)hits.push(e);}if(!hits.length)return false;

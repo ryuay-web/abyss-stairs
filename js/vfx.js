@@ -26,7 +26,16 @@ function vfxIcon(k) {
   d.g.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.' || !d.p[ch]) continue; g.fillStyle = d.p[ch]; g.fillRect(x, y, 1, 1); } });
   return VFX.ic[k] = c;
 }
-const vfxIconURL = k => VFX.ft[k] || (VFX.ft[k] = (() => { const c = vfxIcon(k); if (!c) return ''; const b = document.createElement('canvas'); b.width = c.width * 4; b.height = c.height * 4; const g = b.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, b.width, b.height); return b.toDataURL(); })());
+/* GPT 그림 아이콘(assets/icons/st·oh, 128px): 불러왔으면 그림, 아니면 위 도트로 대신 그림 */
+const VFX_IMG = {};
+function vfxImg(kind, id) {
+  const key = kind + '/' + id; let im = VFX_IMG[key];
+  if (im === undefined) { const u = typeof GI === 'function' ? GI(kind, id) : ''; if (!u) return VFX_IMG[key] = null; im = VFX_IMG[key] = new Image(); im.src = u; }
+  return im && im.complete && im.naturalWidth ? im : null;
+}
+/* 크게 줄여 그릴 때만 부드럽게 (도트 그림을 64px 이하로 줄이면 계단 이가 빠짐) */
+function vfxDrawImg(im, x, y, w, h) { const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x, y, w, h); ctx.imageSmoothingEnabled = sm; }
+const vfxIconURL = k => (typeof GI === 'function' && GI('st', k)) || VFX.ft[k] || (VFX.ft[k] = (() => { const c = vfxIcon(k); if (!c) return ''; const b = document.createElement('canvas'); b.width = c.width * 4; b.height = c.height * 4; const g = b.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, b.width, b.height); return b.toDataURL(); })());
 /* 글자 대신 아이콘 알림: ft와 같은 흐름(떠오르며 사라짐) */
 function ftIcon(x, y, key, big = false) {
   if (!vfxIcon(key)) return;
@@ -34,6 +43,8 @@ function ftIcon(x, y, key, big = false) {
   fts.push({ tx: x, ty: y, x: x + .5, y: y + .1 - n * .32, text: '', icon: key, color: '#fff', life: .9, big, delay: fxDelay });
 }
 function drawFtIcon(f, x, y) {
+  const gi = vfxImg('st', f.icon);
+  if (gi) { const w = Math.round(K * (f.big ? 11 : 8.5)); ctx.globalAlpha = Math.min(1, f.life * 3); vfxDrawImg(gi, Math.round(x - w / 2), Math.round(y - w / 2), w, w); return; }
   const c = vfxIcon(f.icon); if (!c) return;
   const s = Math.max(2, Math.round(K * (f.big ? 1.3 : 1))), w = c.width * s, h = c.height * s;
   ctx.globalAlpha = Math.min(1, f.life * 3);
@@ -83,8 +94,8 @@ function drawVfx(f, a, camX, camY) {
     if (t > .2) for (let i = 0; i < 7; i++) {
       const aa = ang + Math.PI + (i - 3) * .32, d = TILE * (.15 + (t - .2) * .9 * (1 + (i % 3) * .25));
       ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? '#ff4a5a' : '#ffd0d0';
-      const s = Math.max(1, Math.round(K * (i % 2 ? 1 : .7)));
-      ctx.fillRect(Math.round(cx + Math.cos(aa) * d), Math.round(cy + Math.sin(aa) * d), s, s);
+      const s = pxU() * (i % 3 === 0 ? 2 : 1), fx2 = cx + Math.cos(aa) * d, fy2 = cy + Math.sin(aa) * d;
+      ctx.fillRect(Math.round(fx2 - s / 2), Math.round(fy2 - s / 2), s, s); ctx.globalAlpha = a * .4; pxSq(fx2 - Math.cos(aa) * s * 1.5, fy2 - Math.sin(aa) * s * 1.5, pxU());
     }
   } else if (f.type === 'hit') {
     // 네 갈래 타격 별(커졌다 줄어듦) + 맞은 방향으로 튀는 파편
@@ -96,9 +107,9 @@ function drawVfx(f, a, camX, camY) {
     if (f.crit) { ctx.strokeStyle = f.col; ctx.lineWidth = K; ctx.globalAlpha = a * .8; ctx.beginPath(); ctx.arc(hx, hy, TILE * (.25 + t * .55), 0, 6.283); ctx.stroke(); }
     for (let i = 0; i < (f.crit ? 9 : 6); i++) {
       const aa = Math.atan2(f.ky, f.kx) + (i - 3) * .45 + f.seed * .1, d = TILE * (.12 + t * (.45 + (i % 3) * .15));
-      const q = Math.max(1, Math.round(K * (i % 3 === 0 ? 1.2 : .8)));
-      ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? f.col : '#ffffff';
-      ctx.fillRect(Math.round(hx + Math.cos(aa) * d), Math.round(hy + Math.sin(aa) * d), q, q);
+      const q = pxU() * (i % 3 === 0 ? 2 : 1), qx = hx + Math.cos(aa) * d, qy = hy + Math.sin(aa) * d;
+      ctx.globalAlpha = a * .45; ctx.fillStyle = f.col; pxSq(qx - Math.cos(aa) * q * 1.6, qy - Math.sin(aa) * q * 1.6, pxU());
+      ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? f.col : '#ffffff'; pxSq(qx, qy, q);
     }
   }
   ctx.restore(); ctx.globalAlpha = 1;
@@ -167,7 +178,7 @@ function drawFoeStatus(e, px, py) {
     const v = e.st[k]; if (!v) continue;
     const bx = Math.round(px + n * (w + s)), by = Math.round(py - 5 * K - w);
     ctx.fillStyle = '#000b'; ctx.fillRect(bx - s, by - s, w + s, w + s);
-    const ic = vfxIcon(k); if (ic) ctx.drawImage(ic, bx, by, 8 * s, 8 * s);
+    const gi = vfxImg('st', k), ic = vfxIcon(k); if (gi) vfxDrawImg(gi, bx - s * .5, by - s * .5, 9 * s, 9 * s); else if (ic) ctx.drawImage(ic, bx, by, 8 * s, 8 * s);
     if (v > 1) { const im = pxText(String(Math.min(99, v)), '#ffffff', Math.max(1, Math.round(s * .9))); ctx.drawImage(im, bx + w - im.width + s, by + w - im.height + s); }
     n++;
   }
@@ -187,6 +198,7 @@ function drawTG(Tm, sp) {
       const [px, py] = sp(x, y);
       const core = g.kind !== TGK.LAND || !g.core || (g.core[0] === x && g.core[1] === y);
       tgTile(px, py, col, g.pv, last, core);
+      tgDecor(px, py, g, col, last, core, x, y);
       if (g.kind === TGK.LINE && g.dir) tgChevron(px, py, g.dir, col, last);
       if (g.kind === TGK.ORDER) { const im = pxText(String(i - (g.step || 0) + 1), '#fff2b0', Math.max(1, Math.round(K * .7))); ctx.drawImage(im, Math.round(px + TILE / 2 - im.width / 2), Math.round(py + TILE / 2 - im.height / 2)); }
     });
@@ -201,12 +213,38 @@ function tgTile(px, py, col, pv, last, core) {
   ctx.fillStyle = `rgba(${c},${last ? .16 + .1 * pul : .08})`; ctx.fillRect(px, py, TILE, TILE);
   const s = TILE * Math.min(1, pv) * (core ? 1 : .7), o = (TILE - s) / 2;
   ctx.fillStyle = `rgba(${c},${last ? .26 + .14 * pul : .18})`; ctx.fillRect(Math.round(px + o), Math.round(py + o), Math.round(s), Math.round(s));
-  const L = Math.round(TILE * .3), w = Math.max(1, Math.round(K * (last ? .9 : .6)));
+  const L = Math.round(TILE * .3), w = Math.max(1, Math.round(K * (last ? .75 : .5)));
   ctx.fillStyle = `rgba(${c},${last ? .75 + .25 * pul : .8})`;
   for (const [ax, ay, sx, sy] of [[px, py, 1, 1], [px + TILE, py, -1, 1], [px, py + TILE, 1, -1], [px + TILE, py + TILE, -1, -1]]) {
     ctx.fillRect(Math.round(sx > 0 ? ax : ax - L), Math.round(sy > 0 ? ay : ay - w), L, w);
     ctx.fillRect(Math.round(sx > 0 ? ax : ax - w), Math.round(sy > 0 ? ay : ay - L), w, L);
   }
+}
+/* 예고 칸 무늬 (반 K 격자): 착지=조준 마법진, 범위=흐르는 빗금, 지면 균열=번지는 금, 냉기=눈 결정 */
+function tgDecor(px, py, g, col, last, core, x, y) {
+  const u = pxU(), c = col.join(','), pv = Math.min(1, g.pv), cx = px + TILE / 2, cy = py + TILE / 2, al = last ? .75 + .25 * Math.sin(T * 14) : .45;
+  ctx.save();
+  if (g.fx === 'stun' || g.fx === 'dive') {
+    // 지면 균열: 칸마다 고정 모양, 남은 걸음이 줄수록 길어짐
+    ctx.fillStyle = `rgba(20,10,8,${.5 + .3 * pv})`; const sd = x * 7.13 + y * 3.71;
+    for (let k = 0; k < 3; k++) { let a = pxH(sd, k) * 6.28, X = cx, Y = cy; const n = Math.round(4 + 7 * pv); for (let i = 0; i < n; i++) { a += (pxH(sd + i, k) - .5) * 1.1; X += Math.cos(a) * u * 1.6; Y += Math.sin(a) * u * 1.6; pxSq(X, Y, i < 3 ? 2 * u : u); } }
+    if (last) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${c},${.35 * al})`; pxDisc(cx, cy, u * 2.5, u); }
+  } else if (g.kind === TGK.LAND && core) {
+    // 조준 마법진: 바깥 점선 고리(회전) + 안쪽 고리 + 네 눈금 + 가운데 마름모
+    const R = TILE * .38 * (.7 + .3 * pv), rot = T * (last ? 2.4 : 1.1);
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${c},${al})`;
+    for (let i = 0; i < 4; i++) pxRing(cx, cy, R, R, u, rot + i * 1.571, rot + i * 1.571 + 1.1);
+    ctx.fillStyle = `rgba(${c},${al * .7})`; pxRing(cx, cy, R * .55, R * .55, u);
+    for (let i = 0; i < 4; i++) { const a = i * 1.571; pxLn(cx + Math.cos(a) * R * .62, cy + Math.sin(a) * R * .62, cx + Math.cos(a) * R * .9, cy + Math.sin(a) * R * .9, u); }
+    ctx.fillStyle = `rgba(255,240,220,${al})`; pxSq(cx, cy - u, u); pxSq(cx, cy + u, u); pxSq(cx - u, cy, u); pxSq(cx + u, cy, u);
+  } else if (g.kind === TGK.AREA || (g.kind === TGK.LAND && !core)) {
+    // 흐르는 빗금 (칸 안으로 자름)
+    ctx.beginPath(); ctx.rect(px, py, TILE, TILE); ctx.clip();
+    ctx.fillStyle = `rgba(${c},${last ? .22 + .1 * Math.sin(T * 14) : .13})`; const gap = 6 * u, off = (T * u * 8) % gap;
+    for (let d = -TILE + off; d < TILE; d += gap) for (let i = 0; i < TILE; i += u) ctx.fillRect(Math.round(px + d + i), Math.round(py + i), u, u);
+  }
+  if (g.fx === 'chill') { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(220,245,255,${al * .8})`; for (let i = 0; i < 3; i++) { const a = i * 1.047, dx = Math.cos(a) * u * 3, dy = Math.sin(a) * u * 3; pxLn(cx - dx, cy - dy, cx + dx, cy + dy, u); } }
+  ctx.restore();
 }
 function tgChevron(px, py, dir, col, last) {
   const cx = px + TILE / 2, cy = py + TILE / 2, a = Math.atan2(dir[1], dir[0]), L = TILE * .16;
@@ -221,6 +259,7 @@ function drawBossTele(sp) {
   for (const t of tele) {
     const [px, py] = sp(t.x, t.y);
     tgTile(px, py, t.chill ? [140, 215, 255] : [255, 96, 50], 1, true, true);
+    tgDecor(px, py, { kind: TGK.AREA, pv: 1, fx: t.chill ? 'chill' : '' }, t.chill ? [140, 215, 255] : [255, 96, 50], true, true, t.x, t.y);
   }
 }
 

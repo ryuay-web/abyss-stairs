@@ -981,14 +981,14 @@ body.lowhp .fill.hp{animation:hpPulse 1.1s ease-in-out infinite}
  * 덧그림: 연계 = 좌우 사슬 고리, 히든 = 네 변 룬·바깥 점선. 전설·각성기만 빛 세기가 천천히 바뀜(깜빡임 없음) */
 .gl.px{--f:0;position:relative;background:none!important;border:0;box-shadow:none;color:transparent;font-size:0;overflow:visible;image-rendering:pixelated}
 .gl.px::after{content:'';position:absolute;inset:0;background:url(../assets/icons/frames.png) calc(var(--f)*16.6667%) 0/700% 100% no-repeat;image-rendering:pixelated;pointer-events:none}
-.gl.px::before{content:'';position:absolute;inset:13.64%;z-index:1;background:url(../assets/icons/skills.png) calc(var(--i)*3.125%) 0/3300% 100% no-repeat;image-rendering:pixelated}
+.gl.px::before{content:'';position:absolute;inset:13.64%;z-index:1;background:url(../assets/icons/skills.webp) calc(var(--i)*3.125%) 0/3300% 100% no-repeat}
 .gl.px.r1{--f:1}.gl.px.r2{--f:2}.gl.px.r3{--f:3}
 .gl.px.cb::after{background-image:url(../assets/icons/frames.png),url(../assets/icons/frames.png);background-position:66.6667% 0,calc(var(--f)*16.6667%) 0;background-size:700% 100%,700% 100%;background-repeat:no-repeat}
 .gl.px.hd::after{background-image:url(../assets/icons/frames.png),url(../assets/icons/frames.png);background-position:83.3333% 0,calc(var(--f)*16.6667%) 0;background-size:700% 100%,700% 100%;background-repeat:no-repeat}
 .gl.px.r3{filter:drop-shadow(0 0 3px #ffb43a70);animation:glLegend 2.8s ease-in-out infinite}
 @keyframes glLegend{0%,100%{filter:drop-shadow(0 0 2px #ffb43a50)}50%{filter:drop-shadow(0 0 7px #ffb43ab0)}}
 .embpx{position:relative;color:transparent!important;font-size:0!important}
-.embpx::before{content:'';position:absolute;inset:14%;background:url(../assets/icons/skills.png) calc(var(--i)*3.125%) 0/3300% 100% no-repeat;image-rendering:pixelated}
+.embpx::before{content:'';position:absolute;inset:14%;background:url(../assets/icons/skills.webp) calc(var(--i)*3.125%) 0/3300% 100% no-repeat}
 /* 스킬 버튼 */
 .sk.r3:not(:has(.cd)):not(.nomp){border-color:#a07a3a}
 .sk.r3:not(:has(.cd)):not(.nomp) .gl.px{animation-duration:2.2s}
@@ -1757,3 +1757,31 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 #title .t-cvw img,#title .t-cvw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #title .t-cvw img{opacity:0;transition:opacity 1.4s ease}#title .t-cvw img.on{opacity:1}
 #title .t-rays,#title .t-cap,#title #tFx{display:none}
+
+/* 저주 아이콘 (assets/icons/curse) */
+.wcard li .cuic{width:1.6em;height:1.6em;vertical-align:-.45em;margin-right:.3em;filter:drop-shadow(0 0 3px #a0102a88)}
+.weap .ic{position:relative}
+.weap .ic .cub{position:absolute;right:-18%;bottom:-18%;width:58%;height:58%;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 4px #a0102a)}
+.weap .ic .cub.pure{filter:grayscale(.8) brightness(.8) drop-shadow(0 0 2px #000);opacity:.75}
+
+/* ================= HUD v6 · 글자 여백 정리 (이름·레벨·HP/MP 숫자가 틀에 붙지 않게) =================
+ * 막대 그림(bar_*.webp 72px 높이): 보이는 틀 .22~.86, 안쪽 칸 .33~.74 → 숫자는 안쪽 칸 높이에 맞춰 가운데.
+ * 초상 그림(portrait.webp 256px): 레벨 판 안쪽 y .785~.88(84px 표시에서 8px) → 판 가운데에 9px 숫자 */
+#hud .hbar.hp{--bh:30px;top:17px}
+#hud .hbar.mp{--bh:26px;top:45px}
+#hud .hxp{--bh:18px;top:70px}
+#hud .ch{top:calc(var(--bh)*.335);bottom:calc(var(--bh)*.265)}
+#hud .hbar span{top:calc(var(--bh)*.335);bottom:calc(var(--bh)*.265);height:auto;font:800 10px/1 'Hahmlet',serif;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#fff8ea;
+ text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 3px #000}
+#hud .hbar.mp span{font-size:9px}
+#hud .hcn{left:122px;right:4px;top:0;height:17px;align-items:flex-end}
+#hJob{font-size:13px;line-height:15px;letter-spacing:.03em;text-shadow:0 1px 0 #000,0 0 3px #000}
+#hud .hlv{left:26px;top:63px;width:28px;height:10px;font:900 9px/10px 'Hahmlet',serif;letter-spacing:.02em;text-align:center;font-variant-numeric:tabular-nums;
+ text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+/* 상태 칩: 숫자가 그림 위를 덮지 않게 그림 오른쪽 아래에 붙여 둠 (그림 26 · 간격 2 · 칩 사이 8) */
+#hSt{gap:8px;align-items:flex-end}
+#hSt .hs:not(.cmb){width:auto;height:30px;display:flex;align-items:flex-end;gap:2px;padding-right:1px}
+#hSt .hs:not(.cmb) img{width:26px;height:26px;margin-bottom:2px;flex:none}
+#hSt .hs.px:not(.cmb) img{width:20px;height:20px;margin:0 0 5px 2px}
+#hSt .hs:not(.cmb) b{position:static;font:800 11px/1 'Hahmlet',serif;font-variant-numeric:tabular-nums;margin-bottom:2px;
+ text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,0 0 3px #000}

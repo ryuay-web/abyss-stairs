@@ -65,8 +65,8 @@ function tgResolve(e){const g=e.tg;const B=BAL.tg,mul=(B.mul||{})[g.mul]||1;
   case'burn':{const[x,y]=tiles[0];proj(e.x,e.y,x,y,'efire',.14,0);if(onMe){dmgP();addPSt('burn',2);}g.step=(g.step||0)+1;if(g.step<g.tiles.length){g.t=1;return;}break;}
   case'wall':{for(const[x,y]of tiles)haz.set(idx(x,y),{type:'fire',life:B.wallLife});if(onMe){dmgP();addPSt('burn',3);}sfx('fire');break;}
   case'chill':{ring(e.x,e.y,2.5,'#bfefff');if(onMe){dmgP();addPSt('chill',2);}sfx('ice');break;}
-  case'dive':{const[cx,cy]=g.core;const core=cx===P.x&&cy===P.y;shake=Math.max(shake,.8);sfx('heavy');if(core)dmgP(mul);else if(onMe)dmgP(mul*.5);hitFoes(mul*.5);if(!occ(cx,cy,e)){e.x=cx;e.y=cy;}else{const n=DIR4.map(([a,b])=>[cx+a,cy+b]).find(([a,b])=>!occ(a,b,e));if(n){e.x=n[0];e.y=n[1];}}break;}
-  case'stun':{shake=Math.max(shake,1);sfx('heavy');if(onMe){dmgP();if(!(P.skipImm>0)){P.skip=Math.min(1,(P.skip||0)+1);ftIcon(P.x,P.y,'daze');}}hitFoes(mul);break;}
+  case'dive':{const[cx,cy]=g.core;const core=cx===P.x&&cy===P.y;shake=Math.max(shake,.8);crackFx(cx,cy,1.4,'#ffb070',false);crackDebris(cx,cy,'#6a6070',6);sfx('heavy');if(core)dmgP(mul);else if(onMe)dmgP(mul*.5);hitFoes(mul*.5);if(!occ(cx,cy,e)){e.x=cx;e.y=cy;}else{const n=DIR4.map(([a,b])=>[cx+a,cy+b]).find(([a,b])=>!occ(a,b,e));if(n){e.x=n[0];e.y=n[1];}}break;}
+  case'stun':{shake=Math.max(shake,1);sfx('heavy');for(const[x,y]of tiles)crackFx(x,y,.75,'#ffb070',true);if(onMe){dmgP();if(!(P.skipImm>0)){P.skip=Math.min(1,(P.skip||0)+1);ftIcon(P.x,P.y,'daze');}}hitFoes(mul);break;}
   default:{lunge();if(g.kind===TGK.AREA){ring(e.x,e.y,1.6,'#ff7a4a');shake=Math.max(shake,.5);}if(onMe)dmgP();else ftIcon(e.x,e.y,'miss');hitFoes(mul);}}
  e.tg=null;}
 /* 기절·빙결 시 예고 취소 */

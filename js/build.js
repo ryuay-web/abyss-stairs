@@ -59,7 +59,8 @@ let P=null,pending=[],modalOpen=false,dead=false,stairHint=false,deathCause='',M
 let fx=[],parts=[],fts=[],projs=[],banners=[],shake=0,fxDelay=0,reacting=false;
 /* 머리 위 아이콘(16도트 10종): 0 경계 1 탐색 2 수면 3 기절 4 빙결 5 분노 6 정예 7 보스 8 조준 9 공격 예고 */
 const OHI=new Image();OHI.src=AS('assets/ui/oh16.png');
-function ohIcon(i,cx,by,s){if(!OHI.complete||!OHI.naturalWidth)return;ctx.drawImage(OHI,i*16,0,16,16,Math.round(cx-8*s),Math.round(by-16*s),16*s,16*s);}
+const OH_ID=['alert','search','sleep','stun','frozen','rage','elite','boss','aim','strike'];
+function ohIcon(i,cx,by,s){const gi=typeof vfxImg==='function'&&vfxImg('oh',OH_ID[i]);if(gi){const w=Math.round(16*s*1.15);vfxDrawImg(gi,Math.round(cx-w/2),Math.round(by-w+s),w,w);return;}if(!OHI.complete||!OHI.naturalWidth)return;ctx.drawImage(OHI,i*16,0,16,16,Math.round(cx-8*s),Math.round(by-16*s),16*s,16*s);}
 /* 피해 숫자: 3×5 도트 글꼴 */
 const PXG={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001011001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001010010','8':'111101111101111','9':'111101111001111','+':'000010111010000','-':'000000111000000','!':'010010010000010'};
 const PXC=new Map();

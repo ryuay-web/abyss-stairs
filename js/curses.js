@@ -43,7 +43,7 @@ const trapSenseOK=()=>cPen('unluck')<=0;
 /* 속박: 이 칸 교체 불가 */
 const boundSlot=k=>{const w=P[k];return!!(w&&w.curse==='bind'&&!w.pure&&!hasR('abysspact'));};
 /* 장착 직후 드러남 */
-function curseReveal(w){if(!w||!w.curse||!w.cHid)return;w.cHid=false;const c=CT.CURSES[w.curse];banner('저주받은 무기',`${w.name} — 「${c.n}」 ${c.up} / ${c.dn}`,'#d0304a');log(`저주 「${c.n}」 — ${c.up} / ${c.dn}`,'warn');sfx('trap');flash('#80102a',.3);}
+function curseReveal(w){if(!w||!w.curse||!w.cHid)return;w.cHid=false;const c=CT.CURSES[w.curse];banner('저주받은 무기',`${w.name} — 「${c.n}」 ${c.up} / ${c.dn}`,'#d0304a',GI('curse',w.curse));log(`저주 「${c.n}」 — ${c.up} / ${c.dn}`,'warn');sfx('trap');flash('#80102a',.3);}
 /* 보스 처치: 속박 해제 · 저주 무기 보너스 */
 function curseOnBoss(){let any=false;for(const w of myCurses()){if(w.curse==='bind'&&!w.pure){w.pure=1;log(`속박이 풀렸다 — ${w.name}`,'good');}any=true;}if(any&&P.weapon&&P.weapon.curse)gainStone(BAL.curse.stone,'curse');}
 /* 정화의 샘 */

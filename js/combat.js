@@ -56,20 +56,20 @@ function killBody(e){
  const st=e.st,w=P.weapon,summoned=e.summoned;
  if(!summoned){if(rt('void'))P.mp=Math.min(S().maxMp,P.mp+rt('void'));if(hj('voidwalker'))for(const k in P.cds)if(P.cds[k]>1)P.cds[k]--;if(hasM('blood')&&hasElemSt(e)){const cap=Math.round(S().maxHp*BAL.rider.lightCap),g=Math.min(5,cap-(P.lightUsed||0));if(g>0){P.lightUsed=(P.lightUsed||0)+g;healP(g);}}if(hj('plaguedoc')&&st.poison>0)healP(3);P.turnKills=(P.turnKills||0)+1;if(u('manaflow'))P.mp=Math.min(S().maxMp,P.mp+3*u('manaflow'));if(aff('mana'))P.mp=Math.min(S().maxMp,P.mp+aff('mana'));if(w.spec==='vamp')healP(4);if(w.spec==='frenzy')for(const k in P.cds)if(P.cds[k]>1)P.cds[k]--;}
  if(w.spec==='nova'){ring(e.x,e.y,1.6,'#fff2c0');for(const t of near(e.x,e.y,1,e))hitEnemy(t,S().atk*.6,{pierce:true,silent:true});}
- if(u('combust')&&st.burn>0){const dmg=st.burn*2*u('combust'),tr=Math.ceil(st.burn/2);ring(e.x,e.y,1.6,'#ff8a3a');burst(e.x,e.y,'#ff8a3a',18,5);lightAt(e.x,e.y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.6);for(const t of near(e.x,e.y,1,e)){addSt(t,'burn',tr);hitEnemy(t,dmg,{pierce:true,silent:true,spell:true});}}
+ if(u('combust')&&st.burn>0){const dmg=st.burn*2*u('combust'),tr=Math.ceil(st.burn/2);ring(e.x,e.y,1.6,'#ff8a3a');burst(e.x,e.y,'#ff8a3a',18,5);crackFx(e.x,e.y,1.3,'#ff8a3a',true);crackDebris(e.x,e.y,'#4a3a38',5);lightAt(e.x,e.y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.6);for(const t of near(e.x,e.y,1,e)){addSt(t,'burn',tr);hitEnemy(t,dmg,{pierce:true,silent:true,spell:true});}}
  riderOnKill(e);hidOnKill(e);
- if(u('shatter')&&st.frozen>0){ring(e.x,e.y,1.6,'#8fe0ff');burst(e.x,e.y,'#cfefff',14,4);for(const t of near(e.x,e.y,1,e))addSt(t,'chill',2);}
+ if(u('shatter')&&st.frozen>0){ring(e.x,e.y,1.6,'#8fe0ff');burst(e.x,e.y,'#cfefff',14,4);crackFx(e.x,e.y,1.1,'#8fe0ff',true);crackDebris(e.x,e.y,'#dff6ff',6);for(const t of near(e.x,e.y,1,e))addSt(t,'chill',2);}
  if(hasTr(e,'volatile')||e.ai==='bomb')explodeAt(e.x,e.y,Math.round(e.atk*(e.ai==='bomb'?1.4:1)),e.name);
  if(hasTr(e,'split')&&!e.isSplit){for(let i=0;i<2;i++){const m=spawnNear(e.type,e.x,e.y,{isSplit:true,summoned:true});if(m){m.hp=m.maxHp=Math.max(4,Math.round(e.maxHp*.35));m.tr=e.tr.filter(t=>t!=='split');m.name=e.name.replace('정예 ','')+' 조각';m.xp=Math.round(e.xp*.25);m.summoned=false;m.noDrop=true;}}log(`${e.name}이(가) 둘로 갈라졌다`,'warn');}
  if(e.stolen.length){for(const k of e.stolen)P.pot[k]++;log(`도둑에게서 물약 ${e.stolen.length}개를 되찾았다`,'good');}
  if(!summoned)gainXP(e.xp*(e.elite&&hasR('horn')?BAL.relic.hornXp:1));
  if(e.boss&&!summoned){pending.push({t:'relic'});curseOnBoss();heirCheck();}else if(e.elite&&!summoned)relicDrop('elite');
- if(e.boss){slowMo=.5;fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
+ if(e.boss){slowMo=.5;crackFx(e.x,e.y,3,'#ffd36a',true);crackDebris(e.x,e.y,'#5a5068',10);fx.push({type:'ring',x:e.x,y:e.y,r:7,color:'#ffd36a',life:1.1,max:1.1,delay:0});fx.push({type:'ring',x:e.x,y:e.y,r:4,color:'#fff2c0',life:.8,max:.8,delay:.15});gainStone(e.evo?(CT.STONE||{}).bossEvo||20:(CT.STONE||{}).boss||10,'boss');if(floor>=5)earnPerk('boss1');if(P.bossFight&&!P.bossHit)earnPerk('flawless');P.bossFight=false;P.bossKills=(P.bossKills||0)+1;stairsLocked=false;for(const d of bossDoors)map[idx(d.x,d.y)]=1;bossState='open';items.push({x:e.x,y:e.y,kind:'chest'});dropWeapon(e.x,e.y,1,floor>=BAL.wdrop.mythFrom);log(`${e.name}을(를) 쓰러뜨렸다. 계단의 봉인이 풀렸다.`,'gold');banner('봉인 해제',e.name+' 처치','#ffb43a');}
  else if(e.ai==='mimic'){items.push({x:e.x,y:e.y,kind:'chest'});log('미믹이 진짜 보물을 남겼다','gold');}
  else if(summoned||e.noDrop){}
  else if(e.elite){gainStone(((CT.STONE||{}).elite||2)*(P.mark?2:1),'elite');items.push({x:e.x,y:e.y,kind:'chest'});if(Math.random()<BAL.elite.weaponDrop)dropWeapon(e.x,e.y,Math.random()<BAL.wdrop.eliteBonusRate?1:0);log(`${e.name} 처치 — 전리품이 떨어졌다`,'gold');}
  else{const r=Math.random(),D=BAL.drop;if(r<D.hp)items.push({x:e.x,y:e.y,kind:'hp'});else if(r<D.hp+D.mp)items.push({x:e.x,y:e.y,kind:'mp'});else if(r<D.hp+D.mp+D.weapon)dropWeapon(e.x,e.y,0);}}
-function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
+function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5,.5);crackFx(x,y,1.5,'#ff8a3a',true);crackDebris(x,y,'#4a3a38',7);lightAt(x,y,3,'#ff8a3a');sfx('boom');shake=Math.max(shake,.7);
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
 function gainXP(x){const kh=KILLH;KILLH=0;try{return gainXP0(x);}finally{KILLH=kh;}}
@@ -156,7 +156,7 @@ function playerMelee(e,ox,oy,sbIn){const st=S(),w=P.weapon,wt=WT[w.type],kind=wt
  if(w.type==='scythe'){const side=ox?[[e.x,e.y-1],[e.x,e.y+1]]:[[e.x-1,e.y],[e.x+1,e.y]];if(sb)side.push(...(ox?[[P.x,P.y-1],[P.x,P.y+1]]:[[P.x-1,P.y],[P.x+1,P.y]]));for(const[x,y]of side){const t=enemyAt(x,y);if(t&&!t.dormant)hitEnemy(t,base*.7,{melee:true,silent:true});}}
  if(w.type==='shield'){P.guardT=sb?2:1;ft(P.x,P.y,'막기','#c9c2d6');}
  if(w.type==='spear'){const t=enemyAt(e.x+ox,e.y+oy);if(t)hitEnemy(t,base*.7,{melee:true,silent:true});}
- if(w.type==='hammer'){shake=Math.max(shake,.5);ring(e.x,e.y,1.1,'#e8dcc0');burst(e.x,e.y,'#bdb3a0',8,2.5);if(!e.dead&&(sb||Math.random()<.25)&&!hasTr(e,'unstoppable')&&e.st.simm<=0){e.st.stun=1;e.st.simm=4;ft(e.x,e.y,'기절','#ffe9a0');tgCancel(e);}}
+ if(w.type==='hammer'){shake=Math.max(shake,.5);ring(e.x,e.y,1.1,'#e8dcc0');burst(e.x,e.y,'#bdb3a0',8,2.5);crackFx(e.x,e.y,.8,'#e8dcc0',false);if(!e.dead&&(sb||Math.random()<.25)&&!hasTr(e,'unstoppable')&&e.st.simm<=0){e.st.stun=1;e.st.simm=4;ft(e.x,e.y,'기절','#ffe9a0');tgCancel(e);}}
  if(hasM('steel')&&!e.dead&&Math.random()<.2){fxDelay=.16;hitEnemy(e,base*.6,{melee:true,silent:true});ft(e.x,e.y,'연타','#d8d2e6');}
  P.sbReady=false;
  legendThunder(e);

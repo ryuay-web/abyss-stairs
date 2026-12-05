@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW = os.path.join(ROOT, 'assets', 'raw', 'gpt_icons')
-GRID = {1: (4, 3), 2: (4, 3), 3: (4, 3), 4: (4, 3), 5: (4, 3), 6: (4, 3), 7: (4, 3), 8: (4, 3), 9: (4, 3), 10: (2, 2), 11: (4, 2), 12: (4, 2)}
+GRID = {1: (4, 3), 2: (4, 3), 3: (4, 3), 4: (4, 3), 5: (4, 3), 6: (4, 3), 7: (4, 3), 8: (4, 3), 9: (4, 3), 10: (2, 2), 11: (4, 2), 12: (4, 2), 13: (4, 3), 14: (5, 2), 15: (5, 2), 16: (4, 3), 17: (4, 3), 18: (4, 3)}
 
 def key(im):
     a = np.asarray(im.convert('RGB')).astype(np.float32)
@@ -51,6 +51,10 @@ def cells(n):
         out.append(sq)
     return out
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from icon_finish import finish
+# 마감 설정: 채도가 높은 알림·상태 아이콘은 유물 아이콘(채도 평균 ≈150)에 맞춰 낮춤
+FIN = {'curse': dict(sat=.95, gam=1.05), 'oh': dict(sat=.8, gam=1.04), 'st': dict(sat=.8, gam=1.04)}
 # 시트 번호, 칸 번호(0부터) → (종류, id)
 MAP = {}
 def put(kind, n, ids):
@@ -81,7 +85,10 @@ if __name__ == '__main__':
             for kind, id_ in MAP[(n, k)]:
                 d = os.path.join(ROOT, 'assets', 'emblem' if kind == 'emblem' else 'icons/' + kind); os.makedirs(d, exist_ok=True)
                 sz = 160 if kind in ('weap', 'emblem') else 128
-                im.resize((sz, sz), Image.LANCZOS).save(os.path.join(d, f'{id_}.webp'), 'WEBP', quality=88, method=6)
+                if kind in FIN:  # 도트 격자·채도 마감 (icon_finish.py)
+                    finish(im, **FIN[kind]).save(os.path.join(d, f'{id_}.webp'), 'WEBP', lossless=True, method=6)
+                else:
+                    im.resize((sz, sz), Image.LANCZOS).save(os.path.join(d, f'{id_}.webp'), 'WEBP', quality=88, method=6)
                 lists.setdefault(kind, []).append(id_)
     js = '/* 자동 생성: tools/icons/cut_gpt_icons.py — GPT 아이콘이 있는 항목. 그림: assets/icons/<종류>/<id>.webp */\nconst GICON=' + json.dumps({k: sorted(v) for k, v in lists.items()}, ensure_ascii=False) + ';\n'
     open(os.path.join(ROOT, 'js', 'gicons.js'), 'w', encoding='utf8').write(js)
