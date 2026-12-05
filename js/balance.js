@@ -110,7 +110,7 @@ window.ABYSS_BAL = {
   shop: { blessRefund: 100, guideW: 1.5, guideTo: 5 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   /* 화면 배율(연출용): 보스방 줌아웃 배율, 보스 그림 크기 배율 */
-  view: { bossZoom: 1.2, bossScale: 1.3, mobNormal: 1.33, cutMs: 3200, voidFx: 'mix', mobBox: 0 }, // mobNormal: 모바일 일반방 확대(정예방은 기본 배율, 보스방은 기본÷bossZoom)
+  view: { bossZoom: 1.2, bossScale: 1.3, mobNormal: 1.33, cutMs: 3200, titleMs: 8000, voidFx: 'mix', mobBox: 0 }, // mobNormal: 모바일 일반방 확대(정예방은 기본 배율, 보스방은 기본÷bossZoom)
   dtype: {
     leech: ['melee', 'shot'],
     crit: ['melee', 'shot', 'spell']

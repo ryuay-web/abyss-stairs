@@ -252,7 +252,8 @@ function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF
 function renderTitle(){if(META.refundMsg){const m=META.refundMsg;delete META.refundMsg;saveMeta();setTimeout(()=>titleToast(m),400);}const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
  const used=slotsLoad().slots.filter((x,i)=>slotRun(i)).length,emp=firstEmptySlot(),ld=META.lastDiff||'normal';
  const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',stash:`전설·신화 ${stash().vault.length}/${stash().cap} · 계승 ${stash().heir.length}`,shop:`심연석 ${(META.stone||0).toLocaleString()}`};
- $('tMenu').innerHTML=TITLE_ACTS.map(([a,n],i)=>`<button class="t-mi${i===tSel?' on':''}${(a==='cont'&&!SV)||(a==='start'&&emp<0)?' dis':''}" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`).join('');
+ const mi=([a,n],i)=>{const cls=`t-mi${i===tSel?' on':''}${(a==='cont'&&!SV)||(a==='start'&&emp<0)?' dis':''}`;if(i<2)return`<button class="${cls} pri" data-i="${i}"><b>${n}</b><small>${esc(sub[a])}</small></button>`;const u=GI('menu',a);return`<button class="${cls} sec" data-i="${i}"><i>${u?`<img src="${u}" alt="">`:''}</i><b>${n}</b><small>${esc(sub[a])}</small></button>`;};
+ $('tMenu').innerHTML=`<div class="t-pri">${TITLE_ACTS.slice(0,2).map((x,i)=>mi(x,i)).join('')}</div><div class="t-sec">${TITLE_ACTS.slice(2).map((x,i)=>mi(x,i+2)).join('')}</div>`;
  const B=META.best||{};$('tFoot').innerHTML=`최고 기록 ${['easy','normal','hard'].map(k=>`${BAL.diff[k].n} <b>${B[k]?'B'+B[k]:'—'}</b>`).join(' · ')} · 도전 ${META.runs||0}회 · v11`;
  $('tConfirm').classList.toggle('on',tConfirm);}
 function titleAct(i){const a=TITLE_ACTS[i][0];tSel=i;
@@ -284,7 +285,12 @@ function titleKey(k,ev){if(tConfirm){if(k==='enter'){ev.preventDefault();tConfir
  else if(k==='enter'||k===' '){ev.preventDefault();titleAct(tSel);}
  else if(k==='m'){SND.mute=!SND.mute;sndApply();titleToast(SND.mute?'소리 끔':'소리 켬');}
  else if(/^[1-6]$/.test(k))titleAct(+k-1);}
-function titleFx(){const c=$('tFx'),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);const ps=[];let lt=performance.now();
+/* 메인 장면: 열쇠 그림 → 테마 그림들을 천천히 넘김(수많은 운명). 두 장을 번갈아 겹쳐 흐림 없이 바꾼다 */
+let tScT=0,tScI=0;function titleScene(){clearInterval(tScT);const L=[{s:AS('assets/ui/title_key.webp'),c:''}];THEMES.forEach((t,i)=>{const s=themeArt(i);if(s)L.push({s,c:`${t.name} — ${(CT.THEME_LORE||[])[i]||''}`});});
+ tScI=0;const a=$('tBgA'),b=$('tBgB'),cap=$('tCap');a.src=L[0].s;a.classList.add('on');b.classList.remove('on');cap.textContent='';cap.classList.remove('on');
+ tScT=setInterval(()=>{if(!titleOn()){clearInterval(tScT);return;}tScI=(tScI+1)%L.length;const f=L[tScI],[cur,nx]=a.classList.contains('on')?[a,b]:[b,a];
+  nx.onload=()=>{nx.classList.remove('on');void nx.offsetWidth;nx.classList.add('on');cur.classList.remove('on');cap.classList.remove('on');setTimeout(()=>{cap.textContent=f.c;if(f.c)cap.classList.add('on');},700);};nx.src=f.s;},(BAL.view||{}).titleMs||8000);}
+function titleFx(){titleScene();const c=$('tFx'),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);const ps=[];let lt=performance.now();
  const fit=()=>{c.width=Math.round(c.clientWidth*dpr);c.height=Math.round(c.clientHeight*dpr);};fit();
  const loop=now=>{if(!titleOn())return;tRAF=requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-lt)/1000));lt=now;if(c.width!==Math.round(c.clientWidth*dpr))fit();
   const W=c.width,H=c.height,col=getComputedStyle($('title')).getPropertyValue('--c1').trim()||'#ff6a3a';

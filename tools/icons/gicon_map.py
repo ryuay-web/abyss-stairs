@@ -38,5 +38,10 @@ def apply(put):
     # 무기 (UI용 그림)
     put('weap', 11, ['sword', 'dagger', 'spear', 'bow', 'staff', None, 'gauntlet', 'scythe'])
     put('weap', 12, [None, None, None, None, 'shield', None, None, None])
+    # 메인 화면 메뉴
+    put('menu', 3, ['slots', None, None, None, None, None, None, None, None, None, None, None])
+    put('menu', 8, [None, 'codex', 'shop', None, None, None, None, None, None, None, None, None])
+    put('menu', 9, [None, None, None, None, None, None, 'help', None, None, None, None, None])
+    put('menu', 4, [None, None, None, None, None, None, None, 'stash', None, None, None, None])
     # 히든 계열 문장 (원형 메달)
     put('emblem', 7, ['plague', 'judge', 'magma', 'tempest'])
