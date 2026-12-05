@@ -130,12 +130,14 @@ function ambBoss(dt,e,lv,W,H){const B=AMS.boss,kind=e.kind,ph2=!!e.ph2||e.hp<e.m
 const VOID={key:'',rock:null,stairs:null,fog:null,mask:null,rim:null,mk:'',tmp:null,tmp2:null,motes:[],cand:[]};
 const voidMode=()=>(BAL.view||{}).voidFx||'plain';
 function voidBuild(){const th=theme(),st=faStyle(),key=tIdx()+'|'+K;if(VOID.key===key)return;VOID.key=key;
- const N=256,c=mkC(N,N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,A=h2r(th.waM),B=h2r(th.wa),Hh=h2r(th.waH),moss=h2r(st.moss),s=tIdx()*97+13,o=[0,0,0,0,0];
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=vor(x,y,14,s,o),e=v[1]-v[0],hh=v[2];let col=lerp3(A,B,hh,[0,0,0]);
-  const n=vnoise(x,y,5,s+3);let k=(.62+n*.3)*.62;if(e<1.6)k*=.28;else if(e<2.8)k*=.6;else if(v[4]-y>8&&e>4&&(x+y)%2===0&&fhash(x>>2,y>>2,s)<.1)col=lerp3(col,Hh,.4,col);
-  col=[col[0]*k,col[1]*k,col[2]*k];if(fhash(x>>1,y>>1,s+9)<.03&&e>3)col=lerp3(col,moss,.55,col);
+ /* 둘레 암반: 512도트(도트 하나 = K/2) — 스프라이트 64도트와 같은 세밀도. 큰 돌 배치는 이전과 같은 크기, 틈은 가늘게 + 돌 표면 결 */
+ const N=512,Z=2,c=mkC(N,N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,A=h2r(th.waM),B=h2r(th.wa),Hh=h2r(th.waH),moss=h2r(st.moss),s=tIdx()*97+13,o=[0,0,0,0,0];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=vor(x,y,14*Z,s,o),e=(v[1]-v[0])/Z,hh=v[2];let col=lerp3(A,B,hh,[0,0,0]);
+  const n=vnoise(x,y,5*Z,s+3),f=vnoise(x,y,2.2,s+5)-.5;let k=(.62+n*.3+f*.12)*.62;if(e<.9)k*=.22;else if(e<1.6)k*=.45;else if(e<2.6)k*=.72;else if(v[4]-y>8*Z&&e>4&&fhash(x>>2,y>>2,s)<.12)col=lerp3(col,Hh,.3+.15*((x+y)&1),col);
+  /* 위쪽 모서리 밝은 면·아래쪽 그늘(돌의 부피) */const ny=(y-v[4])/(14*Z);k*=1-ny*.18;
+  col=[col[0]*k,col[1]*k,col[2]*k];if(fhash(x>>2,y>>2,s+9)<.03&&e>3)col=lerp3(col,moss,.5,col);if(fhash(x,y,s+11)<.012)col=lerp3(col,[0,0,0],.5,col);
   const i=(y*N+x)*4;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255;}
- g.putImageData(im,0,0);const r=mkC(N*K,N*K),rg=r.getContext('2d');rg.imageSmoothingEnabled=false;rg.drawImage(c,0,0,N*K,N*K);VOID.rock=r;
+ g.putImageData(im,0,0);const kz=Math.max(1,K/Z),r=mkC(N*kz,N*kz),rg=r.getContext('2d');rg.imageSmoothingEnabled=false;rg.drawImage(c,0,0,N*kz,N*kz);VOID.rock=r;
  /* 떠도는 계단 조각(먼 배경) + 그 위 순례자 촛불 위치 */
  const SW=520,SH=380,sc=mkC(SW,SH),sg=sc.getContext('2d');VOID.cand=[];
  for(let i=0;i<5;i++){const bx=20+fhash(i,1,s)*(SW-120),by=20+fhash(i,2,s)*(SH-80),steps=3+Math.floor(fhash(i,3,s)*3),w=14+Math.floor(fhash(i,4,s)*8),hg=4,dir=fhash(i,5,s)<.5?1:-1;

@@ -1,9 +1,14 @@
 /* 심연의 계단 — 층 바닥·벽 그림 (테마별 재질 · 벽 그림자 · 장식 · 보스방 문양)
- * 층을 만들 때 맵 전체를 한 장(FA.c, 맵 칸×32도트)으로 미리 그린다 → 그릴 때는 칸마다 잘라 쓰므로 매 프레임 비용은 이전과 같다.
+ * 층을 만들 때 맵 전체를 한 장(FA.c, 맵 칸×FS=64도트)으로 미리 그린다 → 그릴 때는 칸마다 잘라 쓰므로 매 프레임 비용은 이전과 같다.
+ * 무늬 배치는 32도트 좌표계(X,Y)로 계산하고 64도트로 찍는다: 줄눈·테두리는 1픽셀로 가늘어지고, 64도트 결(알갱이·미세 요철)을 더한다.
+ * 바닥에서 2칸 넘게 떨어진 벽 속은 계산하지 않고 윗면 색으로 채운다(생성 시간 절약). 움직임 층·장식은 32도트 좌표계 그대로.
  * 재질(테마 순서): 묘지 판석 · 늪 진흙 · 용암 현무암판(빛나는 틈) · 얼음판(금·반짝임) · 서고 마루+책장 벽 · 거미 굴 자갈 · 수몰 신전 타일(물막) · 뼈의 회랑 모자이크+납골 벽
- * 움직임 층(반 해상도, 테마에 필요한 것만): glow(용암 틈·균열) · wet(물막 반짝임) · glint(얼음 반짝임) · rune(보스방 문양). 투명도만 sin으로 바뀜(깜빡임 없음).
+ * 움직임 층(32도트 좌표, 테마에 필요한 것만): glow(용암 틈·균열) · wet(물막 반짝임) · glint(얼음 반짝임) · rune(보스방 문양). 투명도만 sin으로 바뀜(깜빡임 없음).
  * 보스방: 큰 판석 + 테두리 띠 + 원형 문양(바깥 고리·안쪽 고리·육각 선·룬 칸). 봉인되면 문양이 밝아지고 바깥 고리가 돈다.
  */
+const FS=64;
+/* 64도트 결(알갱이 + 미세 요철) 표: 칸마다 시작점을 달리해 반복이 보이지 않게 */
+const FA_NZ=(()=>{const a=new Float32Array(4096);for(let y=0;y<64;y++)for(let x=0;x<64;x++){let v=0;for(const[sc,w]of[[2.5,.1],[6,.05]]){const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,P=Math.round(64/sc),h=(i,j)=>{const q=((((i%P)+P)%P)*73856093^(((j%P)+P)%P)*19349663)>>>0;return((Math.imul(q^(q>>>13),1274126177)>>>0)%1000)/1000;};const ux=tx*tx*(3-2*tx),uy=ty*ty*(3-2*ty),aa=h(ix,iy),bb=h(ix+1,iy),cc=h(ix,iy+1),dd=h(ix+1,iy+1);v+=((aa+(bb-aa)*ux+(cc-aa)*uy+(aa-bb-cc+dd)*ux*uy)-.5)*w*2;}const q=((x*374761393+y*668265263)>>>0);v+=(((Math.imul(q^(q>>>13),1274126177)>>>0)%1000)/1000-.5)*.07;a[y*64+x]=v;}return a;})();
 const FA={c:null,glow:null,wet:null,glint:null,rune:null,boss:null,key:''};
 const FA_STYLE=[
  {fl:'flag',wall:'brick',moss:'#3e5a34',rune:'#b89cff',dec:'crypt'},
@@ -26,25 +31,26 @@ const lerp3=(a,b,t,o)=>{o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2
 function rowBounds(W,rows,minW,maxW,s){const B=[];for(let r=0;r<rows;r++){const a=[];let x=-Math.floor(fhash(r,0,s)*maxW);while(x<W+maxW){a.push(x);x+=minW+Math.floor(fhash(r,a.length,s+1)*(maxW-minW));}B.push(a);}return B;}
 function inRow(a,x){let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m]<=x)lo=m;else hi=m-1;}return lo;}
 
-function buildFloorArt(){if(typeof map==='undefined'||!map)return;const th=theme(),st=faStyle(),T2=TS,W=MW*T2,H=MH*T2,seed=(floor*7919+tIdx()*131)|0;
- const c=FA.c&&FA.c.width===W?FA.c:mkC(W,H),g=c.getContext('2d'),img=g.createImageData(W,H),D=img.data;
- const half=(on)=>{if(!on)return null;const cc=mkC(W>>1,H>>1);return{c:cc,g:cc.getContext('2d'),img:cc.getContext('2d').createImageData(W>>1,H>>1)};};
+function buildFloorArt(){if(typeof map==='undefined'||!map)return;const th=theme(),st=faStyle(),T2=TS,U=FS/TS,W=MW*FS,H=MH*FS,W32=MW*T2,H32=MH*T2,seed=(floor*7919+tIdx()*131)|0;
+ const c=FA.c&&FA.c.width===W&&FA.c.height===H?FA.c:mkC(W,H),g=c.getContext('2d'),TI=g.createImageData(FS,FS),D=TI.data,DC=mkC(W32,H32),dg=DC.getContext('2d'),DI=dg.createImageData(W32,H32),DD=DI.data;g.clearRect(0,0,W,H);
+ const half=(on)=>{if(!on)return null;const cc=mkC(W32,H32);return{c:cc,g:cc.getContext('2d'),img:cc.getContext('2d').createImageData(W32,H32)};};
  const GL=half(!!st.glow||st.wall==='basalt'),WT=half(!!st.wet),GT=half(!!st.glint),bossR=floor%5===0?rooms.find(r=>r.boss):null,RN=half(!!bossR);
  const P_=k=>h2r(th[k]),fl=P_('fl'),fl2=P_('fl2'),mo=P_('mo'),hi=P_('hi'),wa=P_('wa'),waH=P_('waH'),waM=P_('waM'),cap=P_('cap'),capH=P_('capH'),acc=h2r(th.acc||th.hi),moss=h2r(st.moss),rn=h2r(st.rune);
  const t3=[0,0,0],t4=[0,0,0],V=[0,0,0,0,0];
- const put=(x,y,r,gg,b)=>{const i=(y*W+x)*4;D[i]=r;D[i+1]=gg;D[i+2]=b;D[i+3]=255;};
- const addL=(L,x,y,col,a)=>{if(!L)return;const i=((y>>1)*(W>>1)+(x>>1))*4,d=L.img.data;d[i]=Math.max(d[i],col[0]);d[i+1]=Math.max(d[i+1],col[1]);d[i+2]=Math.max(d[i+2],col[2]);d[i+3]=Math.max(d[i+3],Math.round(255*a));};
+ const put=(x,y,r,gg,b)=>{const i=(y*FS+x)*4;D[i]=r;D[i+1]=gg;D[i+2]=b;D[i+3]=255;};
+ const addL=(L,x,y,col,a)=>{if(!L)return;const i=((y|0)*W32+(x|0))*4,d=L.img.data;d[i]=Math.max(d[i],col[0]);d[i+1]=Math.max(d[i+1],col[1]);d[i+2]=Math.max(d[i+2],col[2]);d[i+3]=Math.max(d[i+3],Math.round(255*a));};
  const isF=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&map[idx(x,y)]>=1;
- const B16=rowBounds(W,H/16+1,18,46,seed),B10=rowBounds(W,H/10+1,40,96,seed+5),B8=rowBounds(W,H/8+1,10,22,seed+9);
+ const near8=(tx,ty)=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(isF(tx+i,ty+j))return true;return false;};
+ const B16=rowBounds(W32,H32/16+1,18,46,seed),B10=rowBounds(W32,H32/10+1,40,96,seed+5),B8=rowBounds(W32,H32/8+1,10,22,seed+9);
  const glowC=st.glow?h2r(st.glow):[255,110,30];
  /* ---------- 바닥 ---------- */
  const floorPx=(X,Y,o)=>{let n=vnoise(X,Y,22,seed),n2=fhash(X,Y,seed);
   switch(st.fl){
    case'flag':{const r=Math.floor(Y/16),a=B16[r],k=inRow(a,X),lx=X-a[k],ly=Y-r*16,w=a[k+1]-a[k],hh=fhash(k,r,seed+2);lerp3(hh<.4?fl:hh<.8?fl2:hi,fl,hh<.8?0:.6,o);
     if(lx===0||ly===0)lerp3(o,mo,.75,o);else if(lx===1||ly===1)lerp3(o,hi,.35,o);else if(ly===15||lx===w-1)lerp3(o,mo,.35,o);
-    lerp3(o,n<.5?mo:hi,Math.abs(n-.5)*.35+(n2<.04?.25:0),o);const m=vnoise(X,Y,48,seed+4)+vnoise(X,Y,7,seed+5)*.25-.12;if(m>.7&&fhash(X>>1,Y>>1,seed+6)<(m-.7)*5)lerp3(o,moss,.32,o);break;}
+    lerp3(o,n<.5?mo:hi,Math.abs(n-.5)*.35+(n2<.04?.25:0),o);const m=vnoise(X,Y,48,seed+4)+vnoise(X,Y,7,seed+5)*.25-.12;if(m>.7&&fhash(X*U|0,Y*U|0,seed+6)<(m-.7)*5)lerp3(o,moss,.32,o);break;}
    case'mud':{lerp3(fl,fl2,vnoise(X,Y,30,seed),o);const b=vnoise(X,Y,16,seed+3);if(b>.66)lerp3(o,mo,(b-.66)*1.2,o);else if(b<.3)lerp3(o,hi,(.3-b)*.8,o);
-    if(n2<.012)lerp3(o,hi,.6,o);const w=vnoise(X,Y,56,seed+8);if(w>.64){lerp3(o,[20,40,30],.45,o);if(fhash(X>>1,Y>>1,seed)<.18)addL(WT,X,Y,[180,240,200],.55);}break;}
+    if(n2<.012)lerp3(o,hi,.6,o);const w=vnoise(X,Y,56,seed+8);if(w>.64){lerp3(o,[20,40,30],.45,o);if(fhash(X*U|0,Y*U|0,seed)<.18)addL(WT,X,Y,[180,240,200],.55);}break;}
    case'basalt':{vor(X,Y,24,seed,V);const e=V[1]-V[0],hot=vnoise(X,Y,70,seed+5);if(e<1.4){lerp3(mo,[8,3,2],.7,o);if(hot>.5){lerp3(o,[120,40,10],(hot-.5)*1.2,o);addL(GL,X,Y,glowC,Math.min(1,(hot-.5)*2.4)*(1-e/1.4*.5));}}
     else{lerp3(lerp3(V[2]<.5?fl:fl2,mo,.45,t4),hi,Math.max(0,(1-V[0]/24))*.22,o);lerp3(o,mo,Math.abs(n-.5)*.4,o);if(n2<.025)lerp3(o,hi,.25,o);if(hot>.62&&e<4)lerp3(o,[90,30,8],(hot-.62)*(1-e/4)*1.4,o);}break;}
    case'ice':{vor(X,Y,46,seed,V);const e=V[1]-V[0];const sh=((X-V[3])+(Y-V[4]))/46;lerp3(V[2]<.5?fl:fl2,hi,Math.max(0,.35-sh*.35),o);
@@ -54,7 +60,7 @@ function buildFloorArt(){if(typeof map==='undefined'||!map)return;const th=theme
     const gr=Math.sin((X+hh*90)*.21+vnoise(X,Y,7,seed)*4)*.5+.5;lerp3(o,mo,gr*.22,o);if(ly===0||lx===0)lerp3(o,mo,.8,o);else if(ly===9)lerp3(o,mo,.3,o);if((lx===3||lx===w-4)&&(ly===3||ly===6))lerp3(o,[200,180,120],.5,o);break;}
    case'cobble':{vor(X,Y,17,seed,V);const e=V[1]-V[0];if(e<2.2)lerp3(mo,[0,0,0],.3,o);else{lerp3(V[2]<.5?fl:fl2,hi,Math.max(0,(1-V[0]/14))*.45,o);lerp3(o,mo,(n2<.05?.3:0)+Math.abs(n-.5)*.3,o);}break;}
    case'tile':{const lx=X&15,ly=Y&15,ck=((X>>4)+(Y>>4))&1;lerp3(ck?fl:fl2,hi,fhash(X>>4,Y>>4,seed)*.18,o);if(lx===0||ly===0)lerp3(o,mo,.7,o);else if(lx===1||ly===1)lerp3(o,hi,.25,o);
-    const al=vnoise(X,Y,26,seed+3);if(al>.62)lerp3(o,moss,(al-.62)*2.2,o);const w=vnoise(X,Y,60,seed+6);if(w>.55){lerp3(o,acc,.12,o);if(fhash(X>>1,Y>>1,seed+1)<.035)addL(WT,X,Y,[170,255,240],.45);}break;}
+    const al=vnoise(X,Y,26,seed+3);if(al>.62)lerp3(o,moss,(al-.62)*2.2,o);const w=vnoise(X,Y,60,seed+6);if(w>.55){lerp3(o,acc,.12,o);if(fhash(X*U|0,Y*U|0,seed+1)<.035)addL(WT,X,Y,[170,255,240],.45);}break;}
    case'mosaic':{const lx=X&7,ly=Y&7,bx=(X>>3)&7,by=(Y>>3)&7,ring=bx===0||by===0;const hh=fhash(X>>3,Y>>3,seed);lerp3(fl,ring?moss:acc,ring?.35+hh*.15:.08+hh*.18,o);
     if(lx===0||ly===0)lerp3(o,mo,.55,o);else if(lx===1||ly===1)lerp3(o,[255,255,255],.05,o);if(!ring&&hh<.05)lerp3(o,mo,.5,o);break;}}
   return o;};
@@ -77,21 +83,25 @@ function buildFloorArt(){if(typeof map==='undefined'||!map)return;const th=theme
   if(ly<2)lerp3(o,waH,.55,o);if(ly>25)lerp3(o,[0,0,0],(ly-25)/7*.55,o);return o;};
  /* ---------- 벽 윗면 ---------- */
  const capPx=(X,Y,o)=>{const n=vnoise(X,Y,10,seed+40);lerp3(cap,capH,n*.55,o);if(fhash(X,Y,seed+41)<.03)lerp3(o,[0,0,0],.4,o);return o;};
- /* ---------- 한 장 그리기 ---------- */
- const o=[0,0,0];
- for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){const k=idx(tx,ty),fT=map[k]>=1,face=!fT&&isF(tx,ty+1);
+ /* ---------- 칸 하나 그리기(처음 보일 때·남는 시간에) ---------- */
+ const o=[0,0,0],done=new Uint8Array(MW*MH);
+ const genTile=(tx,ty)=>{if(tx<0||ty<0||tx>=MW||ty>=MH)return;const k=idx(tx,ty);if(done[k])return;done[k]=1;const fT=map[k]>=1,face=!fT&&isF(tx,ty+1),inB=fT&&bossR&&tx>=bossR.x&&tx<bossR.x+bossR.w&&ty>=bossR.y&&ty<bossR.y+bossR.h;
   const wN=!isF(tx,ty-1),wS=!isF(tx,ty+1),wW=!isF(tx-1,ty),wE=!isF(tx+1,ty),wNW=!isF(tx-1,ty-1),wNE=!isF(tx+1,ty-1);
   const rimN=!fT&&!face&&isF(tx,ty-1),rimW=!fT&&isF(tx-1,ty),rimE=!fT&&isF(tx+1,ty);
-  for(let y=0;y<T2;y++)for(let x=0;x<T2;x++){const X=tx*T2+x,Y=ty*T2+y;
-   if(fT){floorPx(X,Y,o);let sh=0;if(wN)sh=Math.max(sh,y<12?(12-y)/12*.6:0);if(wW)sh=Math.max(sh,x<6?(6-x)/6*.38:0);if(wE)sh=Math.max(sh,x>25?(x-25)/6*.38:0);if(wS)sh=Math.max(sh,y>28?(y-28)/3*.2:0);
+  if(!fT&&!near8(tx,ty)){for(let i=0;i<FS*FS*4;i+=4){D[i]=cap[0];D[i+1]=cap[1];D[i+2]=cap[2];D[i+3]=255;}g.putImageData(TI,tx*FS,ty*FS);return;}
+  const nzx=(fhash(tx,ty,seed+5)*64)|0,nzy=(fhash(tx,ty,seed+6)*64)|0;
+  for(let fy=0;fy<FS;fy++)for(let fx=0;fx<FS;fx++){const x=fx/U,y=fy/U,X=tx*T2+x,Y=ty*T2+y;
+   if(inB)bossPx(X,Y,o);
+   else if(fT){floorPx(X,Y,o);let sh=0;if(wN)sh=Math.max(sh,y<12?(12-y)/12*.6:0);if(wW)sh=Math.max(sh,x<6?(6-x)/6*.38:0);if(wE)sh=Math.max(sh,x>25?(x-25)/6*.38:0);if(wS)sh=Math.max(sh,y>28?(y-28)/3*.2:0);
      if(!wN&&wNW&&x<6&&y<8)sh=Math.max(sh,(1-Math.hypot(x,y)/8)*.4);if(!wN&&wNE&&x>25&&y<8)sh=Math.max(sh,(1-Math.hypot(31-x,y)/8)*.4);
      if(sh>0)lerp3(o,[0,0,0],sh,o);}
    else if(face)facePx(X,Y,o);
    else{capPx(X,Y,o);if(rimN&&y>28)lerp3(o,waH,.45,o);if(rimW&&x<2)lerp3(o,waH,.3,o);if(rimE&&x>29)lerp3(o,waH,.3,o);}
-   put(X,Y,o[0]|0,o[1]|0,o[2]|0);}}
+   {const gr=(FA_NZ[(((fy+nzy)&63)<<6)|((fx+nzx)&63)])*(fT?1:.7)+1;put(fx,fy,o[0]*gr|0,o[1]*gr|0,o[2]*gr|0);}}
+  g.putImageData(TI,tx*FS,ty*FS);for(const L of[GL,WT,GT,RN])if(L)L.g.putImageData(L.img,0,0,tx*T2,ty*T2,T2,T2);};
  /* ---------- 장식 (테마) ---------- */
  const R=seeded(seed+99),floors=[];for(let k=0;k<MW*MH;k++)if(map[k]>=1)floors.push(k);
- const blend=(X,Y,col,a)=>{if(X<0||Y<0||X>=W||Y>=H)return;const i=(Y*W+X)*4;D[i]+=(col[0]-D[i])*a;D[i+1]+=(col[1]-D[i+1])*a;D[i+2]+=(col[2]-D[i+2])*a;};
+ const blend=(X,Y,col,a)=>{X=Math.floor(X);Y=Math.floor(Y);if(X<0||Y<0||X>=W32||Y>=H32||a<=0)return;const i=(Y*W32+X)*4,A0=DD[i+3]/255,A=A0+a*(1-A0);for(let q=0;q<3;q++)DD[i+q]=(col[q]*a+DD[i+q]*A0*(1-a))/A;DD[i+3]=A*255;};
  const dec=(n,fn)=>{for(let i=0;i<n&&floors.length;i++){const k=floors[Math.floor(R()*floors.length)],tx=k%MW,ty=(k/MW)|0;if(bossR&&tx>=bossR.x&&tx<bossR.x+bossR.w&&ty>=bossR.y&&ty<bossR.y+bossR.h)continue;fn(tx*T2+4+Math.floor(R()*20),ty*T2+4+Math.floor(R()*20),tx,ty);}};
  const nearWall=(tx,ty)=>!isF(tx,ty-1)||!isF(tx-1,ty)||!isF(tx+1,ty);
  const crack=(X,Y)=>{let x=X,y=Y;for(let i=0;i<14;i++){blend(x,y,mo,.7);x+=R()<.5?1:0;y+=R()<.6?1:-1*(R()<.3?1:0);}};
@@ -108,12 +118,12 @@ function buildFloorArt(){if(typeof map==='undefined'||!map)return;const th=theme
   case'drowned':dec(14,(X,Y)=>{blob(X,Y,9,[20,60,70],.45);for(let i=0;i<10;i++){const a=R()*6.28,r=R()*8;addL(WT,Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r*.6),[190,255,245],.7);}});dec(10,(X,Y)=>{for(let i=0;i<6;i++)blend(X+Math.round(Math.sin(i)*2),Y-i,[50,150,110],.8);});break;
   case'bone':dec(20,(X,Y)=>bone(X,Y,[225,210,190]));dec(12,(X,Y)=>blob(X,Y,4+Math.floor(R()*4),[90,10,10],.55));dec(5,(X,Y)=>{blob(X,Y,3,[230,220,200],.95);blend(X-1,Y,[20,5,5],.9);blend(X+1,Y,[20,5,5],.9);blend(X,Y+2,[20,5,5],.7);});break;}
  /* ---------- 보스방 ---------- */
- FA.boss=null;
+ FA.boss=null;let bossPx=null;
  if(bossR){const r=bossR,x0=r.x*T2,y0=r.y*T2,x1=(r.x+r.w)*T2,y1=(r.y+r.h)*T2,cx=(x0+x1)/2,cy=(y0+y1)/2,R0=Math.min(x1-x0,y1-y0)/2-14;
   const dark=lerp3(fl,[0,0,0],.35,[0,0,0]),pol=lerp3(hi,fl,.5,[0,0,0]),trim=lerp3(acc,[220,180,90],.5,[0,0,0]);
   const hexP=[];for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3;hexP.push([cx+Math.cos(a)*(R0-16),cy+Math.sin(a)*(R0-16)]);}
   const segD=(x,y,a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*vx+(y-a[1])*vy)/(vx*vx+vy*vy)));return Math.hypot(x-a[0]-vx*t,y-a[1]-vy*t);};
-  for(let Y=y0;Y<y1;Y++)for(let X=x0;X<x1;X++){if(!isF(Math.floor(X/T2),Math.floor(Y/T2)))continue;const i=(Y*W+X)*4;const lx=(X-x0)%64,ly=(Y-y0)%64;
+  bossPx=(X,Y,o)=>{const lx=(X-x0)%64,ly=(Y-y0)%64;
    const hh=fhash(Math.floor((X-x0)/64),Math.floor((Y-y0)/64),seed+50);lerp3(dark,pol,.25+hh*.3+vnoise(X,Y,30,seed)*.15,o);if(lx===0||ly===0)lerp3(o,[0,0,0],.6,o);else if(lx===1||ly===1)lerp3(o,hi,.2,o);
    const eb=Math.min(X-x0,x1-1-X,Y-y0,y1-1-Y);if(eb<5){lerp3(o,eb===0||eb===4?[0,0,0]:trim,eb===0||eb===4?.5:.7,o);}
    const d=Math.hypot(X-cx,Y-cy);let carve=0;
@@ -122,15 +132,17 @@ function buildFloorArt(){if(typeof map==='undefined'||!map)return;const th=theme
    if(!carve&&d<R0-16)for(let j=0;j<6;j++){if(segD(X,Y,hexP[j],hexP[(j+2)%6])<1.1){carve=.7;break;}}
    if(!carve&&d<9)carve=d>6?.9:0;
    if(carve){lerp3(o,[0,0,0],.55*carve,o);addL(RN,X,Y,rn,carve);}
-   D[i]=o[0];D[i+1]=o[1];D[i+2]=o[2];}
+   return o;};
   FA.boss={cx:cx/T2,cy:cy/T2,r:R0/T2,col:st.rune};}
- g.putImageData(img,0,0);
- for(const L of[GL,WT,GT,RN])if(L)L.g.putImageData(L.img,0,0);
+ dg.putImageData(DI,0,0);
+ /* 생성 순서: 주인공에서 가까운 칸부터(남는 시간에 FA.idle로 채움) */
+ const q=[];for(let k=0;k<MW*MH;k++)q.push(k);const px0=P?P.x:MW/2,py0=P?P.y:MH/2;q.sort((a,b)=>(Math.abs(a%MW-px0)+Math.abs((a/MW|0)-py0))-(Math.abs(b%MW-px0)+Math.abs((b/MW|0)-py0)));
+ FA.gen=genTile;FA.q=q;FA.qi=0;FA.dec=DC;
  FA.c=c;FA.glow=GL&&GL.c;FA.wet=WT&&WT.c;FA.glint=GT&&GT.c;FA.rune=RN&&RN.c;FA.key=floor+':'+tIdx();FA.st=st;}
 
 /* 매 프레임: 움직이는 층 (화면에 보이는 부분만 한 번에) */
 function drawFloorMotion(camX,camY,x0,y0,x1,y1){if(!FA.c)return;const sx=x0*TS,sy=y0*TS,sw=(x1-x0+1)*TS,sh=(y1-y0+1)*TS,dx=Math.round(x0*TILE-camX),dy=Math.round(y0*TILE-camY),dw=(x1-x0+1)*TILE,dh=(y1-y0+1)*TILE,lv=UI.amb==='off'?.5:1;
- const lay=(L,a,ox=0)=>{if(!L||a<=0)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(L,sx/2,sy/2,sw/2,sh/2,dx+ox,dy,dw,dh);};
+ const lay=(L,a,ox=0)=>{if(!L||a<=0)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(L,sx,sy,sw,sh,dx+ox,dy,dw,dh);};
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='lighter';
  lay(FA.glow,(.55+.3*Math.sin(T*1.7))*lv);
  if(FA.wet){lay(FA.wet,(.22+.14*Math.sin(T*1.3))*lv);lay(FA.wet,(.18+.14*Math.sin(T*1.3+2.1))*lv,Math.round(K));}
@@ -138,3 +150,5 @@ function drawFloorMotion(camX,camY,x0,y0,x1,y1){if(!FA.c)return;const sx=x0*TS,s
  if(FA.rune&&FA.boss){const be=enemies.find(e=>e.boss&&!e.dead),sealed=bossState==='sealed'&&be;const a=sealed?.6+.3*Math.sin(T*3):be?.22+.1*Math.sin(T*1.2):.12;lay(FA.rune,a);
   drawBossSigil(FA.boss,camX,camY,be,sealed?'fight':be?'wait':'done');}
  ctx.restore();}
+/* 남는 시간에 아직 안 그린 칸을 채움(ms 예산) */
+FA.idle=ms=>{if(!FA.gen||!FA.q||FA.qi>=FA.q.length)return;const t=performance.now();while(FA.qi<FA.q.length&&performance.now()-t<ms){const k=FA.q[FA.qi++];FA.gen(k%MW,(k/MW)|0);}};

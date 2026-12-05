@@ -148,10 +148,10 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
  const x0=Math.max(0,Math.floor(camX/TILE)),y0=Math.max(0,Math.floor(camY/TILE)),x1=Math.min(MW-1,Math.ceil((camX+W)/TILE)),y1=Math.min(MH-1,Math.ceil((camY+H)/TILE));
  const sp=(x,y)=>[Math.round(x*TILE-camX),Math.round(y*TILE-camY)];
  const lights=[{x:P.dx+.5,y:P.dy+.5,r:8.2,a:1}];
- if(!FA.key)buildFloorArt();const FAc=FA.c;
+ if(!FA.key)buildFloorArt();const FAc=FA.c;if(FA.idle)FA.idle(2);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=idx(x,y);if(!seen[k])continue;const[px,py]=sp(x,y);let t;
   if(map[k])t=(y>0&&map[k-MW]===0)?6:Math.floor(noise[k]*4);else t=(y+1<MH&&map[k+MW]>=1)?4:5;
-  if(FAc)ctx.drawImage(FAc,x*TS,y*TS,TS,TS,px,py,TILE,TILE);else ctx.drawImage(tl,t*TS,0,TS,TS,px,py,TILE,TILE);
+  if(FAc){FA.gen(x,y);ctx.drawImage(FAc,x*FS,y*FS,FS,FS,px,py,TILE,TILE);if(FA.dec)ctx.drawImage(FA.dec,x*TS,y*TS,TS,TS,px,py,TILE,TILE);}else ctx.drawImage(tl,t*TS,0,TS,TS,px,py,TILE,TILE);
   if(map[k]===2){drawDoor(px,py,bossState==='sealed');if(vis[k]||seen[k])lights.push({x:x+.5,y:y+.5,r:1.6,a:.65,col:bossState==='sealed'?'#ff4a5a':'#f7d98e'});}
   const h=map[k]&&haz.get(k);if(h){drawHaz(h,px,py,x,y);if(vis[k]&&(h.type==='lava'||h.type==='fire')&&(x+y)%2===0)lights.push({x:x+.5,y:y+.5,r:1.4,a:.55,col:'#ff7a2a'});}}
  drawFloorMotion(camX,camY,x0,y0,x1,y1);ctx.fillStyle='#05040a';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(!seen[idx(x,y)]){const[px,py]=sp(x,y);ctx.fillRect(px,py,TILE,TILE);}
