@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 CLOSE="()=>{const G=window.__abyss;let g=0;while(G.modalOpen&&g++<12){const mk=G.MK;if(mk.num&&mk.num.length)mk.num[0]();else if(mk.esc)mk.esc();else if(mk.enter)mk.enter();}}"
-CHECK = r"""()=>{const G=window.__abyss,P=G.P,out={};
+CHECK = r"""()=>{CT.DMG_VAR=0;const G=window.__abyss,P=G.P,out={};
  // 1) 보스 처치 → 선택 창
  P.relics=[];G.setFloor(5);const b=G.enemies.find(e=>e.boss);pending.length=0;modalOpen=false;for(let i=0;i<4&&!b.dead;i++){b.hp=1;hitEnemy(b,99999,{pierce:true,silent:true});}/* 해골 왕은 한 번 되살아남 */
  const hasPend=pending.some(p=>p&&p.t==='relic');pending.length=0;showRelicPick();const n=document.querySelectorAll('.rpick').length;MK.num[0]();

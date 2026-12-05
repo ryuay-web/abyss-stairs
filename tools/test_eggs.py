@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 
-CHECK = r"""()=>{const G=window.__abyss,P=G.P,out={},st=()=>S();
+CHECK = r"""()=>{BAL.eggFail.base=0;BAL.eggFail.step=0;CT.DMG_VAR=0;/* 상호작용 실패 확률은 따로 검사 */const G=window.__abyss,P=G.P,out={},st=()=>S();
  const take=(o)=>{items.push(Object.assign({x:P.x,y:P.y},o));pickup();const left=items.some(i=>i.x===P.x&&i.y===P.y&&(i.kind==='egg'||i.kind==='memo'));pending.length=0;return left;};
  const spr=['candle','tomb','coin','well','statue','cloak','npcG','npcM','npcC'].filter(k=>!SPR[k]);
  out.sprites={missing:spr,ok:!spr.length};

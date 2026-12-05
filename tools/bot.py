@@ -71,6 +71,6 @@ async def main():
             res[strat]=rs
             fl=[r['floor'] for r in rs]
             print(strat,'floors',fl,'median',statistics.median(fl))
-            for r in rs:print('  ',r['floor'],r['out'],r['turn'],r['job'],r['res'],r['errs'] or '')
+            for r in rs:print('  ',r['floor'],'lv',r['lv'],r['out'],r['turn'],r['job'],r['res'],r['errs'] or '')
         await b.close()
 if __name__=='__main__':asyncio.run(main())

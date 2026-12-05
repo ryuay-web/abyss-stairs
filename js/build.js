@@ -16,7 +16,7 @@ const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META));}cat
 function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
 const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
-function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()*curseStone()*(P.stashTax?BAL.stash.tax:1)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;{const k=why||'floor';(P.stoneBy=P.stoneBy||{})[k]=(P.stoneBy[k]||0)+g;}saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
+function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:1+BAL.shared.stone*u('c_stone'))*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()*curseStone()*(P.stashTax?BAL.stash.tax:1)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;{const k=why||'floor';(P.stoneBy=P.stoneBy||{})[k]=(P.stoneBy[k]||0)+g;}saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
 function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0',GI('perk',id));log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */
@@ -86,8 +86,8 @@ const bestOf=d=>(META.best||{})[d]||0,bestAll=()=>Math.max(0,...Object.values(ME
 const DIFF=()=>BAL.diff[(P&&P.diff)||'normal']||BAL.diff.normal;
 const u=k=>P?(P.ups[k]||0):0;
 const aff=k=>P&&P.weapon?P.weapon.aff.filter(a=>a.id===k).reduce((s,a)=>s+a.v,0):0;
-function S(){const s=curseStat(hidStat(S0()));return P.relics&&P.relics.length?relicStat(s):s;}
-function S0(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+P.lvAtk+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
+function S(){const s=curseStat(hidStat(sharedStat(S0())));return P.relics&&P.relics.length?relicStat(s):s;}
+function S0(){const w=P.weapon,wt=WT[w.type],wa=Math.round(w.atk*(1+.25*u('mastery')));const B=BAL.player;return{atk:B.atk+3*u('atk')+Math.floor(P.lvAtk)+P.rage+wa+aff('atk')+2*rt('steel')+(P.permAtk||0),def:B.def+(P.permDef||0)+2*u('def')+2*u('titan')+P.lvDef+u('tremor')+rt('ward'),maxHp:B.hp+(P.permHp||0)+15*u('vit')+30*u('titan')+P.lvHp+aff('hp')+8*u('tremor')+8*rt('light')+(P.jobHp||0),maxMp:B.mp+10*u('mind')+6*rt('arcane')+(P.permMp||0),crit:B.crit+(P.permCrit||0)+.07*u('crit')+(wt.crit||0)+aff('crit')/100+.03*rt('shadow'),critM:B.critMul+.1*rt('shadow')+(hasM('shadow')?.7:0),leech:.04*u('leech')+aff('leech')/100+(w.spec==='vamp'?.06:0)+.01*rt('blood')+(hj('bloodknight')?.04:0),evade:(P.eye||0)>0?.75:Math.min(BAL.cap.evade,(P.permEvd||0)+.05*u('evade')+.03*rt('wind')+((P.cycl||0)>0?.25:0))};}
 const tIdx=()=>P?bandOf(floor).th:0;
 const theme=()=>THEMES[tIdx()];
 const tiles=()=>TILES[tIdx()];
@@ -99,7 +99,7 @@ const trapAt=(x,y)=>traps.find(t=>t.x===x&&t.y===y);
 const cheb=(a,b,c,d)=>Math.max(Math.abs(a-c),Math.abs(b-d));
 const near=(x,y,r,excl)=>enemies.filter(e=>!e.dead&&e!==excl&&cheb(e.x,e.y,x,y)<=r);
 const hasTr=(e,t)=>e.tr&&e.tr.includes(t);
-function rarWeights(){const L=u('luck');return[Math.max(18,62-floor*1.6-L*7),26+floor*.8+L*3,10+floor*.6+L*2.5,2+floor*.25+L*1.4];}
+function rarWeights(){const L=luckN();return[Math.max(18,62-floor*1.6-L*7),26+floor*.8+L*3,10+floor*.6+L*2.5,2+floor*.25+L*1.4];}
 const regenCap=()=>Math.round(S().maxHp*(BAL.cap.regenBase+BAL.cap.regenPerCard*u('regen'))*(hasLaw('dryspring')?BAL.law.dryspring:1));
 const mpCap=()=>Math.round(S().maxMp*BAL.cap.mpNatural*(hasLaw('dryspring')?BAL.law.dryspring:1));
 const inCombat=()=>enemies.some(e=>!e.dead&&e.alert&&!e.dormant&&vis[idx(e.x,e.y)]);

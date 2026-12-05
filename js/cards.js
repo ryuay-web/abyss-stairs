@@ -15,11 +15,13 @@ let lastSt=null;const stFlash={};
 /* ================= 카드 ================= */
 const LOCKED_CARDS=new Set(CT.SHOP_CARDS?CT.SHOP_CARDS.map(x=>x.id):[]);
 const cardAvail=id=>!LOCKED_CARDS.has(id)||!!(META.shop&&META.shop['card_'+id]);
-function pool(onlySkills){const out=[];for(const id in CARDS){const c=CARDS[id],cur=P.ups[id]||0;if(cur>=c.max)continue;if(c.req&&!c.req())continue;if(c.skill&&!c.combo&&!cur&&P.skills.length>=SLOTS)continue;if(c.hs&&!(P.hid&&P.hid[c.hs]))continue;if(!cardAvail(id))continue;if(!cardLockOK(id))continue;
-  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(ss.some(x=>schKind(x)==='el'))w*=BAL.rider.elemW;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;if(P.guides&&floor<=BAL.shop.guideTo&&ss.some(x=>P.guides.includes(x)))w*=BAL.shop.guideW;}out.push({id,w,r:c.r});}return out;}
+function pool(onlySkills){const out=[];for(const id in CARDS){const c=CARDS[id],cur=P.ups[id]||0;if(cur>=c.max)continue;if(c.req&&!c.req())continue;if(c.skill&&!c.combo&&!cur&&P.skills.length>=SLOTS)continue;if(c.hs&&!(P.hid&&P.hid[c.hs]))continue;if(!cardAvail(id))continue;if(!cardLockOK(id))continue;if(c.ess)continue;
+  if(onlySkills&&(!c.skill||c.combo||cur||c.r>1))continue;let w=c.c==='synergy'?1.8:c.c==='combo'?3:c.sh?BAL.shared.w:1;if(c.skill&&cur)w*=1.25;{const ss=CARD_SCH[id]||[];const best=ss.length?Math.max(...ss.map(rc)):0;if(best>0)w*=1.2+.12*Math.min(best,10);if(c.hs)w*=1.6;if(ss.some(x=>schKind(x)==='el'))w*=BAL.rider.elemW;if(P.bless&&ss.some(x=>P.bless.includes(x)))w*=1.3;if(P.guides&&floor<=BAL.shop.guideTo&&ss.some(x=>P.guides.includes(x)))w*=BAL.shop.guideW;}out.push({id,w,r:c.r});}return out;}
 function roll(n,onlySkills,lucky){const p=pool(onlySkills),res=[];const rw=onlySkills?[3,2,0,0]:rarWeights().map((w,i)=>lucky&&i>=1?w*(1+.6*lucky):w);
  while(res.length<n&&p.length){const tier=wpick(rw);let cand=p.filter(x=>x.r===tier);for(let d=1;!cand.length&&d<4;d++){cand=p.filter(x=>x.r===tier-d);if(!cand.length)cand=p.filter(x=>x.r===tier+d);}
-  const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}return res;}
+  const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}
+ /* 고를 카드가 모자라면 정수 카드로 채움 (시작 선택 제외) */
+ if(!onlySkills)for(const e of ESS_IDS){if(res.length>=n)break;res.push(e);}return res;}
 function schTags(id){const ss=CARD_SCH[id]||[];if(!ss.length)return'';return`<div class="schs">${ss.map(sc=>{const n=rc(sc),up=tierOf(n+1)>tierOf(n);return`<span class="sch${up?' up':''}" style="--c:${SCH[sc].c}">${emb(sc,"schi")}${esc(SCH[sc].n)} ${n}→${n+1}${up?` · 공명 ${CT.TIER_NAME[tierOf(n+1)]}`:''}</span>`;}).join('')}</div>`;}
 function bindPicks(fn){const bs=[...$('mbox').querySelectorAll('.pick')];bs.forEach(b=>b.onclick=()=>{if(isMobile()&&bs.length>1){if(!b.classList.contains('ex')){bs.forEach(o=>o.classList.remove('ex'));b.classList.add('ex');b._t=performance.now();b.scrollIntoView({block:'nearest',behavior:'smooth'});return;}if(performance.now()-(b._t||0)<280)return;}fn(b.dataset.id);});if(isMobile()&&bs.length>1)$('mbox').querySelector('.cards').classList.add('cmp');}
 function cardMob(id,c,cur){const lv=c.skill?(cur?`Lv ${cur} → <b>${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>');
@@ -41,6 +43,7 @@ function openNext(){if(modalOpen||dead||!pending.length)return;
  else if(p.t==='wpick'){showWpick();}
  else if(p.t==='note'){showNote(p);}
  else if(p.t==='relic'){showRelicPick();}
+ else if(p.t==='branch'){if(P.ups[p.id]>=p.lv&&P.skills.includes(p.id)&&!brOf(p.id,p.lv))showBranch(p);else openNext();}
  else if(p.t==='stash'){showStashPick();}
  else if(p.t==='weapon'){if(items.includes(p.it)&&p.it.x===P.x&&p.it.y===P.y)showWeapon(p.it);else openNext();}}
 /* 이스터에그 쪽지·흔적: 읽고 닫는 작은 창 */
@@ -82,8 +85,8 @@ function takeCard(id){const c=CARDS[id];if(c.skill&&!P.skills.includes(id)&&P.sk
 function showReplace(id){openModal(`<h2>스킬 칸이 가득 찼습니다</h2><p class="sub"><b>${esc(SK[id].n)}</b>을(를) 배우려면 교체할 스킬을 고르세요. 교체한 스킬은 레벨이 사라집니다.</p><div class="rlist">${P.skills.map((s,i)=>`<button class="pick r${SK[s].r}" data-s="${s}"><kbd>${i+1}</kbd><div class="top">${glyph(s)}<span class="rar">${RAR[SK[s].r].n}</span></div><div class="nm">${esc(SK[s].n)}</div><div class="lv">Lv ${P.ups[s]}</div></button>`).join('')}</div><div class="mrow"><button class="btn" id="cancelR">배우지 않기 (Esc)</button></div>`,
   {num:P.skills.map(s=>()=>doReplace(s,id)),esc:()=>closeModal()});
  $('mbox').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>doReplace(b.dataset.s,id));$('cancelR').onclick=MK.esc;}
-function doReplace(old,id){P.skills.splice(P.skills.indexOf(old),1);delete P.ups[old];recalcRes();delete P.cds[old];if(P.lastSkill===old)P.lastSkill=null;log(`${SK[old].n}을(를) 잊었다`,'dim');applyCard(id);}
-function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;lockOn(id);
+function doReplace(old,id){P.skills.splice(P.skills.indexOf(old),1);delete P.ups[old];if(P.br)delete P.br[old];recalcRes();delete P.cds[old];if(P.lastSkill===old)P.lastSkill=null;log(`${SK[old].n}을(를) 잊었다`,'dim');applyCard(id);}
+function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;lockOn(id);sharedTake(id);brCheck(id);
  if(c.skill&&!P.skills.includes(id))P.skills.push(id);
  if(id==='vit')P.hp+=15;if(id==='titan')P.hp+=30;if(id==='mind')P.mp+=10;if(id==='tremor')P.hp+=8;checkJobs();
  log(`${c.n} ${c.skill?'Lv '+P.ups[id]:'×'+P.ups[id]}`,c.r>=2?'gold':'good');sfx(c.r>=1?'r'+c.r:'card');

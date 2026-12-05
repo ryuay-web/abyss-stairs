@@ -70,7 +70,7 @@ const WRAR=[{n:'일반',c:'#9a96a6'},{n:'고급',c:'#5fd068'},{n:'희귀',c:'#4f
 const AFX={burn:{n:'화염',d:v=>`공격 시 화상 +${v}`},poison:{n:'맹독',d:v=>`공격 시 독 +${v}`},chill:{n:'서리',d:v=>`공격 시 냉기 +${v}`},bleed:{n:'톱니',d:v=>`공격 시 출혈 +${v}`},shock:{n:'뇌전',d:v=>`공격 시 감전 +${v}`},leech:{n:'흡혈',d:v=>`흡혈 +${v}% (근접·사격)`},crit:{n:'예리함',d:v=>`치명타 +${v}%`},atk:{n:'강철',d:v=>`공격력 +${v}`},mana:{n:'마나',d:v=>`처치 시 MP +${v}`},hp:{n:'생명',d:v=>`최대 HP +${v}`}};
 const LEG={scythe:['수확자의 대낫','vamp'],flail:['종지기의 사슬','nova'],gauntlet:['거인의 주먹','frenzy'],shield:['맹세의 방패','nova'],crossbow:['저격자의 석궁','thunder'],sling:['별똥 투석구','frenzy'],chakram:['달무리 차크람','thunder'],musket:['용의 숨결','nova'],sword:['여명의 검','nova'],axe:['피의 도끼','vamp'],dagger:['그림자 송곳니','frenzy'],spear:['폭풍 창','thunder'],hammer:['지진의 망치','nova'],bow:['천둥의 활','thunder'],staff:['별무리 지팡이','frenzy']};
 const SPEC={nova:'처치 시 빛의 파동 (주변에 공격력 60%)',thunder:'공격 시 25% 확률 낙뢰 (공격력 80% + 감전 3)',vamp:'흡혈 +6%, 처치 시 HP +4',frenzy:'처치 시 모든 스킬 재사용 대기 -1'};
-const CATN={stat:'강화',effect:'상태이상',synergy:'시너지',skill:'스킬',combo:'연계 스킬'};
+const CATN={stat:'강화',effect:'상태이상',synergy:'시너지',skill:'스킬',combo:'연계 스킬',essence:'정수'};
 const has=k=>(P.ups[k]||0)>0;
 const CARDS={
  atk:{n:'날카로운 칼날',g:'검',c:'stat',r:0,max:10,d:n=>`공격력 +3\n합계 +${3*n}`},

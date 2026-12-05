@@ -73,7 +73,8 @@ function explodeAt(x,y,dmg,src){ring(x,y,1.6,'#ff8a3a');burst(x,y,'#ffa040',22,5
  if(cheb(P.x,P.y,x,y)<=1){hurtPlayer(dmg,null,src+' 폭발');}
  for(const t of near(x,y,1))if(!(t.x===x&&t.y===y))hitEnemy(t,dmg*.6,{pierce:true,silent:true});}
 function gainXP(x){const kh=KILLH;KILLH=0;try{return gainXP0(x);}finally{KILLH=kh;}}
-function gainXP0(x){x=Math.round(x*curseXp()*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=LV.xpBase+P.lv*LV.xpPerLv;P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
+const xpNeed=l=>{const LV=BAL.level;return Math.round(LV.xpBase+LV.xpPerLv*l+(LV.xpSq||0)*l*l);};
+function gainXP0(x){x=Math.round(x*curseXp()*(META.perks.secret?1.1:1)*(1+.05*((META.shop||{}).xp||0)));P.xp+=x;while(P.xp>=P.xpNext){P.xp-=P.xpNext;P.lv++;const LV=BAL.level;P.xpNext=xpNeed(P.lv);P.lvHp+=LV.hp;P.lvAtk+=LV.atk;if(P.lv%LV.defEvery===0)P.lvDef+=1;healP(Math.round(S().maxHp*LV.heal),false);addFx({type:'lvup',x:P.x,y:P.y,life:1.1,delay:0});pending.push('level');sfx('level');banner(`LEVEL ${P.lv}`,'강화 카드를 고르세요','#c4b0ff');log(`레벨 ${P.lv} 달성`,'gold');}}
 function healP(n,show=true){if(KILLH&&hasLaw('nokillheal'))return 0;n=Math.round(n*(1+.1*rt('light'))*lawHeal()*curseHeal());const before=P.hp;P.hp=Math.min(S().maxHp,P.hp+n);if(show&&P.hp>before)ft(P.x,P.y,'+'+(P.hp-before),'#7be36a');return P.hp-before;}
 function hurtPlayer(d,src,cause){
  lastDodge=false;if(dead)return 0;if(!src)d*=dmgRoll();/* 함정·폭발·지형·반사도 범위 안에서 흔들림(적 공격은 enemyDmg에서) */
@@ -118,7 +119,7 @@ function tickHazards(){
  for(const[k,h]of haz){if(h.life<1e8){h.life--;if(h.life<=0){haz.delete(k);continue;}}}
  const hp=haz.get(idx(P.x,P.y));if(hp&&(hp.type==='gas'||hp.type==='fire'))hazHit(hp);
  for(const e of enemies){if(e.dead||e.fly)continue;const h=haz.get(idx(e.x,e.y));if(h&&h.type==='gas')addSt(e,'poison',2);}
- const det=.3+.1*u('luck');for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=1&&Math.random()<det){t.hidden=false;ft(t.x,t.y,'함정!','#ffd23a');log(`${TRAPS[t.type].n}을 발견했다`,'good');sfx('found');}}
+ const det=.3+.1*u('luck')+BAL.shared.trap*u('c_trap');for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=1&&Math.random()<det){t.hidden=false;ft(t.x,t.y,'함정!','#ffd23a');log(`${TRAPS[t.type].n}을 발견했다`,'good');sfx('found');}}
 function search(){let n=0;for(const t of traps)if(t.hidden&&cheb(t.x,t.y,P.x,P.y)<=2&&Math.random()<.8+.05*u('luck')){t.hidden=false;n++;ft(t.x,t.y,'함정!','#ffd23a');}if(n){log(`주변을 살펴 함정 ${n}개를 찾았다`,'good');sfx('found');}}
 
 /* ================= 플레이어 행동 ================= */
@@ -135,7 +136,7 @@ const wSlotOf=w=>wCls(w.type)==='ranged'?'wR':'wM';
 function setActive(k){if(!P[k])return;P.wAct=k;P.weapon=P[k];}
 /* 장착: 같은 분류 칸에 넣고 원래 무기를 돌려줌. 들고 있던 칸이면 바로 손에 듦 */
 function equipWeapon(w,activate){const k=wSlotOf(w),old=P[k]||null;P[k]=w;if(activate||!P.wAct||P.wAct===k||!P[P.wAct])setActive(k);P.hp=Math.min(P.hp,S().maxHp);return old;}
-const swapReady=()=>turn-(P.swapAt??-99)>=BAL.swap.rearm;
+const swapReady=()=>turn-(P.swapAt??-99)>=Math.max(1,BAL.swap.rearm-u('c_hand'));
 /* 바꾸기: 적이 보이면 1걸음, 아니면 무료. 준비된 상태(rearm 걸음 지남)면 다음 유효 공격에 무기별 효과 */
 function swapWeapon(){if(dead||modalOpen||!P)return;const k=P.wAct==='wR'?'wM':'wR';if(!P[k]){log(k==='wR'?'원거리 칸이 비어 있다 — 활·석궁 같은 무기를 찾아보자':'근접 칸이 비어 있다','dim');sfx('deny');return;}
  const fight=visFoes().length>0;if(fight&&!canAct())return;const ready=swapReady();setActive(k);P.swapAt=turn;P.swapBuff=ready?P.weapon.type:null;

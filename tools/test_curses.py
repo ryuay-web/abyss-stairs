@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 URL = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 CLOSE="()=>{const G=window.__abyss;let g=0;while(G.modalOpen&&g++<12){const mk=G.MK;if(mk.num&&mk.num.length)mk.num[0]();else if(mk.esc)mk.esc();else if(mk.enter)mk.enter();}}"
-CHECK = r"""()=>{const G=window.__abyss,P=G.P,out={};G.setFloor(8);P.lvHp=500;P.hp=545;
+CHECK = r"""()=>{BAL.eggFail.base=0;BAL.eggFail.step=0;CT.DMG_VAR=0;/* 상호작용 실패 확률은 따로 검사 */const G=window.__abyss,P=G.P,out={};G.setFloor(8);P.lvHp=500;P.hp=545;
  const mk=(c,type='sword')=>{const w=makeWeapon(type,1);curseApply(w,c);return w;};
  // 1) 정체 숨김 → 장착 시 공개, 등급 +1
  const w0=makeWeapon('sword',1),w1=mk('hunger');out.hide={hidLines:wLines(w1)[0].includes('정체'),tier:w1.r===w0.r+1,ok:wLines(w1)[0].includes('정체')&&w1.r===2};

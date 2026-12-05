@@ -10,7 +10,7 @@ function makeWeapon(type,r,starter){const wt=WT[type],T=BAL.wtier;r=Math.max(0,M
  else if(starter)w.name='낡은 '+wt.n;else w.name=(w.aff[0]?AFX[w.aff[0].id].n+'의 ':pick(['평범한 ','튼튼한 ','손때 묻은 ']))+wt.n;
  return w;}
 /* 무기 등급 추첨: 층 구간 표 + 행운 카드 보정. 신화는 allowMyth일 때만 */
-function wTierRoll(bonus=0,allowMyth=false){const D=BAL.wdrop,band=D.bands[Math.min(D.bands.length-1,Math.floor((floor-1)/5))].slice(),L=u('luck');
+function wTierRoll(bonus=0,allowMyth=false){const D=BAL.wdrop,band=D.bands[Math.min(D.bands.length-1,Math.floor((floor-1)/5))].slice(),L=luckN();
  for(let i=0;i<L;i++){band[0]=Math.max(5,band[0]-D.luckShift);band[2]+=D.luckShift*.6;band[3]+=D.luckShift*.4;}
  return Math.min(allowMyth?5:4,wpick(band)+bonus);}
 function randWeapon(bonus=0,allowMyth=false){const ks=Object.keys(WT),rg=ks.filter(k=>wCls(k)==='ranged'),ml=ks.filter(k=>wCls(k)==='melee');
@@ -124,7 +124,7 @@ function makeEnemy(type,x,y,elite=false,bd=null){const d=bd||EN[type],f=floor-1,
  if(hasTr(e,'armored'))e.def=Math.round(e.def*1.5)+1;
  return e;}
 function bfs(){dist.fill(9999);const q=new Int32Array(MW*MH);let h=0,t=0;const s=idx(P.x,P.y);dist[s]=0;q[t++]=s;while(h<t){const k=q[h++],x=k%MW,y=(k/MW)|0,d=dist[k]+1;for(const[ox,oy]of DIR4){const nx=x+ox,ny=y+oy;if(!walk(nx,ny))continue;const nk=idx(nx,ny);if(dist[nk]>d){dist[nk]=d;q[t++]=nk;}}}}
-function computeFOV(){vis.fill(0);const R=8-lawFov(),px=P.x+.5,py=P.y+.5;for(let a=0;a<360;a+=.7){const rad=a*PI/180,cx=Math.cos(rad)*.3,cy=Math.sin(rad)*.3;let x=px,y=py;for(let i=0;i<40;i++){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=MW||ty>=MH)break;const k=idx(tx,ty);vis[k]=1;seen[k]=1;if(map[k]!==1)break;x+=cx;y+=cy;if((x-px)**2+(y-py)**2>R*R)break;}}
+function computeFOV(){vis.fill(0);const R=8-lawFov()+u('c_eye'),px=P.x+.5,py=P.y+.5;for(let a=0;a<360;a+=.7){const rad=a*PI/180,cx=Math.cos(rad)*.3,cy=Math.sin(rad)*.3;let x=px,y=py;for(let i=0;i<40;i++){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=MW||ty>=MH)break;const k=idx(tx,ty);vis[k]=1;seen[k]=1;if(map[k]!==1)break;x+=cx;y+=cy;if((x-px)**2+(y-py)**2>R*R)break;}}
  for(const e of enemies)if(!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]){const k=e.boss?'B:'+e.spr:e.type;if(!seenFoes.has(k)){seenFoes.add(k);metaFind('mon_'+k);}}}
 function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx+dy,x=x0,y=y0;for(let i=0;i<80;i++){if(x===x1&&y===y1)return true;const e2=2*err;if(e2>=dy){err+=dy;x+=sx;}if(e2<=dx){err+=dx;y+=sy;}if(x===x1&&y===y1)return true;if(map[idx(x,y)]!==1)return false;}return false;}
 

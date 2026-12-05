@@ -8,7 +8,7 @@ const BAND_TY={base:{n:'기본',c:'#c4b4ff'},hard:{n:'강화',c:'#ff8a5a'},odd:{
 function bandAt(i){if(!P)return{th:0,ty:'base',bk:'king'};P.bands=P.bands||[];const B=BAL.band;
  while(P.bands.length<=i){const k=P.bands.length,recent=P.bands.slice(-B.noRepeat).map(b=>b.th);
   let pool=THEMES.map((t,j)=>j).filter(j=>!recent.includes(j));if(!pool.length)pool=THEMES.map((t,j)=>j);
-  const th=pick(pool),bk=THEMES[th].boss,ty=k===0?'base':['base','hard','odd'][wpick(B.typeW)];
+  const th=k===0?0:pick(pool),bk=THEMES[th].boss,/* 첫 구간은 입문용 지하 묘지 고정 */ty=k===0?'base':['base','hard','odd'][wpick(B.typeW)];
   P.bands.push({th,ty,bk,evo:k>=4||P.bands.some(b=>b.bk===bk)});}
  return P.bands[i];}
 const bandIdx=f=>Math.floor((f-1)/5);

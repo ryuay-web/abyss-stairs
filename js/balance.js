@@ -7,7 +7,8 @@ window.ABYSS_BAL = {
   /* 플레이어 기본 능력치 */
   player: { atk: 6, def: 1, hp: 45, mp: 24, crit: 0.05, critMul: 1.8 },
   /* 레벨: 필요 경험치 = base + perLv × 레벨, 레벨업마다 HP·공격, n레벨마다 방어, 레벨업 회복 비율 */
-  level: { xpBase: 10, xpPerLv: 9, hp: 4, atk: 1, defEvery: 3, heal: 0.25 },
+  /* v12: 필요 경험치 = xpBase + xpPerLv×레벨 + xpSq×레벨² (목표 B10 Lv15~18, B60 Lv50, B120 Lv75~85). 레벨이 느려진 만큼 레벨당 HP·공격 상향 */
+  level: { xpBase: 20, xpPerLv: 12, xpSq: 0.5, hp: 6, atk: 1.5, defEvery: 2, heal: 0.25 },
   /* 절대 규칙 · 상한 (CLAUDE.md '지켜야 할 게임 규칙') */
   cap: {
     shield: 0.60,       // 보호막 상한: 최대 HP 비율. 어떤 효과로도 넘지 않는다
@@ -66,6 +67,10 @@ window.ABYSS_BAL = {
     ffMul: 0.6, batDrain: 0.3, webPoison: 2, gasLife: 3, wallLife: 4
   },
   /* 이스터에그: 낡은 쪽지(층당 확률, B1은 확정), 작은 제단(B2~), 이전 도전의 흔적(그 층에서 쓰러진 기록이 있을 때) */
+  /* v12 A단계: 공용 카드(계열 없음, 등장 가중 w) · 정수 카드(풀이 바닥났을 때만) · 스킬 분기(Lv3·Lv5 두 갈래) */
+  shared: { w: 0.6, atk: 3, def: 2, hp: 0.06, mp: 8, evade: 0.03, aid: 0.05, fortune: 0.6, trap: 0.35, stone: 0.10 },
+  essence: { atk: 1, hp: 3, stone: 5 },
+  branch: { focusDmg: 0.30, focusCd: 1, hasteCd: 2, hasteDmg: 0.10, thrift: 0.35, aegis: 0.08 },
   /* 상호작용 물건(제단·작은 축복·무덤·샘·특수 NPC)이 가끔 듣지 않을 확률: base + step × ((층-1)/per 내림), 최대 max. 계단·문·상자·물약·무기·쪽지는 제외 */
   eggFail: { base: 0.01, step: 0.01, per: 10, max: 0.06 },
   egg: { noteRate: 0.35, shrineRate: 0.06, shrineFrom: 2,
