@@ -110,6 +110,13 @@ window.ABYSS_BAL = {
   shop: { blessRefund: 100, guideW: 1.5, guideTo: 5 },
   /* 피해 유형: 흡혈·치명·원소 부여가 어느 유형에서 일어나는지 */
   /* 화면 배율(연출용): 보스방 줌아웃 배율, 보스 그림 크기 배율 */
+  /* 벽 너머 목격(연출 전용, 전투·보상 영향 없음). 층마다 기회 ops개를 chance 확률로 예약, 층당 최대 max회 */
+  beyond: { ops: 2, chance: .4, max: 2, at: [6, 46], gap: 30, rim: 3, rimMob: 1, fade: .35, sil: .92, haze: 1, rimA: .28, glow: .9, newMul: 1.25, prefMul: 1.6,
+    cat: { main: 16, normal: 40, mystery: 20, anomaly: 24 }, byBand: false,
+    band: { base: { main: 12, normal: 52, mystery: 14, anomaly: 22 }, hard: { main: 24, normal: 40, mystery: 12, anomaly: 24 }, odd: { main: 12, normal: 28, mystery: 34, anomaly: 26 } },
+    pos: [{ normal: 1.5 }, { normal: 1.3, anomaly: 1.3 }, { mystery: 1.6 }, { main: 1.8 }, { main: 1.4, anomaly: 1.4 }],
+    anomalyShare: { theme: 6, common: 3, commonNoTheme: 4 }, unlock: 9,
+    col: ['#ffb46a', '#c6ff8a', '#ff8a3a', '#a8dcff', '#ffd38a', '#d8e0b0', '#8af0e0', '#ff9a7a'] },
   view: { bossZoom: 1.2, bossScale: 1.3, mobNormal: 1.33, cutMs: 3200, titleMs: 8000, voidFx: 'mix', mobBox: 0 }, // mobNormal: 모바일 일반방 확대(정예방은 기본 배율, 보스방은 기본÷bossZoom)
   dtype: {
     leech: ['melee', 'shot'],

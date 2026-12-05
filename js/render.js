@@ -9,7 +9,8 @@ const titleEmbers=[];
 const HUDL={oy:0,boy:0,bossY:34,mmY:8,mmW:0,mmH:0};
 function hudLayout(){const sr=stage.getBoundingClientRect(),hs=$('hSt'),hc=$('hCard');if(!hs||!hc||sr.height<2)return;const mob=sr.width<620;
  const top=Math.max(hs.getBoundingClientRect().bottom,hc.getBoundingClientRect().bottom)-sr.top;HUDL.mmY=Math.max(8,hc.getBoundingClientRect().top-sr.top);
- HUDL.bossY=mob?Math.round(top+22):78;stage.style.setProperty('--hudB',Math.round(top)+'px');stage.style.setProperty('--bossY',HUDL.bossY+'px');const bot=mob?Math.min(sr.height*.36,250):130;HUDL.oy=mob?Math.round((top-bot)/2):0;HUDL.boy=mob?Math.round((HUDL.bossY+40-top)/2):24;}
+ HUDL.bossY=mob?Math.round(top+22):78;stage.style.setProperty('--hudB',Math.round(top)+'px');stage.style.setProperty('--bossY',HUDL.bossY+'px');const bot=mob?Math.min(sr.height*.36,250):130;HUDL.oy=mob?Math.round((top-bot)/2):0;HUDL.boy=mob?Math.round((HUDL.bossY+40-top)/2):24;
+ const sd=$('side'),sdl=!mob&&sd&&sd.offsetParent?sd.getBoundingClientRect().left-sr.left:sr.width;HUDL.safe=[0,Math.round(top+8),Math.round(Math.min(sr.width,sdl)),Math.round(sr.height-bot)];}
 /* ===== 방 종류별 배율 · 보이는 영역 =====
  * 도트 한 칸 = 정수 장치 픽셀(S)이어야 깜빡임·굵기 차이가 없다 → TILE=32·S(K=2S). 배율은 S를 바꿔 정한다.
  * 일반: S0, 보이는 영역 = 모바일 가운데 3:4 · PC 4:3. 정예(깨어 있는 정예가 시야에): S0≥4면 한 단계 줌아웃, 아니면 영역만 넓힘.
