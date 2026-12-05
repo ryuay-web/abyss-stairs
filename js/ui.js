@@ -117,7 +117,7 @@ function bgm(k){bgmWant=k;if(!gestured)return;if(!k||!bgmVol()){bgmStop(.6);retu
   const s=a.createBufferSource(),g=a.createGain(),L=BGM_LEN[k]/44100,ex=buf.duration-L,ls=ex>.01?Math.min(ex,1105/44100):0;
   s.buffer=buf;s.loop=true;s.loopStart=ls;s.loopEnd=Math.min(buf.duration,ls+L);
   const t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.6);s.connect(g).connect(bgmBus(a));s.start(t,ls);bgmCur={k,s,g};});}
-function bgmPick(){const k=menuMode?'crypt':!P?null:bossState==='sealed'?'boss':THEME_BGM[theme().base];if(k!==bgmWant)bgm(k);}
+function bgmPick(){const k=menuMode?(TCOV.silent&&titleOn()?null:'crypt'):!P?null:bossState==='sealed'?'boss':THEME_BGM[theme().base];if(k!==bgmWant)bgm(k);}
 function sndApply(){if(AC){if(SG)SG.gain.value=SND.sfx*SND.sfx;if(bgmG)bgmG.gain.setTargetAtTime(bgmVol(),AC.currentTime,.06);}
  if(bgmCur&&bgmCur.el)bgmCur.el.volume=bgmVol();if(!bgmVol())bgmStop(.4);else if(!bgmCur)bgm(bgmWant);
  $('sndBtn').classList.toggle('mute',!!SND.mute);saveSnd();}
@@ -253,7 +253,7 @@ function showTitle(){menuMode=true;stopTravel();hideTip();$('modal').classList.r
  $('tBoss').src=(window.BOSSIMG||{})[k]||'';const t=$('title');t.style.setProperty('--c1',m.c1);t.style.setProperty('--c2',m.c2);
  {const S=slotsLoad();SLOT=S.last||0;tSV=loadSave(SLOT);}tSel=tSV?0:1;renderTitle();
  if(META.v1Run&&META.v1Run.f&&!META.v1Run.shown){META.v1Run.shown=true;saveMeta();setTimeout(()=>titleToast(`이전 버전의 B${META.v1Run.f} 도전은 새 규칙과 맞지 않아 종료했습니다 — 심연석 +${META.v1Run.stone}`),400);}t.classList.add('on');titleFx();}
-function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF);modalOpen=false;}
+function hideTitle(){$('title').classList.remove('on');cancelAnimationFrame(tRAF);covStop();modalOpen=false;}
 function renderTitle(){if(META.refundMsg){const m=META.refundMsg;delete META.refundMsg;saveMeta();setTimeout(()=>titleToast(m),400);}const SV=tSV,np=(CT.PERKS||[]).length,pk=(CT.PERKS||[]).filter(p=>META.perks[p.id]).length,jobs=Object.keys(META.found||{}).filter(k=>k.startsWith('job_')||k.startsWith('hj_')).length;
  const used=slotsLoad().slots.filter((x,i)=>slotRun(i)).length,emp=firstEmptySlot(),ld=META.lastDiff||'normal';
  const sub={cont:SV?`슬롯 ${SLOT+1} · ${BAL.diff[SV.diff||'normal'].n} · B${SV.floor}${SV.job?' · '+SV.job:''} · ${SV.turn}걸음`:'저장된 도전 없음',start:emp>=0?`빈 슬롯 ${emp+1} · ${BAL.diff[ld].n}`:'빈 슬롯 없음 — 도전 슬롯에서 정리',slots:`${used}/${BAL.slots} 사용 중 · 난이도 선택`,codex:`특전 ${pk}/${np} · 직업 ${jobs}종 발견`,help:'조작 · 규칙 · 계열 공명',stash:`전설·신화 ${stash().vault.length}/${stash().cap} · 계승 ${stash().heir.length}`,shop:`심연석 ${(META.stone||0).toLocaleString()}`};
@@ -291,19 +291,8 @@ function titleKey(k,ev){if(tConfirm){if(k==='enter'){ev.preventDefault();tConfir
  else if(k==='m'){SND.mute=!SND.mute;sndApply();titleToast(SND.mute?'소리 끔':'소리 켬');}
  else if(/^[1-6]$/.test(k))titleAct(+k-1);}
 /* 메인 장면: 열쇠 그림 → 테마 그림들을 천천히 넘김(수많은 운명). 두 장을 번갈아 겹쳐 흐림 없이 바꾼다 */
-let tScT=0,tScI=0;function titleScene(){clearInterval(tScT);const L=[{s:AS('assets/ui/title_key.webp'),c:''}];THEMES.forEach((t,i)=>{const s=themeArt(i);if(s)L.push({s,c:`${t.name} — ${(CT.THEME_LORE||[])[i]||''}`});});
- tScI=0;const a=$('tBgA'),b=$('tBgB'),cap=$('tCap');a.src=L[0].s;a.classList.add('on');b.classList.remove('on');cap.textContent='';cap.classList.remove('on');
- tScT=setInterval(()=>{if(!titleOn()){clearInterval(tScT);return;}tScI=(tScI+1)%L.length;const f=L[tScI],[cur,nx]=a.classList.contains('on')?[a,b]:[b,a];
-  nx.onload=()=>{nx.classList.remove('on');void nx.offsetWidth;nx.classList.add('on');cur.classList.remove('on');cap.classList.remove('on');setTimeout(()=>{cap.textContent=f.c;if(f.c)cap.classList.add('on');},700);};nx.src=f.s;},(BAL.view||{}).titleMs||8000);}
-function titleFx(){titleScene();const c=$('tFx'),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);const ps=[];let lt=performance.now();
- const fit=()=>{c.width=Math.round(c.clientWidth*dpr);c.height=Math.round(c.clientHeight*dpr);};fit();
- const loop=now=>{if(!titleOn())return;tRAF=requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(now-lt)/1000));lt=now;if(c.width!==Math.round(c.clientWidth*dpr))fit();
-  const W=c.width,H=c.height,col=getComputedStyle($('title')).getPropertyValue('--c1').trim()||'#ff6a3a';
-  if(ps.length<70&&Math.random()<.6)ps.push({x:Math.random()*W,y:H+10,vx:(Math.random()-.5)*20*dpr,vy:-(30+Math.random()*60)*dpr,l:0,m:3+Math.random()*4,s:(1+Math.random()*2)*dpr});
-  g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
-  for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.l+=dt;p.x+=p.vx*dt+Math.sin(p.l*2+i)*.3*dpr;p.y+=p.vy*dt;if(p.l>p.m||p.y<-10){ps.splice(i,1);continue;}const a=Math.min(1,p.l*2)*(1-p.l/p.m);g.globalAlpha=a*.9;g.fillStyle=col;g.fillRect(Math.round(p.x),Math.round(p.y),Math.ceil(p.s),Math.ceil(p.s));}
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';};
- cancelAnimationFrame(tRAF);tRAF=requestAnimationFrame(loop);}
+/* 메인 화면 배경: 랜덤 표지(js/cover.js) */
+function titleFx(){covStart();}
 function showHelp(back){if(modalOpen)return;const close=()=>{closeModal();if(back)setTimeout(back,160);};openModal(`<h2>설명집</h2>${isMobile()?helpMobile():HELP_HTML()}<div class="mrow">${back?'':'<button class="btn" id="mainH">메인 화면</button>'}<button class="btn" id="cxH">도감 · 특전 (C)</button><button class="btn pri" id="okB">닫기 (Esc)</button></div>`,{enter:close,esc:close},{back:1});$('okB').onclick=close;$('cxH').onclick=()=>{closeModal();setTimeout(()=>showCodex(back||null),160);};if(!back)$('mainH').onclick=()=>{saveGame();closeModal();setTimeout(showTitle,160);};}
 function showDeath(){if(!dead||!P)return;const ids=Object.keys(P.ups);
  openModal(`${themeArt()?`<div class="thArt dead" style="--lt:${theme().lt}"><img src="${themeArt()}" alt=""><span>${esc(theme().name)} — ${esc((CT.THEME_LORE||[])[tIdx()]||'')}</span></div>`:''}<h2>B${floor}에서 쓰러졌습니다</h2><p class="sub">${deathCause?esc(deathCause)+'에게 당했습니다. ':''}${DIFF().n} 최고 기록 B${bestOf(P.diff||'normal')}</p><div class="gstat"><div><b>B${floor}</b><small>도달 층</small></div><div><b>${P.lv}</b><small>레벨</small></div><div><b>${P.kills}</b><small>처치</small></div><div><b>${turn}</b><small>걸음</small></div></div>${P.stoneRun?`<div class="stoneget"><i></i>심연석 <b>+${P.stoneRun}</b><small>보유 ${META.stone}</small></div>`:''}<div class="hsec">직업 · 공명</div><div class="blist"><span class="bchip r2"><span>${esc(jobName())}</span></span>${SCHK.filter(k=>rc(k)>0).sort((a,b)=>rc(b)-rc(a)).map(k=>`<span class="sch" style="--c:${SCH[k].c}">${emb(k,"schi")}${esc(SCH[k].n)} ${rt(k)?CT.TIER_NAME[rt(k)]+'단계 · ':''}${rc(k)}장</span>`).join('')}</div>${(P.newPerks||[]).length?`<div class="hsec">이번 도전에서 달성한 특전</div><div class="legend">${P.newPerks.map(id=>{const p=CT.PERKS.find(x=>x.id===id);return p?`<div><b>${esc(p.n)}</b>&nbsp;다음 도전부터 ${esc(p.d)}</div>`:'';}).join('')}</div>`:''}<div class="hsec">무기 · 빌드</div><div class="blist"><span class="bchip r${P.weapon.r}"><span>${esc(P.weapon.name)}</span></span>${ids.map(id=>`<span class="bchip r${CARDS[id].r}">${glyph(id)}<span>${esc(CARDS[id].n)}</span><b>${CARDS[id].skill?'Lv'+P.ups[id]:'×'+P.ups[id]}</b></span>`).join('')}</div><div class="mrow"><button class="btn" id="mainD">메인 화면</button><button class="btn" id="codexD">도감</button><button class="btn pri" id="againB">다시 도전 (Enter)</button></div>`,{enter:()=>startRun(P.diff)});
@@ -311,7 +300,7 @@ function showDeath(){if(!dead||!P)return;const ids=Object.keys(P.ups);
 /* 층 법칙 설명 창 */
 function showLaws(){if(modalOpen||!P)return;const done=()=>closeModal(),bt=bandOf(floor);
  openModal(`${themeArt()?`<div class="thArt" style="--lt:${theme().lt}"><img src="${themeArt()}" alt=""><span>${esc((CT.THEME_LORE||[])[tIdx()]||'')}</span></div>`:''}<h2>B${floor} 층 법칙</h2><p class="sub">${esc(theme().name)} · ${BAND_TY[bt.ty].n} 구간 — 다음 층에서 다시 정해집니다.</p><div class="lawl">${(P.laws||[]).map(id=>`<div class="lawi"><i>${gImg('law',id,esc((CT.LAWS[id]||{}).g||'法'))}</i><div><b>${esc(lawN(id))}${lawUndone(id)?' — 유물로 무효':''}</b><small>${esc(lawD(id))}</small></div></div>`).join('')||'<p class="sub">이 층에는 법칙이 없다.</p>'}</div><div class="mrow"><button class="btn pri" id="lOk">닫기 (Enter)</button></div>`,{esc:done,enter:done});$('lOk').onclick=done;}
-function startRun(diff){menuMode=false;$('cv').classList.remove('dead');hideTitle();clearSlot(SLOT);stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
+function startRun(diff){covNewSession();menuMode=false;$('cv').classList.remove('dead');hideTitle();clearSlot(SLOT);stopTravel();curOpen=null;$('modal').classList.remove('on');modalOpen=false;MK={};floor=1;turn=0;dead=false;pending=[];LOG.length=0;fx=[];parts=[];fts=[];projs=[];banners=[];
  P={el:null,at:null,x:0,y:0,dx:0,dy:0,face:1,fdir:[1,0],hp:45,mp:24,lv:1,xp:0,xpNext:19,lvHp:0,lvAtk:0,lvDef:0,shield:0,rage:0,pst:{burn:0,poison:0,bleed:0,chill:0,pT:0},pot:{hp:2,mp:1},skills:[],cds:{},ups:{},kills:0,acc:{hp:0,mp:0,leech:0},hurtT:0,hurtD:0,weapon:null,anim:null,combo:0,lastSkill:null,comboT:9,storm:0,stormLv:1,phoenixUsed:false,notified:{},regUsed:0,mpUsed:0,skip:0,skipImm:0,res:{},hid:{},prim:null,jobMax:0,jobHp:0,hjob:null,reacts:0,lastMove:-9,sbReady:false,cycl:0,turnKills:0};
  P.diff=BAL.diff[diff]?diff:(META.lastDiff||'normal');P.slot=SLOT;
  P.wM=null;P.wR=null;P.wAct='wM';P.swapAt=-99;P.swapBuff=null;P.reload=0;P.guardT=0;P.weapon=null;equipWeapon(makeWeapon('sword',META.perks.smith?1:0,true),true);

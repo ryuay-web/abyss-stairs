@@ -20,7 +20,7 @@ function saveGame(){if(!P||dead)return;try{
  /* 판은 자기 슬롯(P.slot)에만 저장 — 화면에서 다른 슬롯을 고르는 중에도 섞이지 않게 */const k=P.slot??SLOT,S=slotsLoad();S.slots[k]={diff:d.diff,run:d};S.last=k;slotsPut(S);}catch(e){}}
 function loadSave(i=SLOT){return slotRun(i);}
 function clearSave(){clearSlot(P&&P.slot!=null?P.slot:SLOT);}
-function resumeRun(){menuMode=false;$('cv').classList.remove('dead');hideTitle();const d=loadSave();if(!d){startRun(META.lastDiff);return;}
+function resumeRun(){covNewSession();menuMode=false;$('cv').classList.remove('dead');hideTitle();const d=loadSave();if(!d){startRun(META.lastDiff);return;}
  stopTravel();$('cv').classList.remove('dead');$('modal').classList.remove('on');modalOpen=false;MK={};dead=false;fx=[];parts=[];fts=[];projs=[];banners=[];corpses=[];curOpen=null;
  floor=d.floor;turn=d.turn;P=d.P;if(!P.diff)P.diff=d.diff||'normal';P.slot=SLOT;map=unb64(d.map);seen=unb64(d.seen);vis=new Uint8Array(MW*MH);dist=new Int32Array(MW*MH);noise=new Float32Array(MW*MH).map(()=>Math.random());
  rooms=d.rooms;props=d.props||[];enemies=d.enemies;items=d.items;torches=d.torches;traps=d.traps;haz=new Map(d.haz);stairs=d.stairs;stairsLocked=d.stairsLocked;tele=d.tele||[];bossDoors=d.bossDoors||[];bossState=d.bossState||'none';
