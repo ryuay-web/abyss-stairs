@@ -72,6 +72,12 @@ window.ABYSS_BAL = {
   essence: { atk: 1, hp: 3, stone: 5 },
   branch: { focusDmg: 0.30, focusCd: 1, hasteCd: 2, hasteDmg: 0.10, thrift: 0.35, aegis: 0.08 },
   /* 상호작용 물건(제단·작은 축복·무덤·샘·특수 NPC)이 가끔 듣지 않을 확률: base + step × ((층-1)/per 내림), 최대 max. 계단·문·상자·물약·무기·쪽지는 제외 */
+  /* 계열 고유 카드(js/unique.js): 단계당 수치. max 최대 단계, w 등장 가중, cutMax 받는 피해 감소 합계 상한 */
+  uq: { max: 3, w: 1.2, cutMax: 0.35,
+        fire1: 2, fire2: 0.15, frost1: 0.10, frost1n: 3, storm1: 0.25, storm2: 0.5, storm2n: 5,
+        earth1: 0.10, earth2: 0.25, wind1: 0.30, steel1: 0.10, steel2: 0.35, steel2n: 3,
+        venom1: 2, venom2: 0.40, blood1: 0.03, blood2: 0.35, shadow1: 0.35, shadow2: 0.40,
+        light1: 2, light2p: 0.15, light2: 0.02, arcane1: 2, arcane2: 0.15, ward1: 0.08, ward2: 0.6 },
   critCard: { p: 0.08, luck: 0.01 },  // 크리티컬 카드: 선택지 카드마다 8%(+행운 1당 1%p) 확률로 2단계 한 번에. 시작 카드 제외, 최대 단계를 넘지 않을 때만
   perf: { dprMax: 2, fps: 60, idleFps: 30, idleMs: 1500, lightRes: 0.5, voidRes: 0.5, voidFps: 15, titleFps: 40 }, // 발열: 화면 배율 상한, 최대·유휴 프레임, 조명·벽 너머 배경 해상도 배율
   auto: { hp: 0.30, waitMax: 4, foldMs: 3500 }, // 자동 메뉴: 멈춤·회복약 HP 비율, 길이 없을 때 기다리는 걸음, 펼친 뒤 접히는 시간(ms)

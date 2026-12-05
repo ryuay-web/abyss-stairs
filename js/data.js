@@ -70,7 +70,7 @@ const WRAR=[{n:'일반',c:'#9a96a6'},{n:'고급',c:'#5fd068'},{n:'희귀',c:'#4f
 const AFX={burn:{n:'화염',d:v=>`공격 시 화상 +${v}`},poison:{n:'맹독',d:v=>`공격 시 독 +${v}`},chill:{n:'서리',d:v=>`공격 시 냉기 +${v}`},bleed:{n:'톱니',d:v=>`공격 시 출혈 +${v}`},shock:{n:'뇌전',d:v=>`공격 시 감전 +${v}`},leech:{n:'흡혈',d:v=>`흡혈 +${v}% (근접·사격)`},crit:{n:'예리함',d:v=>`치명타 +${v}%`},atk:{n:'강철',d:v=>`공격력 +${v}`},mana:{n:'마나',d:v=>`처치 시 MP +${v}`},hp:{n:'생명',d:v=>`최대 HP +${v}`}};
 const LEG={scythe:['수확자의 대낫','vamp'],flail:['종지기의 사슬','nova'],gauntlet:['거인의 주먹','frenzy'],shield:['맹세의 방패','nova'],crossbow:['저격자의 석궁','thunder'],sling:['별똥 투석구','frenzy'],chakram:['달무리 차크람','thunder'],musket:['용의 숨결','nova'],sword:['여명의 검','nova'],axe:['피의 도끼','vamp'],dagger:['그림자 송곳니','frenzy'],spear:['폭풍 창','thunder'],hammer:['지진의 망치','nova'],bow:['천둥의 활','thunder'],staff:['별무리 지팡이','frenzy']};
 const SPEC={nova:'처치 시 빛의 파동 (주변에 공격력 60%)',thunder:'공격 시 25% 확률 낙뢰 (공격력 80% + 감전 3)',vamp:'흡혈 +6%, 처치 시 HP +4',frenzy:'처치 시 모든 스킬 재사용 대기 -1'};
-const CATN={stat:'강화',effect:'상태이상',synergy:'시너지',skill:'스킬',combo:'연계 스킬',essence:'정수'};
+const CATN={stat:'강화',effect:'상태이상',synergy:'시너지',skill:'스킬',combo:'연계 스킬',essence:'정수',unique:'전직'};
 const has=k=>(P.ups[k]||0)>0;
 const CARDS={
  atk:{n:'날카로운 칼날',g:'검',c:'stat',r:0,max:10,d:n=>`공격력 +3\n합계 +${3*n}`},
@@ -152,7 +152,7 @@ const SK={
 };
 for(const k in SK){const s=SK[k];CARDS[k]={n:s.n,g:s.g,hs:s.hs,c:s.combo?'combo':'skill',r:s.r,max:s.combo?3:5,skill:true,combo:!!s.combo,req:s.combo?()=>s.req.every(x=>P.skills.includes(x)):null,d:l=>s.d(l)+(s.combo?`\n연계 스킬: 피해 ×${BAL.comboSk.dmg} · MP -${Math.round(BAL.comboSk.mp*100)}% · 대기 -${BAL.comboSk.cd} · 쓰면 재료 스킬 대기 -${BAL.comboSk.feed}`:'')};}
 const COMBOS=Object.keys(SK).filter(k=>SK[k].combo);
-const glyphCol=id=>{const c=CARDS[id];if(c.skill)return SK[id].col;return({ember:STC.burn,venom:STC.poison,frost:STC.chill,serrate:STC.bleed,static:STC.shock})[id]||({stat:'#d8d2e6',synergy:'#f7d98e'})[c.c]||'#ddd';};
+const glyphCol=id=>{const c=CARDS[id];if(c.skill)return SK[id].col;if(c.uq)return SCH[(CARD_SCH[id]||[])[0]].c;return({ember:STC.burn,venom:STC.poison,frost:STC.chill,serrate:STC.bleed,static:STC.shock})[id]||({stat:'#d8d2e6',synergy:'#f7d98e'})[c.c]||'#ddd';};
 /* 스킬은 도트 아이콘(js/icons.js) + 등급 테두리(r0~3)·연계(cb)·히든(hd). 그 밖의 카드는 글자 칸 */
 const glyph=id=>{const c=CARDS[id];if(c.skill&&typeof hasIcon==='function'&&hasIcon(id)){const s=SK[id];return`<span class="gl px r${c.r}${s.combo?' cb':''}${s.hs?' hd':''}" style="--i:${iconIdx(id)};--sc:${s.col}"></span>`;}/* 스킬 외 카드: 계열 문장(그림이 없는 히든 계열은 도트 아이콘) + 등급 테두리 + 분류 배지(강화·효과·시너지) */const sc=(typeof CARD_SCH!=='undefined'&&CARD_SCH[id]||[])[0];if(sc&&typeof EMB_HAVE!=='undefined'){const bd=`<i class="cbdg b-${c.c}"></i>`;if(EMB_HAVE.has(sc))return`<span class="gl px em r${c.r}" style="--emb:url('${new URL(AS('assets/emblem/'+sc+'.webp'),document.baseURI).href}')">${bd}</span>`;if(hasIcon('awk_'+sc))return`<span class="gl px r${c.r}" style="--i:${iconIdx('awk_'+sc)}">${bd}</span>`;}
  return`<span class="gl r${c.r}" style="background:${glyphCol(id)}">${esc(c.g)}</span>`;};

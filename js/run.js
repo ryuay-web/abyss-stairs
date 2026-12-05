@@ -103,7 +103,7 @@ const isCombo=id=>!!(id&&SK[id]&&SK[id].combo);
 const comboDmg=id=>isCombo(id)?BAL.comboSk.dmg:1;
 function comboAfterCast(id){if(!isCombo(id))return;const C=BAL.comboSk;for(const r of SK[id].req)if(P.cds[r]>0)P.cds[r]=Math.max(0,P.cds[r]-C.feed);
  ring(P.x,P.y,1.4,'#ffd36a');addFx({type:'ring',x:P.x,y:P.y,r:2.4,color:'#fff2c0',life:.6,max:.6,delay:.08});ft(P.x,P.y,'연계 스킬','#ffd36a',true);}
-const spellMul=()=>brDmg(castingId)*comboDmg(castingId)*curseSpell()*hidWpnMul()*(hasR('abyssh')?1+BAL.relic.abyssh:1)*(castingId&&(CARD_SCH[castingId]||[]).includes(P.el)?riderSpell():1)*(1+(WT[P.weapon.type].spell||0))*(1+.15*P.combo)*(1+(CT.SKILL_POW||.12)*(castingId?Math.max(0,...(CARD_SCH[castingId]||[]).map(rt)):0))*(1+.06*rt('void'));
+const spellMul=()=>brDmg(castingId)*comboDmg(castingId)*uqSpell(castingId)*curseSpell()*hidWpnMul()*(hasR('abyssh')?1+BAL.relic.abyssh:1)*(castingId&&(CARD_SCH[castingId]||[]).includes(P.el)?riderSpell():1)*(1+(WT[P.weapon.type].spell||0))*(1+.15*P.combo)*(1+(CT.SKILL_POW||.12)*(castingId?Math.max(0,...(CARD_SCH[castingId]||[]).map(rt)):0))*(1+.06*rt('void'));
 /* 절대 규칙: 보호막 상한은 최대 HP의 60% 고정 (수호 단계로 늘지 않음) */
 const shieldCap=()=>Math.round(S().maxHp*BAL.cap.shield);
 function castAnim(t){const ang=t?Math.atan2(t.y-P.y,t.x-P.x):-PI/2;if(t)P.face=Math.cos(ang)<0?-1:1;P.anim={kind:'cast',ang,t:0,dur:.24};}
@@ -192,10 +192,10 @@ function castAwk(){if(dead||modalOpen||!P||!P.awk)return;const a=AWK[P.awk];if(!
  castingId=null;const ok=a.cast();if(!ok){log('대상이 없다','dim');sfx('deny');return;}awkCut(P.awk,a.n,SCH[P.awk].job[Math.min(4,rt(P.awk))-1]);P.awkCd=a.cd+1;endTurn();}
 function awkCheck(silent){const p=primary();if(!P.awk&&p&&rt(p)>=3){P.awk=p;metaFind('awk_'+p);if(!silent){log(`각성 스킬 해금: ${AWK[p].n} (7번 칸)`,'gold');banner('각성',AWK[p].n,SCH[p].c);}}}
 /* 승급 보상: 그 계열 카드 3장 중 1장 */
-function promoCards(sc){const ids=Object.keys(CARDS).filter(id=>(CARD_SCH[id]||[]).includes(sc)&&cardAvail(id)&&(P.ups[id]||0)<CARDS[id].max&&!(CARDS[id].req&&!CARDS[id].req())&&!(CARDS[id].skill&&!P.ups[id]&&P.skills.length>=SLOTS));
- const out=[];while(out.length<3&&ids.length){out.push(ids.splice(Math.floor(Math.random()*ids.length),1)[0]);}return out;}
+function promoCards(sc,t){const ids=Object.keys(CARDS).filter(id=>(CARD_SCH[id]||[]).includes(sc)&&cardAvail(id)&&uqOK(id)&&(P.ups[id]||0)<CARDS[id].max&&!(CARDS[id].req&&!CARDS[id].req())&&!(CARDS[id].skill&&!P.ups[id]&&P.skills.length>=SLOTS));
+ const out=[];/* 이번 단계에 열린 고유 카드는 반드시 포함 */{const q=uqId(sc,t);if(q&&ids.includes(q))out.push(ids.splice(ids.indexOf(q),1)[0]);}while(out.length<3&&ids.length){out.push(ids.splice(Math.floor(Math.random()*ids.length),1)[0]);}return out;}
 const jobArt=(sc,t)=>{const L=CT.JOB_ART||[];for(let i=t;i>=1;i--)if(L.includes(sc+'_'+i))return AS(`assets/job/${sc}_${i}.webp`);return null;};
-function showPromo(p){const sc=p.s,t=p.tier,SCx=SCH[sc],ids=promoCards(sc),art=jobArt(sc,t);sfx('level');flash(SCx.c,.25);
+function showPromo(p){const sc=p.s,t=p.tier,SCx=SCH[sc],ids=promoCards(sc,t),art=jobArt(sc,t);sfx('level');flash(SCx.c,.25);
  openModal(`<div class="promo" style="--c:${SCx.c}"><div class="pa">${art?`<img class="pj" src="${art}" alt="">`:`<img class="pj hero" src="${AS('assets/hero/hero.webp')}" alt="">`}${emb(sc,'pe')}</div><div class="pb"><div class="plab">PROMOTION · ${CT.TIER_NAME[t]}</div><h2>${esc(SCx.job[t-1])}</h2><p class="sub">${esc(SCx.n)} ${CT.TIER_NAME[t]}단계 · 최대 HP +${CT.PROMOTE?CT.PROMOTE.hp:6}${t===3?` · 각성 「${esc(AWK[sc].n)}」`:''}${t===4?` · ${esc(SCx.master)}`:''}</p>${ids.length?`<div class="plab">승급 보상 · 1장 선택</div><div class="cards">${ids.map((id,i)=>cardHTML(id,i)).join('')}</div>`:''}<div class="mrow"><button class="btn pri" id="promoOk">${ids.length?'보상 없이 계속 (Esc)':'계속 (Enter)'}</button></div></div></div>`,
   {num:ids.map(id=>()=>takeCard(id)),esc:()=>closeModal(),enter:ids.length?null:()=>closeModal()});
  bindPicks(takeCard);$('promoOk').onclick=()=>closeModal();}
@@ -259,7 +259,7 @@ function playerUpkeep(){P.leechStep=0;hidUpkeep();curseUpkeep();if(P.reload>0)P.
 function resolveTele(){if(!tele.length)return;sfx('boom');shake=Math.max(shake,.8);for(const t of tele){burst(t.x,t.y,t.chill?'#bfefff':'#ff5a2a',6,2.5,1);lightAt(t.x,t.y,1.5,t.chill?'#bfefff':'#ff5a2a',.4);if(t.x===P.x&&t.y===P.y){hurtPlayer(t.dmg,null,t.src);if(t.chill)addPSt('chill',t.chill);else addPSt('burn',3);log(t.chill?'냉기 폭발에 휩쓸렸다':'화염진에 휩싸였다','warn');}}tele=[];}
 function enemyPhase(){bfs();
  for(const e of enemies){if(dead)break;if(e.dead)continue;const s=e.st;
-  DOTCTX=1;if(s.burn>0){dmgEnemy(e,s.burn*(1+.2*rt('fire'))*(hasM('fire')?1.5:1)*hidDot('burn'),STC.burn);s.burn--;}if(e.dead){DOTCTX=0;continue;}
+  DOTCTX=1;if(s.burn>0){uqOnBurn(dmgEnemy(e,s.burn*(1+.2*rt('fire'))*(hasM('fire')?1.5:1)*hidDot('burn'),STC.burn));s.burn--;}if(e.dead){DOTCTX=0;continue;}
   if(s.poison>0){dmgEnemy(e,s.poison*(1+.2*rt('venom'))*hidDot('poison'),STC.poison);if(!hasM('venom')&&++s.pT>=(rt('venom')>=2?5:3)+(hasR('rottooth')?1:0)){s.pT=0;s.poison--;}}DOTCTX=0;
   if(u('neuro')&&hasElemSt(e)&&!e.boss&&!e.dead&&Math.random()<.08*u('neuro')&&stunE(e,1))ft(e.x,e.y,'마비','#7be36a');if(e.dead)continue;
   if(hasTr(e,'regen')&&e.hp<e.maxHp&&!e.dormant)e.hp=Math.min(e.maxHp,e.hp+Math.ceil(e.maxHp*.06));

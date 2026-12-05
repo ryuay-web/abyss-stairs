@@ -27,7 +27,7 @@ function addElemSt(e,n){if(!P.el||!e||e.dead||n<=0)return;n+=curseElem();switch(
  case'earth':if(Math.random()<Math.min(.9,.12*n))stunE(e,1);break;case'wind':knockE(e,1);break;}}
 /* 바람: 넉백. 넉백당한 적은 1걸음 넉백 면역, 벽에 부딪히면 추가 피해 + 기절(기절 면역 공유) */
 function knockE(e,n){if(hasLaw('heavy'))n--;if(n<=0||!e||e.dead||e.boss||(e.st.kimm||0)>0||hasTr(e,'unstoppable'))return false;const dx=Math.sign(e.x-P.x),dy=Math.sign(e.y-P.y);if(!dx&&!dy)return false;
- e.st.kimm=2;e.st.wind=2;const hw=pushE(e,dx,dy,n);if(hw){hitEnemy(e,S().atk*BAL.st.windWall,{pierce:true,silent:true,type:DT.PROC});if(e.st.simm<=0&&!e.dead){stunE(e,1);}}return true;}
+ e.st.kimm=2;e.st.wind=2;const hw=pushE(e,dx,dy,n);uqOnKnock(e,hw);if(hw){hitEnemy(e,S().atk*BAL.st.windWall,{pierce:true,silent:true,type:DT.PROC});if(e.st.simm<=0&&!e.dead){stunE(e,1);}}return true;}
 /* 공격 적중 뒤 (hitEnemy에서 melee일 때): 바람 넉백, 수호 보호막 */
 function elemOnHit(e,o){if(e.dead)return;const B=BAL.st;
  if(P.el==='wind'&&o.melee&&Math.random()<B.windKnock+B.windKnockTier*rt('wind'))knockE(e,1);
