@@ -175,11 +175,13 @@ function attackAct(){if(dead||modalOpen||!P)return;const wt=WT[P.weapon.type];if
  const ts=meleeTargets();if(!ts.length){log(P.wR?'닿는 거리에 적이 없다 — 멀리 있으면 무기 바꾸기(Tab) 후 사격':'닿는 거리에 적이 없다','dim');sfx('deny');return;}
  const fd=P.fdir||[0,0];ts.sort((a,b)=>((b.dx===fd[0]&&b.dy===fd[1])-(a.dx===fd[0]&&a.dy===fd[1]))||((b.e.tg?1:0)-(a.e.tg?1:0))||(a.r-b.r)||(a.e.hp-b.e.hp));
  const t=ts[0];tryMove(t.dx,t.dy);}
+/* 사격 대상: 사거리 안·보이는·직선이 트인 가장 가까운 적 (자동 전투도 사용) */
+function shotPick(){const w=P.weapon,wt=WT[w.type];if(!wt.range)return{t:null,R:0};const sbR=P.swapBuff===w.type?(BAL.swap.reach[w.type]||0):0,R=Math.max(2,wt.range+sbR-(hasLaw('dark')?1:0));
+ const t=enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]&&Math.hypot(e.x-P.x,e.y-P.y)<=R+.5&&(wt.arc||los(P.x,P.y,e.x,e.y))).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];return{t,R};}
 function shoot(){if(dead||modalOpen||!P)return;const w=P.weapon,wt=WT[w.type];
  if(!wt.range){if(P.wR){log('근접 무기를 들고 있다 — 무기 바꾸기(Tab) 후 사격','dim');}else log('원거리 무기가 없다 — 활·석궁 같은 무기를 찾아보자','dim');sfx('deny');return;}
  if((P.reload||0)>0){log(`장전 중 — ${P.reload}걸음 남음`,'dim');sfx('deny');return;}
- const sbR=P.swapBuff===w.type?(BAL.swap.reach[w.type]||0):0,R=Math.max(2,wt.range+sbR-(hasLaw('dark')?1:0));
- const t=enemies.filter(e=>!e.dead&&!e.dormant&&vis[idx(e.x,e.y)]&&Math.hypot(e.x-P.x,e.y-P.y)<=R+.5&&(wt.arc||los(P.x,P.y,e.x,e.y))).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
+ const{t,R}=shotPick();
  if(!t){log(`사거리 ${R}칸 안에 보이는 적이 없다`,'dim');sfx('deny');return;}
  if(!canAct())return;const sb=takeSwap(w.type),cA=sb?sb.crit:0,mul=(wt.shotMul||1)*(w.type==='staff'?.9:1)*(1+(sb?sb.dmg:0));
  const ang=Math.atan2(t.y-P.y,t.x-P.x);P.face=Math.cos(ang)<0?-1:1;P.anim={kind:wt.anim==='bow'?'bow':'staff',ang,t:0,dur:.3};

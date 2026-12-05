@@ -72,6 +72,7 @@ window.ABYSS_BAL = {
   essence: { atk: 1, hp: 3, stone: 5 },
   branch: { focusDmg: 0.30, focusCd: 1, hasteCd: 2, hasteDmg: 0.10, thrift: 0.35, aegis: 0.08 },
   /* 상호작용 물건(제단·작은 축복·무덤·샘·특수 NPC)이 가끔 듣지 않을 확률: base + step × ((층-1)/per 내림), 최대 max. 계단·문·상자·물약·무기·쪽지는 제외 */
+  auto: { hp: 0.30, waitMax: 4, foldMs: 3500 }, // 자동 메뉴: 멈춤·회복약 HP 비율, 길이 없을 때 기다리는 걸음, 펼친 뒤 접히는 시간(ms)
   comboSk: { dmg: 1.5, mp: 0.20, cd: 1, feed: 1 }, // 연계 스킬: 피해 ×1.5, MP -20%, 대기 -1, 재료 스킬 남은 대기 -1
   modalHold: { min: 0.08, max: 1.2 },   // 처치 연출을 보여 준 뒤 레벨업·카드 창 (초)
   eggFail: { base: 0.01, step: 0.01, per: 10, max: 0.06 },

@@ -36,7 +36,7 @@ let foeHint=null;const DIRN=(dx,dy)=>{const h=dx>0?'오른쪽':dx<0?'왼쪽':'',
 function foeAlert(){const fs=visFoes();if(!fs.length)return;fs.sort((a,b)=>cheb(a.x,a.y,P.x,P.y)-cheb(b.x,b.y,P.x,P.y));const e=fs[0],d=cheb(e.x,e.y,P.x,P.y);
  for(const f of fs){if(!f.alertT||f.alertT<=0)f.alertT=1.4;}foeHint={t:2.4,list:fs.slice(0,3).map(f=>f)};
  log(`적 발견 — ${DIRN(e.x-P.x,e.y-P.y)} ${d}칸 · ${e.name}${fs.length>1?` 외 ${fs.length-1}`:''}`,'warn');sfx('trap');}
-function stopTravel(){if(travel){clearInterval(travel.h);travel=null;}const b=$('bExplore');if(b)b.classList.remove('on');}
+function stopTravel(){if(travel){clearInterval(travel.h);travel=null;}const b=$('bExplore');if(b)b.classList.remove('on');if(typeof autoMenuFold==='function')autoMenuFold();}
 const knownDanger=(x,y)=>{const t=trapAt(x,y);return(t&&!t.hidden)||haz.has(idx(x,y))||tgDanger(x,y);};
 /* 달아오른 화염 분사구: 다음 걸음에 자기 칸 + 상하좌우를 태움 */
 const ventHot=(x,y)=>traps.some(t=>t.type==='vent'&&t.hot&&!t.hidden&&Math.abs(t.x-x)+Math.abs(t.y-y)<=1);
@@ -51,12 +51,12 @@ function nextStepLoose(goal,traps=false){/* 지형 위험(늪·용암·서리)�
  return null;}
 function exploreStep(){
  /* 샘은 씻을 저주·상태이상이 있을 때만 목표(없으면 밟아도 그대로 남아 같은 곳을 오감). 가는 도중 조건이 바뀌면 걸음마다 다시 계산 */
- const needSpring=springNeed(),want=(x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'&&(i.kind!=='spring'||needSpring));
+ const AU=autoCfg(),needSpring=AU.spring&&springNeed(),want=(x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'&&(i.kind==='spring'?needSpring:AU.item));
  let d=nextStep(want);if(d)return d;
  /* 안전한 길이 없으면: 1) 계단을 이미 봤다면 계단으로 가서 멈춤 2) 계단을 못 봤을 때만 함정·지형 위험을 지나서라도 안 가본 곳으로 */
  const onSt=P.x===stairs.x&&P.y===stairs.y;
  if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){
-  if(onSt){log(isMobile()?'탐색 완료 — 계단 위. 「내려가기」를 누르세요':'탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}
+  if(onSt){if(AU.stairs){log('탐색 완료 — 자동으로 내려간다','floor');descend();return'cont';}log(isMobile()?'탐색 완료 — 계단 위. 「내려가기」를 누르세요':'탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}
   d=nextStep((x,y)=>x===stairs.x&&y===stairs.y)||nextStepLoose((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
  const hpOk=P.hp>S().maxHp*.6;
  if(hpOk){d=nextStepLoose(want);if(d){if(!travel.loose){travel.loose=1;log('안전한 길이 없어 위험 지대를 지나 남은 곳으로 이동','warn');}return d;}
@@ -64,13 +64,18 @@ function exploreStep(){
   d=nextStepLoose(want,true)||(seen[idx(stairs.x,stairs.y)]&&!stairsLocked&&!(P.x===stairs.x&&P.y===stairs.y)?nextStepLoose((x,y)=>x===stairs.x&&y===stairs.y,true):null);
   if(d){if(!travel.trapNote){travel.trapNote=1;log('남은 길에 함정이 있다 — 건너간다','warn');}return d;}}
  else if(nextStepLoose(want,true)){log('남은 곳은 위험 지대·함정을 지나야 한다 — HP를 회복한 뒤 다시 누르세요','dim');return null;}
- if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){if(P.x===stairs.x&&P.y===stairs.y){log(isMobile()?'탐색 완료 — 계단 위. 「내려가기」를 누르세요':'탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}d=nextStep((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
+ if(seen[idx(stairs.x,stairs.y)]&&!stairsLocked){if(P.x===stairs.x&&P.y===stairs.y){if(AU.stairs){descend();return'cont';}log(isMobile()?'탐색 완료 — 계단 위. 「내려가기」를 누르세요':'탐색 완료 — 계단 위. Enter로 내려간다','floor');return null;}d=nextStep((x,y)=>x===stairs.x&&y===stairs.y);if(d){if(!travel.note){travel.note=1;log('탐색 완료 — 계단으로 이동','dim');}return d;}}
  if(bossState==='closed'&&bossDoors.some(o=>seen[idx(o.x,o.y)])){if(adjDoor()){log(isMobile()?'보스 문 앞 — 「문 열기」를 누르세요':'보스 문 앞 — Enter로 연다','floor');return null;}d=nextStep((x,y)=>bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));if(d)return d;}
  log('더 탐색할 곳이 없다','dim');return null;}
 function travelStep(){if(!travel)return;if(!P||dead){stopTravel();return;}if(modalOpen){if(travel.mode!=='explore')stopTravel();return;}
- if(visFoes().length){stopTravel();foeAlert();return;}
- if(P.hp<travel.hp){stopTravel();return;}
+ /* 자동 메뉴(js/auto.js): 일반 전투·물약·멈춤 조건(정예·보스, 공격 예고 범위, HP 30%) */
+ const fs=visFoes(),AU=autoCfg(),ex=travel.mode==='explore';
+ if(ex&&autoGuard(fs,AU))return;
+ if(fs.length){if(!ex||!AU.fight){stopTravel();foeAlert();return;}autoFight(fs);return;}
+ if(P.hp<travel.hp&&!(ex&&AU.fight&&travel.fought)){stopTravel();return;}
+ travel.fought=0;
  let d;if(travel.mode==='go'){if(P.x===travel.x&&P.y===travel.y){stopTravel();return;}d=nextStep((x,y)=>x===travel.x&&y===travel.y);}else d=exploreStep();
+ if(d==='cont')return;
  if(!d){stopTravel();return;}
  /* 같은 칸을 오가는 반복 감지: 최근 16걸음 중 같은 칸 4번 이상이면 멈춤 */
  /* 다음 칸이 달아오른 분사구 범위면 한 걸음 기다림 (지금 칸도 범위면 그냥 지나감) */
@@ -79,8 +84,8 @@ function travelStep(){if(!travel)return;if(!P||dead){stopTravel();return;}if(mod
  const k=idx(P.x,P.y),tl=travel.trail||(travel.trail=[]);tl.push(k);if(tl.length>16)tl.shift();
  if(tl.filter(v=>v===k).length>=4){stopTravel();log('같은 곳을 오가고 있어 자동 이동을 멈췄다','dim');return;}
  const tr=travel;tryMove(d[0],d[1]);if(travel===tr)travel.hp=P.hp;}
-function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;if(visFoes().length){log('적이 보이는 동안은 자동 이동할 수 없다','dim');sfx('deny');return;}
- travel={mode,x,y,hp:P.hp,h:setInterval(travelStep,115)};if(mode==='explore'){const b=$('bExplore');if(b)b.classList.add('on');}travelStep();}
+function startTravel(mode,x,y){stopTravel();if(!P||dead||modalOpen)return;{const fs=visFoes();if(fs.length&&!(mode==='explore'&&autoCfg().fight)){log('적이 보이는 동안은 자동 이동할 수 없다','dim');sfx('deny');return;}if(fs.some(e=>e.elite||e.boss)){log('정예·보스가 보이는 동안은 자동으로 싸우지 않는다','dim');sfx('deny');return;}}
+ travel={mode,x,y,hp:P.hp,h:setInterval(travelStep,115)};if(mode==='explore'){const b=$('bExplore');if(b)b.classList.add('on');if(typeof autoMenuShow==='function')autoMenuShow(true);}travelStep();}
 function toggleExplore(){if(travel&&travel.mode==='explore'){stopTravel();return;}startTravel('explore');}
 function waitTurn(){if(!canAct())return;search();endTurn();}
 function usePot(k){if(!canAct())return;const st=S();if(P.pot[k]<=0){log(k==='hp'?'회복약이 없다':'마나약이 없다','dim');sfx('deny');return;}
