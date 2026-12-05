@@ -87,11 +87,13 @@ function drawChestOpen(f,a,sp){const[px,py]=sp(f.x,f.y),t=1-a,src=SPR.chest;if(!
 /* 주인공 외형: 주 계열(1단계 이상)이 있으면 계열 외형, 없으면 기본 */
 function heroSpr(){if(typeof P!=='undefined'&&P&&typeof primary==='function'){const k=primary();if(k&&SPR['player_'+k])return'player_'+k;}return'player';}
 function sprite(name,px,py,scale=1,flip=false,set=SPR){const c=set[name],s=TILE*scale,ox=Math.round(px+(TILE-s)/2),oy=Math.round(py+TILE-s);if(flip){ctx.save();ctx.translate(ox+s,oy);ctx.scale(-1,1);ctx.drawImage(c,0,0,s,s);ctx.restore();}else ctx.drawImage(c,ox,oy,s,s);}
-function drawW(type,cx,cy,ang,sc=.78){const s=K*sc;ctx.save();ctx.translate(cx,cy);ctx.rotate(ang+PI/4);ctx.drawImage(WSPR[type],-2.5*s,-13.5*s,16*s,16*s);ctx.restore();}
+/* 정면 물건(건틀릿·방패·차크람)은 돌리지 않고 손 앞 가운데에 둠 */
+const W_FRONT={gauntlet:1,shield:1,chakram:1};
+function drawW(type,cx,cy,ang,sc=.78){const s=K*sc;ctx.save();if(W_FRONT[type]){ctx.translate(Math.round(cx+Math.cos(ang)*s*3.5),Math.round(cy+Math.sin(ang)*s*2.5));ctx.rotate(Math.cos(ang)*.12);ctx.drawImage(WSPR[type],-8*s,-9*s,16*s,16*s);ctx.restore();return;}ctx.translate(cx,cy);ctx.rotate(ang+PI/4);ctx.drawImage(WSPR[type],-2.5*s,-13.5*s,16*s,16*s);ctx.restore();}
 function drawBow(cx,cy,ang,pull,sc=.8){const s=K*sc;ctx.save();ctx.translate(cx,cy);if(PX_ON){ctx.save();ctx.rotate(ang+PI*.75);ctx.drawImage(WSPR.bow,-8*s,-8*s,16*s,16*s);ctx.restore();ctx.rotate(ang);if(pull<=0){ctx.restore();return;}}else{ctx.rotate(ang);ctx.drawImage(WSPR.bow,-10*s,-8*s,16*s,16*s);}
  const sx=(-5-pull*4)*s;ctx.strokeStyle='#efe6d0';ctx.lineWidth=Math.max(1,s*.7);ctx.beginPath();ctx.moveTo(-5*s,-6*s);ctx.lineTo(sx,0);ctx.lineTo(-5*s,6*s);ctx.stroke();
  if(pull>0){ctx.fillStyle='#a06e3c';ctx.fillRect(sx,-s*.5,9*s,s);ctx.fillStyle='#f6f2ea';ctx.fillRect(sx+8*s,-s,2*s,2*s);}ctx.restore();}
-function drawSlash(cx,cy,a0,a1,r,f,col,w=2.6){if(a1<a0)[a0,a1]=[a1,a0];const al=Math.max(0,1-f);ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=col;ctx.globalAlpha=al*.9;ctx.lineWidth=K*w*(1-f*.4);ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy,r,a0,a1);ctx.stroke();ctx.globalAlpha=al*.4;ctx.lineWidth=K*w*2.2;ctx.beginPath();ctx.arc(cx,cy,r*.82,a0+(a1-a0)*.3,a1);ctx.stroke();ctx.restore();}
+function drawSlash(cx,cy,a0,a1,r,f,col,w=2.6){pxSlash(cx,cy,a0,a1,r,f,col,w);}
 function drawTorch(px,py,seed){const k=K,fr=Math.floor(T*7+seed)%3;ctx.fillStyle='#3a2a1a';ctx.fillRect(px+7*k,py+9*k,2*k,5*k);ctx.fillStyle='#5c3a22';ctx.fillRect(px+6*k,py+8*k,4*k,2*k);
  const fl=[[[7,4,2,4],[6,5,4,3],[7,2,1,2]],[[7,4,2,4],[6,5,4,3],[8,2,1,2]],[[7,3,2,5],[6,5,4,3],[7,1,1,2]]][fr];ctx.fillStyle='#ff7a2a';for(const[a,b,c,d]of fl)ctx.fillRect(px+a*k,py+b*k,c*k,d*k);ctx.fillStyle='#ffd36a';ctx.fillRect(px+7*k,py+5*k,2*k,3*k);ctx.fillStyle='#fff6d0';ctx.fillRect(px+7*k,py+6*k,1*k,2*k);}
 function drawHaz(h,px,py,x,y){const k=K,n=noise[idx(x,y)];
@@ -193,10 +195,11 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
   if(e.st.frozen)pxIceBlock(px,py);
   if(e.dormant)continue;
   over.push({e,px,py:py-Math.round((sc-1)*TILE)});}
- projs=projs.filter(p=>{if(p.delay>0){p.delay-=dt;return true;}p.t+=dt;return p.t<p.dur;});
+ camXY=[camX,camY];projs=projs.filter(p=>{if(p.delay>0){p.delay-=dt;return true;}p.t+=dt;return p.t<p.dur;});
  const PC={blood:'#ff4d6a',void:'#9a7cff',fire:'#ff8a3a',efire:'#ff5a2a',bolt:'#a6e6ff',poison:'#9be36a',ice:'#cfefff'};
  for(const p of projs){if(p.delay>0)continue;const f=p.t/p.dur,wx=p.x0+(p.x1-p.x0)*f+.5,wy=p.y0+(p.y1-p.y0)*f+.5;const x=wx*TILE-camX,y=wy*TILE-camY;const ang=Math.atan2(p.y1-p.y0,p.x1-p.x0);
   if(p.kind==='arrow')pxArrow(x,y,ang);
+  else if(pxProjW(p,x,y,ang,f)){}
   else{const col=PC[p.kind]||'#fff';lights.push({x:wx,y:wy,r:2.2,a:.8,col});pxOrb(p,x,y,ang,col);
    if(Math.random()<.7)parts.push({x:wx+rnd(-.08,.08),y:wy+rnd(-.08,.08),vx:rnd(-.4,.4),vy:rnd(-.6,.1),life:rnd(.15,.3),color:col,delay:0});}}
  fx=fx.filter(f=>{if(f.delay>0){f.delay-=dt;return true;}f.life-=dt;return f.life>0;});
@@ -290,10 +293,11 @@ function drawPlayer(camX,camY){const a=P.anim,melee=a&&['swing','cleave','stab',
   case'swing':case'bash':{const ang=a.ang-1.8+3.2*easeOut(f);drawSlash(cx,cy,a.ang-1.8,ang,TILE*.95,f,'#ffffff',a.kind==='bash'?1.8:3.2);if(w==='bow')drawBow(cx,cy,ang,0);else drawW(w,cx,cy,ang);break;}
   case'cleave':{const ang=a.ang-2.3+4.6*easeOut(f);drawSlash(cx,cy,a.ang-2.3,ang,TILE*1.1,f,'#ffe6c0',3.4);drawW(w,cx,cy,ang,.85);break;}
   case'slam':{const e2=f<.6?f/.6:1,ang=a.ang-2.6+2.7*e2*e2;drawSlash(cx,cy,a.ang-2.6,ang,TILE,f,'#ffe9b0',3.2);drawW(w,cx,cy,ang,.85);break;}
-  case'stab':case'thrust':{const reach=(a.kind==='thrust'?.85:.55)*TILE*Math.sin(PI*f);const hx=cx+Math.cos(a.ang)*reach,hy=cy+Math.sin(a.ang)*reach;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-f)*.8;ctx.strokeStyle='#fff';ctx.lineWidth=K*1.4;ctx.beginPath();ctx.moveTo(cx+Math.cos(a.ang)*TILE*.3,cy+Math.sin(a.ang)*TILE*.3);ctx.lineTo(hx+Math.cos(a.ang)*TILE*.7,hy+Math.sin(a.ang)*TILE*.7);ctx.stroke();ctx.restore();drawW(w,hx,hy,a.ang);break;}
+  case'stab':case'thrust':{const reach=(a.kind==='thrust'?.85:.55)*TILE*Math.sin(PI*f);const hx=cx+Math.cos(a.ang)*reach,hy=cy+Math.sin(a.ang)*reach;drawW(w,hx,hy,a.ang);break;}
   case'spin':{const ang=a.ang+PI*2*easeOut(f);drawSlash(cx,cy,ang-2.2,ang,TILE*1.05,f*.8,'#ffffff',2.4);if(w==='bow')drawBow(cx,cy,ang,0);else drawW(w,cx,cy,ang);break;}
-  case'bow':{const pull=f<.45?f/.45:0;if(w==='bow')drawBow(cx+Math.cos(a.ang)*TILE*.32,cy+Math.sin(a.ang)*TILE*.25,a.ang,pull);else{const rc=(f<.3?f/.3:1)*K*.8;drawW(w,cx+Math.cos(a.ang)*(TILE*.3-rc),cy+Math.sin(a.ang)*(TILE*.22-rc),a.ang,.85);if(w==='musket'&&f>.3&&f<.55){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,200,120,.85)';const mx=cx+Math.cos(a.ang)*TILE*.95,my=cy+Math.sin(a.ang)*TILE*.75;ctx.beginPath();ctx.arc(mx,my,K*2.2,0,PI*2);ctx.fill();ctx.restore();}}break;}
-  case'staff':case'cast':{const ang=a.kind==='staff'?a.ang:-PI/2+.25*P.face;const tx=cx+Math.cos(ang)*TILE*.75,ty=cy+Math.sin(ang)*TILE*.75;if(w==='bow')drawBow(cx+P.face*TILE*.3,cy,P.face<0?PI:0,0);else drawW(w,cx+P.face*TILE*.15,cy,ang);if(f<.7){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(tx,ty,0,tx,ty,TILE*.5);g.addColorStop(0,a.kind==='staff'?'#c8f0ff':'#ffe6b0');g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=1-f/.7;ctx.fillStyle=g;ctx.fillRect(tx-TILE,ty-TILE,TILE*2,TILE*2);ctx.restore();}break;}}
+  case'bow':{const pull=f<.45?f/.45:0;if(w==='bow')drawBow(cx+Math.cos(a.ang)*TILE*.32,cy+Math.sin(a.ang)*TILE*.25,a.ang,pull);else{const rc=(f<.3?f/.3:1)*K*.8;drawW(w,cx+Math.cos(a.ang)*(TILE*.3-rc),cy+Math.sin(a.ang)*(TILE*.22-rc),a.ang,.85);}break;}
+  case'staff':case'cast':{const ang=a.kind==='staff'?a.ang:-PI/2+.25*P.face;const tx=cx+Math.cos(ang)*TILE*.75,ty=cy+Math.sin(ang)*TILE*.75;if(w==='bow')drawBow(cx+P.face*TILE*.3,cy,P.face<0?PI:0,0);else drawW(w,cx+P.face*TILE*.15,cy,ang);if(a.kind==='cast'&&f<.7){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(tx,ty,0,tx,ty,TILE*.5);g.addColorStop(0,'#ffe6b0');g.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=1-f/.7;ctx.fillStyle=g;ctx.fillRect(tx-TILE,ty-TILE,TILE*2,TILE*2);ctx.restore();}break;}}
+ if(a)pxWeaponFx(a,w,cx,cy,f);
  if(P.shield>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(124,199,255,.65)';ctx.lineWidth=K;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE*.62,0,6.283);ctx.stroke();ctx.restore();}
  if(P.skip>0||P.pst.chill>=2)pxIceBlock(px,py);}
 

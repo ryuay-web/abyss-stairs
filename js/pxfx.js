@@ -237,3 +237,150 @@ function pxIceBlock(px, py) {
   ctx.fillStyle = '#dff6ff'; for (const [qx, qy] of [[x0, y0 + h], [x0 + w, y0 + h]]) { pxSq(qx, qy - u, u); pxSq(qx, qy - 2 * u, u); pxSq(qx + (qx > x0 ? -u : u), qy - u, u); }
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + .25 * Math.sin(T * 2.3 + px * .01); pxStar(x0 + 3 * u, y0 + 3 * u, u * 2, u, '#bfefff'); ctx.restore();
 }
+
+/* ================= 무기 모션 (도트) =================
+ * 사용자 제공 스티커(assets/raw/ref_weapon_fx_a·b.png)는 모양 참고만 하고, 궤적·충격·발사체는 반 K 격자 점으로 매 프레임 계산.
+ * 궤적 바깥선은 흰 심 → 밝은 색 → 기본 색(무기 등급색), 머리 쪽이 굵고 밝으며 꼬리는 가늘고 옅음. */
+const WTRAIL = { // 무기별 궤적 모양: th 굵기 배율, jag 안쪽 톱니, taper 꼬리부터 굵어짐
+  sword: { th: 1 }, axe: { th: 1.35, jag: .55 }, scythe: { th: 1.25, jag: .6, taper: 1 }, hammer: { th: 1.3 }, flail: { th: .7 },
+  shield: { th: .9 }, dagger: { th: .8 }, spear: { th: .9 }, gauntlet: { th: 1 }
+};
+const wTrailCol = () => { const w = P && P.weapon; return w && w.r >= 2 ? WRAR[w.r].c : '#b8b2cc'; };
+/* 초승달 궤적: a0 꼬리 → a1 머리, 반지름 r 바깥선에서 안쪽으로 th 두께 */
+function pxCrescent(cx, cy, r, a0, a1, th, col, o = {}) {
+  const u = pxU(), span = a1 - a0, n = Math.max(2, Math.ceil(Math.abs(span) * r / u)), L = pxLite(col), al = o.al ?? 1;
+  for (let i = 0; i <= n; i++) {
+    const s = i / n, a = a0 + span * s;
+    let w = th * Math.pow(Math.sin(Math.PI * Math.min(.97, s * .9 + .05)), .6) * (.45 + .55 * s);  // 가운데~머리 쪽이 가장 굵음
+    if (o.taper) w *= .25 + .75 * s * s;
+    if (o.jag) w *= 1 + o.jag * (((i * 7) % 5) / 5 - .45);
+    const m = Math.max(1, Math.round(w / u)), ca = Math.cos(a), sa = Math.sin(a), fa = al * (.25 + .75 * s);
+    for (let k = 0; k < m; k++) {
+      const rr = r - k * u; ctx.globalAlpha = fa * (k === 0 ? 1 : k < m * .35 ? .95 : .85 - .55 * (k / m));
+      ctx.fillStyle = k === 0 ? '#ffffff' : k < m * .4 ? L : col; ctx.fillRect(Math.round(cx + ca * rr - u / 2), Math.round(cy + sa * rr - u / 2), u, u);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+/* 곧은 잔상(찌르기·화살·볼트): 꼬리 가늘게 → 머리 쪽 굵게 → 끝 뾰족. 가운데 흰 심 */
+function pxStreak(x0, y0, x1, y1, th, col, al = 1, tip = .14) {
+  const u = pxU(), L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.ceil(L / u)), dx = (x1 - x0) / L, dy = (y1 - y0) / L, nx = -dy, ny = dx, Lc = pxLite(col);
+  for (let i = 0; i <= n; i++) {
+    const s = i / n, w = th * (s < 1 - tip ? Math.pow(s / (1 - tip), .8) : (1 - s) / tip), m = Math.max(0, Math.round(w / u)), x = x0 + dx * L * s, y = y0 + dy * L * s;
+    for (let k = -m; k <= m; k++) {
+      const q = Math.abs(k) / (m || 1); ctx.globalAlpha = al * (.3 + .7 * s) * (q < .4 ? 1 : .75 - q * .4);
+      ctx.fillStyle = q < .4 ? '#ffffff' : q < .75 ? Lc : col; ctx.fillRect(Math.round(x + nx * k * u - u / 2), Math.round(y + ny * k * u - u / 2), u, u);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+/* 바람 줄(속도선): 머리 뒤로 가는 선 n개 */
+function pxSpeed(x, y, ang, len, n, col, al = 1, seed = 0) {
+  const u = pxU(), dx = Math.cos(ang), dy = Math.sin(ang); ctx.fillStyle = col;
+  for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * u * 3, l = len * (.55 + .45 * pxH(seed, i)), sx = x - dx * (u * 3 + pxH(seed + 1, i) * u * 4) - dy * off, sy = y - dy * (u * 3 + pxH(seed + 1, i) * u * 4) + dx * off;
+    ctx.globalAlpha = al * .7; pxLn(sx, sy, sx - dx * l, sy - dy * l, Math.max(1, u >> 1)); }
+  ctx.globalAlpha = 1;
+}
+/* 뾰족 충격 별(주먹·둔기): 바깥 색 → 안쪽 흰색 두 겹 */
+function pxBurst(cx, cy, R, n, col, rot = 0, al = 1) {
+  ctx.globalAlpha = al;
+  for (const [rr, c] of [[R, col], [R * .62, pxLite(col)], [R * .32, '#ffffff']]) {
+    ctx.fillStyle = c; ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, d = i % 2 ? rr * .42 : rr * (.8 + .2 * pxH(n, i)); i ? ctx.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d) : ctx.moveTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+/* 땅 충격(망치): 납작한 고리 + 위로 솟는 가시 + 돌 조각 */
+function pxGroundShock(x, y, R, p, col, al = 1) {
+  const u = pxU(); ctx.fillStyle = col; ctx.globalAlpha = al; pxRing(x, y, R, R * .32, u); ctx.fillStyle = pxLite(col); ctx.globalAlpha = al * .7; pxRing(x, y, R * .7, R * .22, u);
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * .14), bx = x + Math.cos(a) * R * .7, by = y + Math.sin(a) * R * .22, h = R * (.35 + .35 * pxH(i, 3)) * Math.sin(Math.PI * Math.min(1, p * 1.6)); ctx.globalAlpha = al; ctx.beginPath(); ctx.moveTo(bx - u, by); ctx.lineTo(bx + (i - 3) * u * .3, by - h); ctx.lineTo(bx + u, by); ctx.closePath(); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+
+/* 플레이어 무기 궤적(기존 drawSlash 자리): 머리 a1, 꼬리는 0.3 이후 따라옴 */
+function pxSlash(cx, cy, a0, a1, r, f, col, w) {
+  const wt = P && P.weapon ? P.weapon.type : 'sword'; if (wt === 'shield') return;  // 방패는 호 대신 앞쪽 충격 고리(pxWeaponFx)
+  const st = WTRAIL[wt] || {}, u = pxU(), t0 = a0 + (a1 - a0) * Math.max(0, (f - .3) / .7);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  pxCrescent(cx, cy, r, t0, a1, u * w * 2.6 * (st.th || 1), wTrailCol(), { al: 1 - f * f, jag: st.jag, taper: st.taper });
+  if (f < .8) { const hx = cx + Math.cos(a1) * r, hy = cy + Math.sin(a1) * r; ctx.globalAlpha = 1 - f; pxStar(hx, hy, u * (1 + 2 * (1 - f)), u, pxLite(col));
+    const tg = a1 + (a1 > a0 ? Math.PI / 2 : -Math.PI / 2); pxSpeed(hx, hy, tg, u * 6, 2, pxLite(col), 1 - f, a0); }
+  ctx.restore();
+}
+/* 무기별 덧연출 (drawPlayer에서 무기 그린 뒤) */
+function pxWeaponFx(a, w, cx, cy, f) {
+  const u = pxU(), d = a.ang, dx = Math.cos(d), dy = Math.sin(d), tx = cx + dx * TILE, ty = cy + dy * TILE, col = wTrailCol();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  switch (a.kind) {
+    case 'stab': case 'thrust': {
+      if (w === 'gauntlet') { // 주먹: 짧은 잔상 + 맞는 자리 뾰족 별 + 조각
+        const p = Math.min(1, f / .45); pxStreak(cx + dx * TILE * .15, cy + dy * TILE * .15, cx + dx * TILE * (.3 + .55 * p), cy + dy * TILE * (.3 + .55 * p), u * 2.5, col, 1 - f * .6);
+        if (f > .35) { const q = (f - .35) / .65; pxBurst(tx - dx * TILE * .25, ty - dy * TILE * .25, TILE * (.22 + .2 * Math.sin(Math.PI * Math.min(1, q * 1.4))), 7, col, d + .3, 1 - q);
+          ctx.fillStyle = pxLite(col); for (let i = 0; i < 4; i++) { const an = d + (i - 1.5) * .7, rr = TILE * (.25 + .4 * q); ctx.globalAlpha = 1 - q; pxSq(tx - dx * TILE * .25 + Math.cos(an) * rr, ty - dy * TILE * .25 + Math.sin(an) * rr, 2 * u); } }
+      } else if (w === 'spear' || a.kind === 'thrust') { // 창: 긴 직선 잔상 + 속도선 + 끝 반짝임
+        const p = Math.sin(Math.PI * Math.min(1, f * 1.15)), hx = cx + dx * TILE * (.35 + 1.25 * p), hy = cy + dy * TILE * (.35 + 1.25 * p);
+        pxStreak(cx + dx * TILE * .2, cy + dy * TILE * .2, hx, hy, u * 2, col, 1 - f * .5, .1); pxSpeed(hx - dx * TILE * .3, hy - dy * TILE * .3, d, TILE * .5, 3, pxLite(col), 1 - f, 5);
+        if (f > .25 && f < .85) { ctx.globalAlpha = 1; pxStar(hx, hy, u * 4, u, '#ffffff'); }
+      } else { // 단검: 짧은 찌르기 섬광 두 번(위·아래로 비켜)
+        for (const [s0, off] of [[0, -1], [.38, 1]]) { const q = (f - s0) / .55; if (q <= 0 || q >= 1) continue; const p = Math.sin(Math.PI * q), ox = -dy * off * u * 2.5, oy = dx * off * u * 2.5;
+          pxStreak(cx + dx * TILE * .25 + ox, cy + dy * TILE * .25 + oy, cx + dx * TILE * (.45 + .6 * p) + ox, cy + dy * TILE * (.45 + .6 * p) + oy, u * 1.6, col, 1 - q * .5, .2); }
+      }
+      break;
+    }
+    case 'slam': {
+      if (w === 'shield') { // 방패 치기: 앞쪽 반원 충격 3겹 + 속도선
+        for (let k = 0; k < 3; k++) { const q = Math.min(1, Math.max(0, f * 1.4 - k * .12)), r = TILE * (.45 + .22 * k + .35 * q); ctx.fillStyle = k ? pxLite(col) : '#ffffff'; ctx.globalAlpha = (1 - q) * (1 - k * .25); pxRing(cx, cy, r, r, u, d - .85 + k * .1, d + .85 - k * .1); }
+        pxSpeed(cx + dx * TILE * .6, cy + dy * TILE * .6, d, TILE * .45, 3, pxLite(col), 1 - f, 9);
+      } else if (f > .5) { // 망치: 땅 충격
+        const q = (f - .5) / .5; pxGroundShock(tx, ty + TILE * .28, TILE * (.35 + .4 * q), q, col, 1 - q * q);
+      }
+      break;
+    }
+    case 'swing': {
+      if (w === 'flail') { // 사슬추: 손 둘레 원형 회전 잔상 + 사슬 점
+        const r = TILE * .78, h = d - 1.8 + 3.2 * easeOut(f); pxCrescent(cx, cy, r, h - 4.4, h, u * 1.6, col, { al: 1 - f * f });
+        ctx.fillStyle = '#cfd3e0'; for (let i = 1; i < 6; i++) { ctx.globalAlpha = 1 - f; pxSq(cx + Math.cos(h) * r * i / 6, cy + Math.sin(h) * r * i / 6, u); }
+      }
+      break;
+    }
+    case 'bow': {
+      if (w === 'musket') { if (f > .28 && f < .62) { const q = (f - .28) / .34, mx = cx + dx * TILE * .95, my = cy + dy * TILE * .75; pxBurst(mx, my, TILE * (.28 - .12 * q), 6, '#ffb060', d, 1 - q); }
+        ctx.globalCompositeOperation = 'source-over'; for (let i = 0; i < 4; i++) { const q = Math.max(0, f - .3 - i * .05) / .7; if (q <= 0) continue; ctx.globalAlpha = .55 * (1 - q); ctx.fillStyle = i % 2 ? '#8a8494' : '#b0aab8'; pxDisc(cx + dx * TILE * (1 + q * .5) + (i - 1.5) * u * 2, cy + dy * TILE * .8 - q * TILE * .6 - i * u, u * (2 + i + q * 3), u); } }
+      else if (f > .4 && f < .75) { const q = (f - .4) / .35; ctx.fillStyle = pxLite(col); for (let k = 0; k < 2; k++) { const r = TILE * (.42 + .18 * k + .2 * q); ctx.globalAlpha = (1 - q) * .8; pxRing(cx, cy, r, r, u, d - .5, d + .5); } } // 시위 튕김 바람
+      break;
+    }
+    case 'staff': {
+      const tx2 = cx + dx * TILE * .75, ty2 = cy + dy * TILE * .75;
+      if (w === 'sling') { const r = TILE * .32; ctx.fillStyle = col; pxCrescent(cx, cy - TILE * .55, r, T * 18 - 4, T * 18, u * 1.4, col, { al: (1 - f) * .9 }); }
+      else if (w === 'chakram') { ctx.globalAlpha = 1 - f; pxStar(tx2, ty2, u * 4 * (1 - f), u, '#e8f4ff'); }
+      else { // 지팡이: 끝으로 빛알이 모였다 터짐
+        ctx.fillStyle = '#c8f0ff'; for (let i = 0; i < 8; i++) { const an = i * .785 + f * 2, rr = TILE * .45 * (1 - Math.min(1, f * 2)); ctx.globalAlpha = Math.min(1, f * 4) * (1 - f); pxSq(tx2 + Math.cos(an) * rr, ty2 + Math.sin(an) * rr, u); }
+        if (f > .35) { ctx.globalAlpha = 1 - f; pxStar(tx2, ty2, u * 4, u, '#c8f0ff'); ctx.fillStyle = '#c8f0ff'; pxRing(tx2, ty2, TILE * .2 * (f - .2), TILE * .2 * (f - .2), u); }
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/* 무기 발사체: 석궁 볼트·총알·돌·차크람 (화살은 pxArrow, 마력탄은 pxOrb) */
+function pxProjW(p, x, y, ang, f) {
+  const u = pxU(), dx = Math.cos(ang), dy = Math.sin(ang);
+  switch (p.kind) {
+    case 'cbolt': ctx.save(); ctx.globalCompositeOperation = 'lighter'; pxSpeed(x - dx * u * 6, y - dy * u * 6, ang, TILE * .45, 3, '#e8e4f0', .8, p.x0); ctx.restore();
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang); ctx.fillStyle = '#4a3220'; ctx.fillRect(-9 * u, -u * .75, 15 * u, 1.5 * u); ctx.fillStyle = '#a07a4a'; ctx.fillRect(-9 * u, -u * .75, 15 * u, u * .5);
+      ctx.fillStyle = '#d8dce8'; ctx.beginPath(); ctx.moveTo(10 * u, 0); ctx.lineTo(6 * u, -2 * u); ctx.lineTo(6 * u, 2 * u); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#5a5e70'; ctx.fillRect(-10 * u, -2 * u, 2 * u, 4 * u); ctx.restore(); return true;
+    case 'bullet': ctx.save(); ctx.globalCompositeOperation = 'lighter'; pxStreak(x - dx * TILE * .9, y - dy * TILE * .9, x, y, u * .8, '#ffb060', .9, .05); ctx.fillStyle = '#fff4d0'; pxSq(x, y, 2 * u);
+      ctx.fillStyle = '#ffb060'; for (let i = 0; i < 3; i++) { const q = pxH(p.x0 + i, Math.floor(f * 12)); ctx.globalAlpha = .7; pxSq(x - dx * TILE * q * .6 + (q - .5) * u * 4 * dy, y - dy * TILE * q * .6 - (q - .5) * u * 4 * dx, u); } ctx.restore(); return true;
+    case 'stone': { const h = Math.sin(Math.PI * f) * TILE * .7, yy = y - h; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#d8d2c8';
+      for (let i = 1; i <= 4; i++) { const g = Math.max(0, f - i * .05); ctx.globalAlpha = .5 * (1 - i / 5); pxSq((p.x0 + (p.x1 - p.x0) * g + .5) * TILE - camXY[0], (p.y0 + (p.y1 - p.y0) * g + .5) * TILE - Math.sin(Math.PI * g) * TILE * .7 - camXY[1], u * Math.max(1, 3 - i)); }
+      ctx.restore(); ctx.fillStyle = '#4a4440'; pxDisc(x, yy, u * 2.6, u); ctx.fillStyle = '#9a9288'; pxDisc(x - u * .6, yy - u * .6, u * 1.6, u); ctx.fillStyle = '#d8d0c4'; pxSq(x - u, yy - u, u); return true; }
+    case 'chakram': { const im = WSPR.chakram, s = TILE * .55; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#cfe0ff';
+      for (let k = 0; k < 2; k++) { ctx.globalAlpha = .5 - k * .2; pxRing(x - dx * u * 4 * (k + 1), y - dy * u * 4 * (k + 1), s * .45, s * .45, u, T * 20 + k, T * 20 + k + 2.4); } ctx.restore();
+      if (im) { ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(T * 22); ctx.drawImage(im, -s / 2, -s / 2, s, s); ctx.restore(); } return true; }
+  }
+  return false;
+}
+let camXY = [0, 0];

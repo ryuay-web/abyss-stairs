@@ -74,8 +74,11 @@ function vfxEnemySwing(e) {
   addFx({ type: 'eswipe', x: P.x, y: P.y, dx, dy, life: .26, max: .26, heavy, col: e.boss ? '#ffb07a' : e.elite ? '#ffd27a' : '#ff8a7a', delay: Math.max(0, fxDelay - .02) });
 }
 /* 내가 칠 때(적 피격): 타격 별 + 파편. 지속 피해(dot)는 제외 */
-function vfxHit(e, color, crit) {
-  addFx({ type: 'hit', x: e.x, y: e.y, kx: e.kx || 0, ky: e.ky || 0, life: crit ? .32 : .22, max: crit ? .32 : .22, col: color || '#fff2c8', crit: !!crit, seed: (e.x * 7 + e.y * 13 + turn) % 17, delay: fxDelay });
+const HIT_CLS = { sword: 'blade', axe: 'blade', scythe: 'blade', dagger: 'pierce', spear: 'pierce', bow: 'pierce', crossbow: 'pierce', musket: 'pierce',
+  hammer: 'blunt', gauntlet: 'blunt', shield: 'blunt', flail: 'blunt', sling: 'blunt', staff: 'magic', chakram: 'blade' };
+function vfxHit(e, color, crit, w) {
+  const kx = e.kx || Math.sign(e.x - P.x), ky = e.ky || Math.sign(e.y - P.y);
+  addFx({ type: 'hit', x: e.x, y: e.y, kx: e.kx || 0, ky: e.ky || 0, dx: kx, dy: ky, cls: HIT_CLS[w] || 'blade', wc: typeof wTrailCol === 'function' ? wTrailCol() : '#b8b2cc', life: crit ? .32 : .22, max: crit ? .32 : .22, col: color || '#fff2c8', crit: !!crit, seed: (e.x * 7 + e.y * 13 + turn) % 17, delay: fxDelay });
 }
 function drawVfx(f, a, camX, camY) {
   const cx = (f.x + .5) * TILE - camX, cy = (f.y + .5) * TILE - camY, t = 1 - a;
@@ -85,11 +88,7 @@ function drawVfx(f, a, camX, camY) {
     // 원의 중심을 적 칸에 두고, 반지름 0.95칸 호가 내 몸을 가로지른다
     const ang = Math.atan2(-f.dy, -f.dx), ex = cx - f.dx * TILE, ey = cy - f.dy * TILE, toP = Math.atan2(f.dy, f.dx);
     const r = TILE * (f.heavy ? 1.02 : .92), sweep = Math.PI * (f.heavy ? .62 : .5), p = Math.min(1, t * 2.4), tail = Math.max(0, t * 2.4 - .6);
-    for (let k = 0; k < 3; k++) {
-      ctx.strokeStyle = k === 2 ? '#ffffff' : f.col; ctx.globalAlpha = a * (k === 0 ? .35 : k === 1 ? .75 : .95);
-      ctx.lineWidth = K * (k === 0 ? 3.4 : k === 1 ? 2 : .9) * (f.heavy ? 1.3 : 1);
-      ctx.beginPath(); ctx.arc(ex, ey, r - k * K * .5, toP - sweep / 2 + sweep * Math.min(p, tail), toP - sweep / 2 + sweep * p); ctx.stroke();
-    }
+    pxCrescent(ex, ey, r + pxU(), toP - sweep / 2 + sweep * Math.min(p, tail), toP - sweep / 2 + sweep * p, pxU() * (f.heavy ? 5 : 3.5), f.col, { al: a, jag: f.heavy ? .5 : 0 });
     // 피격 파편 (시드 고정)
     if (t > .2) for (let i = 0; i < 7; i++) {
       const aa = ang + Math.PI + (i - 3) * .32, d = TILE * (.15 + (t - .2) * .9 * (1 + (i % 3) * .25));
@@ -99,7 +98,7 @@ function drawVfx(f, a, camX, camY) {
     }
   } else if (f.type === 'hit') {
     // 네 갈래 타격 별(커졌다 줄어듦) + 맞은 방향으로 튀는 파편
-    const s = TILE * (f.crit ? .62 : .42) * Math.sin(Math.PI * Math.min(1, t * 1.6));
+    const s = TILE * (f.crit ? .6 : f.cls === 'blunt' ? .2 : .3) * Math.sin(Math.PI * Math.min(1, t * 1.6));
     const hx = cx - f.kx * TILE * .18, hy = cy - f.ky * TILE * .18;
     ctx.globalAlpha = a; ctx.fillStyle = f.col;
     const star = (L, w) => { ctx.beginPath(); ctx.moveTo(hx, hy - L); ctx.lineTo(hx + w, hy - w); ctx.lineTo(hx + L, hy); ctx.lineTo(hx + w, hy + w); ctx.lineTo(hx, hy + L); ctx.lineTo(hx - w, hy + w); ctx.lineTo(hx - L, hy); ctx.lineTo(hx - w, hy - w); ctx.closePath(); ctx.fill(); };
@@ -111,8 +110,21 @@ function drawVfx(f, a, camX, camY) {
       ctx.globalAlpha = a * .45; ctx.fillStyle = f.col; pxSq(qx - Math.cos(aa) * q * 1.6, qy - Math.sin(aa) * q * 1.6, pxU());
       ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? f.col : '#ffffff'; pxSq(qx, qy, q);
     }
+    vfxHitCls(f, hx, hy, a, t);
   }
   ctx.restore(); ctx.globalAlpha = 1;
+}
+
+/* 무기 종류별 타격 덧그림: 베기 = 대각 베인 자국, 찌르기 = 앞으로 튀는 불티, 둔기 = 뾰족 충격 별 + 조각, 마법 = 고리 */
+function vfxHitCls(f, hx, hy, a, t) {
+  const u = pxU(), d = Math.atan2(f.dy || 0, f.dx || 1), c = f.wc;
+  if (f.cls === 'blade') { const an = d + Math.PI / 2 + (f.seed % 3 - 1) * .35 - .6, L = TILE * .5 * Math.min(1, t * 4), ca = Math.cos(an), sa = Math.sin(an);
+    pxStreak(hx - ca * L, hy - sa * L, hx + ca * L, hy + sa * L, u * 2.2, c, a, .35); }
+  else if (f.cls === 'pierce') { ctx.fillStyle = pxLite(c); for (let i = 0; i < 5; i++) { const an = d + (i - 2) * .32, r0 = TILE * (.12 + .5 * t), r1 = r0 + TILE * .14; ctx.globalAlpha = a; pxLn(hx + Math.cos(an) * r0, hy + Math.sin(an) * r0, hx + Math.cos(an) * r1, hy + Math.sin(an) * r1, u); } }
+  else if (f.cls === 'blunt') { pxBurst(hx, hy, TILE * (.2 + .25 * Math.sin(Math.PI * Math.min(1, t * 1.6))), 8, c, f.seed, a * .85);
+    ctx.fillStyle = '#8a8090'; for (let i = 0; i < 4; i++) { const an = d + (i - 1.5) * .8, r = TILE * (.2 + .5 * t); ctx.globalAlpha = a; pxSq(hx + Math.cos(an) * r, hy + Math.sin(an) * r + TILE * t * t * .3, 2 * u); } }
+  else { ctx.fillStyle = '#c8f0ff'; ctx.globalAlpha = a; const r = TILE * (.15 + .4 * t); pxRing(hx, hy, r, r, u); }
+  ctx.globalAlpha = 1;
 }
 
 /* ---------- 정예·보스: 발밑 문양 · 기운 ---------- */

@@ -59,7 +59,18 @@ add(['stairs', 'doorC', 'doorS', 'torch', 'chest', 'chestO', 'hp', 'mp', 'tSpike
 add(['player'], 'px_hero_v2_gpt.png', 1, 1, fill=.92, colors=40)   # 기본 캐릭터(리뉴얼)
 for nm, im in zip([f'player_{k}' for k in ('fire', 'frost', 'storm', 'venom', 'blood', 'steel', 'shadow', 'ward', 'arcane', 'light', 'earth', 'wind')], blobs(os.path.join(RAW, 'px_hero_schools_gpt.png'), 12, 3)):
     SPRITES.append((nm, despeck(outline(dot(im, 64, 36, 'bottom', .92))), 1))   # 주 계열 외형(덩어리 단위로 잘라 이웃 칸 망토가 섞이지 않게)
-add([None, 'w_sword', 'w_axe', 'w_dagger', 'w_spear', 'w_hammer', 'w_bow', 'w_staff'], 'px_hero_weapons_gpt.png', 4, 2, kind='weapon')
+# 무기 14종 (5×3, 마지막 칸 비움). 예전 7종 시트 px_hero_weapons_gpt.png는 원본 보관만
+add(['w_' + t for t in ('sword', 'axe', 'dagger', 'spear', 'hammer', 'bow', 'staff', 'scythe', 'flail', 'gauntlet', 'shield', 'crossbow', 'sling', 'chakram', 'musket')], 'px_weapons14_gpt.png', 5, 3, kind='weapon')
+# 무기끼리 크기 차이: 손잡이(왼쪽 아래) 기준으로 줄임
+WSCALE = {'w_dagger': .72, 'w_gauntlet': .6, 'w_shield': .7, 'w_chakram': .64, 'w_sling': .78, 'w_flail': .9, 'w_spear': 1.0, 'w_staff': .96}
+for i, (nm, im, su) in enumerate(SPRITES):
+    if nm in WSCALE:
+        a = np.asarray(im); ys, xs = np.nonzero(a[..., 3]); c = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+        k = WSCALE[nm]; c = c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.NEAREST)
+        z = Image.new('RGBA', im.size)
+        if nm in ('w_gauntlet', 'w_shield', 'w_chakram'): z.paste(c, ((im.width - c.width) // 2, (im.height - c.height) // 2), c)   # 정면 물건은 가운데
+        else: z.paste(c, (1, im.height - 1 - c.height), c)
+        SPRITES[i] = (nm, z, su)
 # 맵 오브젝트 13종 (이스터에그·제단·무덤·쪽지·샘·NPC 3) — 5×3칸, 작은 물건은 칸을 덜 채움
 EGG = 'px_eggs_gpt.png'
 add(['shrine', 'grave', None, None, 'tomb', None, 'well', 'statue', 'cloak', 'spring'], EGG, 5, 3, colors=30, kind='obj', fill=.9)
