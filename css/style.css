@@ -1512,3 +1512,30 @@ body.bossfight #toast{top:calc(var(--bossY,140px) + 30px);background:linear-grad
  #bar #bExplore img,#bar #bExplore img.hi{width:60px;height:60px;margin-left:-30px;top:0}
  #bar #bExplore small{left:auto;right:2px;top:-8px;margin-left:0;z-index:3}
 }
+
+/* ================= GPT 아이콘: 유물 · 층 법칙 · 상점 · 특전 · 무기 ================= */
+img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 1px 1px #000c)}
+/* 유물: 등급 색 틀 안 그림 */
+.rpick i:has(.gx),.rel i:has(.gx){width:52px;height:52px;padding:3px;border-radius:8px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 22%,#120c10),#08060a 75%);box-shadow:inset 0 0 0 1px #000,0 0 10px color-mix(in srgb,var(--rc) 30%,transparent)}
+.rel i:has(.gx){width:38px;height:38px;padding:2px;border-radius:6px}
+.rpick:hover i:has(.gx) .gx,.rpick:focus i:has(.gx) .gx{animation:giBob .9s ease-in-out infinite}
+.rpick[style*="#ff5a7a"] i:has(.gx){animation:giMyth 2.2s ease-in-out infinite}
+@keyframes giBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.06)}}
+@keyframes giMyth{0%,100%{box-shadow:inset 0 0 0 1px #000,0 0 8px #ff5a7a55}50%{box-shadow:inset 0 0 0 1px #000,0 0 18px #ff5a7acc}}
+/* 층 법칙 */
+#lawBar .law i:has(.gx){width:24px;height:24px;padding:1px;background:#0c0708;border-radius:5px}
+.lawi i:has(.gx){width:46px;height:46px;padding:2px;border-radius:8px;background:radial-gradient(circle at 50% 40%,#3a1a14,#0c0708 75%)}
+@media (max-width:860px),(max-aspect-ratio:5/6){#lawBar .law i:has(.gx){width:21px;height:21px}}
+/* 상점: 틀 없는 그림 + 바닥 빛 */
+.gi.gxs{position:relative;display:block;background:radial-gradient(closest-side,#c9a25c33,#c9a25c00 80%)}
+.gi.gxs img{object-fit:contain;filter:drop-shadow(0 2px 3px #000c)}
+/* 특전 */
+.cxpk:has(.gx){display:grid;grid-template-columns:48px 1fr;column-gap:10px;align-items:center}
+.cxpk .gx{grid-row:1/4;width:48px;height:48px;filter:grayscale(.9) brightness(.55) drop-shadow(0 1px 1px #000)}
+.cxpk.on .gx{filter:drop-shadow(0 0 6px #9ff5cf55) drop-shadow(0 1px 1px #000)}
+/* 알림판 위 그림(유물·특전·히든 문장): 튀어나오며 빛 */
+#bnr .bi{width:84px;height:84px;object-fit:contain;margin-bottom:-18px;position:relative;z-index:1;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--bc) 70%,transparent)) drop-shadow(0 4px 6px #000)}
+#bnr.on .bi{animation:bnrIc .7s cubic-bezier(.2,1.5,.4,1) both,bnrFloat 2s ease-in-out .7s infinite}
+@keyframes bnrIc{0%{transform:translateY(16px) scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bnrFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (min-width:861px) and (min-aspect-ratio:5/6){#bnr .bi{width:104px;height:104px}}

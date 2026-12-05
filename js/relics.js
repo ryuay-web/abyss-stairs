@@ -44,16 +44,16 @@ const bossRelicW=()=>{const L=BAL.relic.boss;let w=L[0].w;for(const x of L)if(fl
 function relicGain(id,quiet){if(!id||hasR(id))return;P.relics=P.relics||[];P.relics.push(id);const r=CT.RELICS[id],T=CT.RELIC_TIER[r.t];metaFind('relic_'+id);
  if(id==='dice')P.rerolls=0;
  const st=S();P.hp=Math.min(P.hp,st.maxHp);
- if(!quiet){banner(`${T.n} 유물`,`${r.n} — ${r.d}`,T.c);log(`유물 「${r.n}」 — ${r.d}`,'gold');sfx(r.t>=2?'r3':'r1');lightAt(P.x,P.y,3,T.c,.6);burst(P.x,P.y,T.c,18,2.5,1);}
+ if(!quiet){banner(`${T.n} 유물`,`${r.n} — ${r.d}`,T.c,GI('relic',id));log(`유물 「${r.n}」 — ${r.d}`,'gold');sfx(r.t>=2?'r3':'r1');lightAt(P.x,P.y,3,T.c,.6);burst(P.x,P.y,T.c,18,2.5,1);}
  updateUI();}
 /* 정예·상자에서 낮은 확률로 1개 */
 function relicDrop(src){const p=src==='elite'?BAL.relic.elite:BAL.relic.chest;if(Math.random()<p){const id=relicRoll(1,BAL.relic.dropW)[0];if(id)relicGain(id);}}
 /* 보스: 3개 중 1개 */
 function showRelicPick(){const ids=relicRoll(3,bossRelicW());if(!ids.length){openNext();return;}sfx('card');
  const take=id=>{closeModal();relicGain(id);};const skip=()=>{closeModal();log('유물을 두고 떠났다','dim');};
- openModal(`<h2>유물 선택</h2><p class="sub">하나를 고른다. 같은 유물은 다시 나오지 않고, 신화는 한 도전에 1개.</p><div class="rlist">${ids.map((id,i)=>{const r=CT.RELICS[id],T=CT.RELIC_TIER[r.t];return`<button class="rpick" data-id="${id}" style="--rc:${T.c}"><kbd>${i+1}</kbd><i>${esc(r.g)}</i><div><small>${T.n}</small><b>${esc(r.n)}</b><span>${esc(r.d)}</span></div></button>`;}).join('')}</div><div class="mrow"><button class="btn" id="rSkip">두고 간다 (Esc)</button></div>`,
+ openModal(`<h2>유물 선택</h2><p class="sub">하나를 고른다. 같은 유물은 다시 나오지 않고, 신화는 한 도전에 1개.</p><div class="rlist">${ids.map((id,i)=>{const r=CT.RELICS[id],T=CT.RELIC_TIER[r.t];return`<button class="rpick" data-id="${id}" style="--rc:${T.c}"><kbd>${i+1}</kbd><i>${gImg('relic',id,esc(r.g))}</i><div><small>${T.n}</small><b>${esc(r.n)}</b><span>${esc(r.d)}</span></div></button>`;}).join('')}</div><div class="mrow"><button class="btn" id="rSkip">두고 간다 (Esc)</button></div>`,
   {num:ids.map(id=>()=>take(id)),esc:skip});
  $('mbox').querySelectorAll('.rpick').forEach(b=>b.onclick=()=>take(b.dataset.id));$('rSkip').onclick=skip;}
 /* 정보 패널 */
 function renderRelics(){const el=$('relList');if(!el)return;const own=P.relics||[],key=own.join(',');if(el.dataset.k===key)return;el.dataset.k=key;
- el.innerHTML=own.length?own.map(id=>{const r=CT.RELICS[id],T=CT.RELIC_TIER[r.t];return`<div class="rel" style="--rc:${T.c}"><i>${esc(r.g)}</i><div><b>${esc(r.n)}</b><small>${esc(r.d)}</small></div></div>`;}).join(''):'<div class="dim">보스를 쓰러뜨리면 유물을 고를 수 있다</div>';}
+ el.innerHTML=own.length?own.map(id=>{const r=CT.RELICS[id],T=CT.RELIC_TIER[r.t];return`<div class="rel" style="--rc:${T.c}"><i>${gImg('relic',id,esc(r.g))}</i><div><b>${esc(r.n)}</b><small>${esc(r.d)}</small></div></div>`;}).join(''):'<div class="dim">보스를 쓰러뜨리면 유물을 고를 수 있다</div>';}

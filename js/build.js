@@ -17,12 +17,12 @@ function metaFind(k){if(!META.found[k]){META.found[k]=1;saveMeta();}}
 const perkCount=()=>(CT.PERKS||[]).filter(p=>META.perks[p.id]).length;
 const stoneMul=()=>1+(perkCount()>=3?.1:0)+.1*((META.shop||{}).stone||0)+(P&&P.mark?0:0);
 function gainStone(n,why){if(!P||n<=0)return;let g=Math.max(1,Math.round(n*stoneMul()*(why==='perk'?1:DIFF().stone)));/* 유물 보정 */if(typeof relicStone==='function'&&why!=='perk')g=Math.max(1,Math.round(g*relicStone()*curseStone()*(P.stashTax?BAL.stash.tax:1)));META.stone=(META.stone||0)+g;P.stoneRun=(P.stoneRun||0)+g;{const k=why||'floor';(P.stoneBy=P.stoneBy||{})[k]=(P.stoneBy[k]||0)+g;}saveMeta();if(why)ft(P.x,P.y,`◆ +${g}`,'#e0b8ff');}
-function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0');log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
+function earnPerk(id){if(META.perks[id])return;setTimeout(()=>gainStone((CT.STONE||{}).perk||15,'perk'),0);const p=(CT.PERKS||[]).find(x=>x.id===id);if(!p)return;META.perks[id]=Date.now();saveMeta();if(P){(P.newPerks=P.newPerks||[]).push(id);}banner('특전 달성',p.n+' — 다음 도전부터 '+p.d,'#7cf0c0',GI('perk',id));log(`특전 「${p.n}」 달성 — 다음 도전부터 ${p.d}`,'gold');}
 
 /* ================= 계열 공명 · 직업 ================= */
 const AS=p=>(window.ASSET&&window.ASSET[p])||p;
 /* 문장 그림이 없는 계열(신규 히든 4)은 글자 문장으로 대신 */
-const EMB_HAVE=new Set(['arcane','blood','chaos','earth','fire','frost','light','shadow','steel','storm','venom','void','ward','wind']);
+const EMB_HAVE=new Set(['plague','judge','magma','tempest','arcane','blood','chaos','earth','fire','frost','light','shadow','steel','storm','venom','void','ward','wind']);
 const emb=(k,c='emb')=>EMB_HAVE.has(k)?`<img class="${c}" src="${AS('assets/emblem/'+k+'.webp')}" alt="">`:(typeof hasIcon==='function'&&hasIcon('awk_'+k)?`<span class="${c} embg embpx" style="--c:${(SCH[k]||{}).c||'#c9a25c'};--i:${iconIdx('awk_'+k)}"></span>`:`<span class="${c} embg" style="--c:${(SCH[k]||{}).c||'#c9a25c'}">${esc((SCH[k]||{}).g||'?')}</span>`);
 const CT=window.ABYSS_CONTENT||{},SCH=CT.SCHOOLS||{},CARD_SCH={};
 for(const id in (CT.CARD_SCHOOL||{})){const v=CT.CARD_SCHOOL[id];CARD_SCH[id]=Array.isArray(v)?v:[v];}

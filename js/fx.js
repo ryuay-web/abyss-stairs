@@ -24,10 +24,10 @@ function ring(x,y,r,color){addFx({type:'ring',x,y,r,color,life:.38});}
 function zapfx(x0,y0,x1,y1){addFx({type:'zap',x0,y0,x1,y1,life:.26,seed:Math.random()*1000});}
 function flash(color='#fff',a=.5){addFx({type:'flash',color,a,life:.25});}
 function lightAt(x,y,r,col,life=.4){addFx({type:'light',x,y,r,col,life});}
-function banner(text,sub,color){banners.push({text,sub,color,t:0,dur:2.2});}
+function banner(text,sub,color,ic){banners.push({text,sub,color,ic:ic||'',t:0,dur:ic?2.6:2.2});}
 /* 가운데 알림판(DOM): 금 명판 + 한 줄 설명. 시간은 banners(dt·느린 동작 반영)를 따른다 */
 let BNR=null;function bnrDom(bn){const el=$('bnr');if(!el)return;if(!bn){if(BNR){BNR=null;el.classList.remove('on');el.style.opacity=0;}return;}
- if(BNR!==bn){BNR=bn;el.style.setProperty('--bc',bn.color||'#c4b4ff');el.querySelector('b').textContent=bn.text;el.querySelector('span').textContent=bn.sub||'';el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
+ if(BNR!==bn){BNR=bn;el.style.setProperty('--bc',bn.color||'#c4b4ff');el.querySelector('b').textContent=bn.text;el.querySelector('span').textContent=bn.sub||'';const bi=el.querySelector('.bi');if(bi){if(bn.ic)bi.src=bn.ic;bi.style.display=bn.ic?'':'none';}el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
  const f=bn.t/bn.dur;el.style.opacity=(f<.1?f/.1:f>.78?(1-f)/.22:1).toFixed(3);}
 
 /* ================= 기록 ================= */

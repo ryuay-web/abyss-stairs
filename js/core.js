@@ -100,7 +100,10 @@ let PX_ON=false;
   PX_ON=true;for(const k of Object.keys(urlCache)){if(k.startsWith('_'))continue;urlCache['_'+k]=urlCache[k];delete urlCache[k];}try{$('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');setHudIcons();}catch(e){}if(typeof P!=='undefined'&&P)updateUI();};im.src=(window.ASSET&&window.ASSET['assets/px/atlas.png'])||'assets/px/atlas.png';}}
 const urlCache={};
 function cURL(c,key,size=48){if(urlCache[key])return urlCache[key];const o=mkC(size,size),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,size,size);try{return urlCache[key]=o.toDataURL();}catch(e){return urlCache['_'+key]||'';}}
-const wIcon=t=>cURL(WSPR[t],'w'+t);const sIcon=t=>cURL(SPR[t],'s'+t);
+/* GPT 아이콘(assets/icons/<종류>/<id>.webp, 목록 js/gicons.js): 있으면 그림, 없으면 기존 표시 */
+const GI=(k,id)=>{if(typeof GICON==='undefined'||!(GICON[k]||[]).includes(id))return'';const p='assets/icons/'+k+'/'+id+'.webp';return(window.ASSET&&window.ASSET[p])||p;};
+const gImg=(k,id,fb)=>{const u=GI(k,id);return u?`<img class="gx" src="${u}" alt="">`:fb;};
+const wIcon=t=>GI('weap',t)||cURL(WSPR[t],'w'+t);const sIcon=t=>cURL(SPR[t],'s'+t);
 const iIcon=k=>cURL(mkS(ISRC[k],null,9),'i'+k,27);
 [['icHeart','heart'],['icHp','heart'],['icMp','drop'],['icXp','star'],['icEye','eye'],['icBook','book'],['icRes','star'],['icRel','star'],['icScroll','scroll'],['icSearch','search'],['icExplore','eye'],['icStair','stair'],['miHp','heart'],['miMp','drop']].forEach(([id,k])=>$(id).src=iIcon(k));
 $('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');

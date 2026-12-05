@@ -10,7 +10,7 @@ const cnt=()=>(P.cnt=P.cnt||{skillKill:0,lawFl:0,dotKill:0,eliteKill:0,burnKill:
 let DOTCTX=0;
 /* 해금 진행: [현재, 목표] */
 function hidProg(k){const c=cnt(),U=BAL.hid.unlock;return[{void:c.skillKill,chaos:c.lawFl,plague:c.dotKill,judge:c.eliteKill,magma:c.burnKill,tempest:c.tgDodge}[k]||0,U[k]];}
-function hidCheck(silent){if(!P)return;P.hid=P.hid||{};for(const k of HIDK){if(P.hid[k])continue;const[v,need]=hidProg(k);if(v>=need){P.hid[k]=true;metaFind('sch_'+k);if(!silent){banner('히든 계열 해금',SCH[k].n+' — 이제 카드에 등장합니다',SCH[k].c);log(`히든 계열 「${SCH[k].n}」 해금 (${SCH[k].unlock})`,'gold');sfx('r3');}}}}
+function hidCheck(silent){if(!P)return;P.hid=P.hid||{};for(const k of HIDK){if(P.hid[k])continue;const[v,need]=hidProg(k);if(v>=need){P.hid[k]=true;metaFind('sch_'+k);if(!silent){banner('히든 계열 해금',SCH[k].n+' — 이제 카드에 등장합니다',SCH[k].c,EMB_HAVE.has(k)?AS('assets/emblem/'+k+'.webp'):'');log(`히든 계열 「${SCH[k].n}」 해금 (${SCH[k].unlock})`,'gold');sfx('r3');}}}}
 /* 처치 실적 */
 function hidOnKill(e){if(e.summoned||e.evtOnly)return;const c=cnt();if(castingId)c.skillKill++;if(DOTCTX)c.dotKill++;if(e.elite||e.boss)c.eliteKill++;if(e.st.burn>0)c.burnKill++;
  /* 역병 II·IV: 처치 시 주변 1칸 원소 상태 / 독기 카드 */
