@@ -298,3 +298,70 @@ const BARF=(()=>{const im=new Image(),p='assets/ui/gpt/bar_hp.webp';im.src=(wind
 function drawBarFrame(c,bx,by,bw,bh){const im=BARF;if(!im.complete||!im.naturalWidth)return false;const iw=im.naturalWidth,ih=im.naturalHeight,s=ih/72,cy0=21.8*s,cy1=55.7*s,R=46*s,inR=10.4*s,k=bh/(cy1-cy0),fy=by-cy0*k,fh=ih*k,m0=150*s;
  c.save();c.imageSmoothingEnabled=true;c.drawImage(im,m0,0,iw-R-m0,ih,bx,fy,bw,fh);c.drawImage(im,iw-R,0,R,ih,bx+bw-inR*k,fy,R*k,fh);
  c.translate(bx+inR*k,0);c.scale(-1,1);c.drawImage(im,iw-R,0,R,ih,0,fy,R*k,fh);c.restore();return true;}
+
+/* ── 보스방 업그레이드 ──
+   소환진: 바닥 새김(FA.rune) 위에 보스 색으로 도는 이중 고리 + 룬 8개 + 육망성. 문 열기 전엔 흐리게, 전투 중 밝게, 2페이즈 붉게 */
+const BOSS_RUNES = [[[-1,-1,1,1],[0,-1,0,1]],[[-1,1,0,-1],[0,-1,1,1],[-.6,.2,.6,.2]],[[-1,-1,-1,1],[-1,0,1,-1],[-1,0,1,1]],[[0,-1,0,1],[-1,-.3,1,-.3],[-.7,.6,.7,.6]],
+  [[-1,-1,1,-1],[1,-1,-1,1],[-1,1,1,1]],[[-1,0,1,0],[0,-1,-1,0],[0,1,1,0]],[[-1,1,-1,-1],[-1,-1,1,1],[1,1,1,-1]],[[0,-1,-1,1],[0,-1,1,1],[0,-1,0,.2]]];
+let bossKindLast = 'king';
+function bossCols(be) { if (be) bossKindLast = be.kind || bossKindLast; const c = BOSS_AURA[bossKindLast] || BOSS_AURA.king; return be && be.ph2 ? ['#ff4a5a', '#ffb0b8'] : c; }
+function drawBossSigil(B, camX, camY, be, state) {
+  const cx = B.cx * TILE - camX, cy = B.cy * TILE - camY, r = B.r * TILE, [c1, c2] = bossCols(be), ph2 = be && be.ph2;
+  const lv = state === 'fight' ? (ph2 ? .75 + .2 * Math.sin(T * 5) : .55 + .12 * Math.sin(T * 1.6)) : state === 'wait' ? .26 + .08 * Math.sin(T * 1.1) : .1;
+  const sp = ph2 ? 1.8 : 1, lw = Math.max(1, K * .8);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  // 중심 광채
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.05); g.addColorStop(0, c1 + '44'); g.addColorStop(.55, c1 + '14'); g.addColorStop(1, c1 + '00');
+  ctx.globalAlpha = lv; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 1.05, 0, Math.PI * 2); ctx.fill();
+  // 바깥 고리: 끊긴 호 + 눈금
+  ctx.strokeStyle = c1; ctx.lineWidth = lw; const n = 36, a0 = T * .18 * sp;
+  for (let i = 0; i < n; i++) { if (i % 9 === 4) continue; const a = a0 + i * 2 * Math.PI / n; ctx.beginPath(); ctx.arc(cx, cy, r + TILE * .2, a, a + Math.PI / n * 1.5); ctx.stroke(); }
+  ctx.globalAlpha = lv * .7; for (let i = 0; i < 72; i++) { const a = a0 + i * Math.PI / 36, l = i % 6 ? TILE * .08 : TILE * .2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r + TILE * .32), cy + Math.sin(a) * (r + TILE * .32)); ctx.lineTo(cx + Math.cos(a) * (r + TILE * .32 + l), cy + Math.sin(a) * (r + TILE * .32 + l)); ctx.stroke(); }
+  // 룬 8개(반대로 돌며 하나씩 차례로 밝아짐)
+  const rr = r - TILE * .55, gs = TILE * .2, a1 = -T * .12 * sp;
+  for (let i = 0; i < 8; i++) { const a = a1 + i * Math.PI / 4, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, wave = .35 + .65 * Math.max(0, Math.sin(T * 1.4 * sp - i * .785));
+    ctx.globalAlpha = lv * wave; ctx.strokeStyle = wave > .8 ? c2 : c1; ctx.lineWidth = lw * 1.2;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.beginPath(); for (const [p, q, s, u] of BOSS_RUNES[i]) { ctx.moveTo(p * gs, q * gs); ctx.lineTo(s * gs, u * gs); } ctx.stroke(); ctx.restore(); }
+  // 안쪽 고리 + 육망성(두 삼각형이 서로 반대로 돔)
+  ctx.globalAlpha = lv * .8; ctx.strokeStyle = c1; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, rr - TILE * .42, 0, Math.PI * 2); ctx.stroke();
+  const tr = rr - TILE * .5;
+  for (const [dir, off] of [[1, 0], [-1, Math.PI]]) { const b = T * .25 * sp * dir + off; ctx.beginPath(); for (let j = 0; j < 3; j++) { const a = b - Math.PI / 2 + j * 2 * Math.PI / 3, X = cx + Math.cos(a) * tr, Y = cy + Math.sin(a) * tr; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.closePath(); ctx.stroke(); }
+  // 중심 눈
+  ctx.globalAlpha = lv; ctx.fillStyle = c2; const pr = TILE * (.12 + .05 * Math.sin(T * 3 * sp)); ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/* 위쪽 벽 깃발: 보스 색 천에 보스 문장. 3칸마다, 아래가 통로인 곳은 건너뜀 */
+function drawBossSign(kind, x, y, s, col) {
+  ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, s * .14);
+  if (kind === 'lord') { ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * .9, y, x, y + s * .8); ctx.quadraticCurveTo(x - s * .9, y, x, y - s); ctx.fill(); }
+  else if (kind === 'queen') { ctx.beginPath(); ctx.arc(x, y, s * .38, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); for (const d of [-1, 1]) for (const a of [-.5, 0, .5]) { ctx.moveTo(x, y); ctx.lineTo(x + d * s * .95, y + a * s * 1.1 - s * .2); } ctx.stroke(); }
+  else if (kind === 'giant') { ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; ctx.moveTo(x - Math.cos(a) * s, y - Math.sin(a) * s); ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(x - s * .8, y + s * .5); ctx.lineTo(x - s * .8, y - s * .5); ctx.lineTo(x - s * .4, y); ctx.lineTo(x, y - s * .8); ctx.lineTo(x + s * .4, y); ctx.lineTo(x + s * .8, y - s * .5); ctx.lineTo(x + s * .8, y + s * .5); ctx.closePath(); ctx.fill(); }
+}
+function drawBossBanners(r, sp) {
+  const t = TILE, y0 = r.y - 2, be = enemies.find(e => e.boss && !e.dead), [c1, c2] = bossCols(be), kind = bossKindLast, k = Math.max(1, Math.round(K / 2));
+  const open = (x, y) => walk(x, y) || map[idx(x, y)] === 2;
+  for (let x = r.x + 1; x < r.x + r.w - 1; x++) {
+    if ((x - r.x) % 3 !== 1 || x < 0 || y0 < 0 || !seen[idx(x, y0)] || open(x, y0) || open(x, y0 + 1)) continue;
+    const [px, py] = sp(x, y0), w = Math.round(t * .62), h = Math.round(t * 1.25), bx = Math.round(px + (t - w) / 2), by = Math.round(py + t * .38), sw = Math.sin(T * 1.3 + x * 1.7) * t * .05;
+    ctx.fillStyle = '#00000077'; ctx.fillRect(bx + k * 2, by + k * 2, w, h);
+    // 천(아래 끝 제비꼬리, 바람에 살짝 흔들림)
+    const g = ctx.createLinearGradient(bx, 0, bx + w, 0); g.addColorStop(0, '#0c0608'); g.addColorStop(.5, c1 + 'aa'); g.addColorStop(1, '#0c0608');
+    ctx.fillStyle = '#1a0c10'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + w, by); ctx.lineTo(bx + w + sw, by + h); ctx.lineTo(bx + w / 2 + sw, by + h * .8); ctx.lineTo(bx + sw, by + h); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .55; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#c9a25c'; ctx.lineWidth = k; ctx.stroke();
+    // 가로대
+    ctx.fillStyle = '#8a6a3a'; ctx.fillRect(bx - k * 2, by - k, w + k * 4, k * 3); ctx.fillStyle = '#e8c87a'; ctx.fillRect(bx - k * 2, by - k, w + k * 4, k);
+    // 문장(전투 중엔 맥박)
+    ctx.save(); ctx.globalAlpha = be ? .85 + .15 * Math.sin(T * 2 + x) : .6; ctx.shadowColor = c1; ctx.shadowBlur = be ? 10 : 0;
+    drawBossSign(kind, bx + w / 2 + sw * .4, by + h * .38, w * .3, c2); ctx.restore();
+  }
+}
+
+/* 보스전 화면 가장자리 물들임(2페이즈엔 붉게 맥박) */
+function drawBossVignette(W, H, be) {
+  const [c1] = bossCols(be), a = be.ph2 ? .22 + .08 * Math.sin(T * 4) : .14 + .03 * Math.sin(T * 1.3), r0 = Math.min(W, H) * .42, r1 = Math.hypot(W, H) * .6;
+  const g = ctx.createRadialGradient(W / 2, H / 2, r0, W / 2, H / 2, r1); g.addColorStop(0, c1 + '00'); g.addColorStop(1, c1);
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+}

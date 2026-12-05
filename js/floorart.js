@@ -136,6 +136,5 @@ function drawFloorMotion(camX,camY,x0,y0,x1,y1){if(!FA.c)return;const sx=x0*TS,s
  if(FA.wet){lay(FA.wet,(.22+.14*Math.sin(T*1.3))*lv);lay(FA.wet,(.18+.14*Math.sin(T*1.3+2.1))*lv,Math.round(K));}
  if(FA.glint){lay(FA.glint,(.35+.45*Math.max(0,Math.sin(T*2.2)))*lv);}
  if(FA.rune&&FA.boss){const be=enemies.find(e=>e.boss&&!e.dead),sealed=bossState==='sealed'&&be;const a=sealed?.6+.3*Math.sin(T*3):be?.22+.1*Math.sin(T*1.2):.12;lay(FA.rune,a);
-  if(sealed){const B=FA.boss,cx=(B.cx)*TILE-camX,cy=(B.cy)*TILE-camY,r=B.r*TILE;ctx.globalAlpha=.55;ctx.strokeStyle=B.col;ctx.lineWidth=Math.max(1,K*.8);const n=24;for(let i=0;i<n;i++){const a0=T*.35+i*2*Math.PI/n;ctx.beginPath();ctx.arc(cx,cy,r+TILE*.22,a0,a0+Math.PI/n*.9);ctx.stroke();}
-   ctx.globalAlpha=.35;for(let i=0;i<12;i++){const a0=-T*.6+i*2*Math.PI/12;ctx.beginPath();ctx.arc(cx,cy,r-TILE*.9,a0,a0+Math.PI/12*.6);ctx.stroke();}}}
+  drawBossSigil(FA.boss,camX,camY,be,sealed?'fight':be?'wait':'done');}
  ctx.restore();}
