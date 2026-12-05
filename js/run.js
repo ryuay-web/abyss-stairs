@@ -50,8 +50,8 @@ function nextStepLoose(goal,traps=false){/* 지형 위험(늪·용암·서리)�
   for(const[a,b]of DIR4){const nx=cx+a,ny=cy+b;if(!walk(nx,ny))continue;const n=idx(nx,ny);if(prev[n]>=0||!seen[n])continue;const e=enemyAt(nx,ny);if(e&&!e.dormant)continue;const tr=trapAt(nx,ny);if(!traps&&tr&&!tr.hidden&&!goal(nx,ny))continue;prev[n]=c;q[t++]=n;}}
  return null;}
 function exploreStep(){
- /* 샘은 씻을 저주가 있을 때만 목표(없으면 밟아도 그대로 남아 같은 곳을 오감). 가는 도중 조건이 바뀌면 걸음마다 다시 계산 */
- const needSpring=myCurses().some(w=>!w.pure),want=(x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'&&(i.kind!=='spring'||needSpring));
+ /* 샘은 씻을 저주·상태이상이 있을 때만 목표(없으면 밟아도 그대로 남아 같은 곳을 오감). 가는 도중 조건이 바뀌면 걸음마다 다시 계산 */
+ const needSpring=springNeed(),want=(x,y)=>isFront(x,y)||items.some(i=>i.x===x&&i.y===y&&i.kind!=='weapon'&&(i.kind!=='spring'||needSpring));
  let d=nextStep(want);if(d)return d;
  /* 안전한 길이 없으면: 1) 계단을 이미 봤다면 계단으로 가서 멈춤 2) 계단을 못 봤을 때만 함정·지형 위험을 지나서라도 안 가본 곳으로 */
  const onSt=P.x===stairs.x&&P.y===stairs.y;

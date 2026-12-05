@@ -47,8 +47,12 @@ function curseReveal(w){if(!w||!w.curse||!w.cHid)return;w.cHid=false;const c=CT.
 /* 보스 처치: 속박 해제 · 저주 무기 보너스 */
 function curseOnBoss(){let any=false;for(const w of myCurses()){if(w.curse==='bind'&&!w.pure){w.pure=1;log(`속박이 풀렸다 — ${w.name}`,'good');}any=true;}if(any&&P.weapon&&P.weapon.curse)gainStone(BAL.curse.stone,'curse');}
 /* 정화의 샘 */
-function springUse(it){const cs=myCurses().filter(w=>!w.pure);if(!cs.length){if(!it.told){it.told=1;log('샘물이 맑다. 지금은 씻어 낼 것이 없다.','dim');}return false;}
- for(const w of cs){w.pure=1;w.cHid=false;}metaFind('egg_spring');sfx('level');lightAt(P.x,P.y,3,'#9fe6ff',.7);burst(P.x,P.y,'#bff4ff',20,3,1);pending.push({t:'note',egg:'spring'});return true;}
+/* 정화의 샘: 정화되지 않은 저주(장점은 절반 남음)와 내 상태이상(화상·독·출혈·냉기)을 함께 씻음. 씻을 것이 없으면 샘이 그대로 남음 */
+const PST_K=['burn','poison','bleed','chill'];
+const springNeed=()=>myCurses().some(w=>!w.pure)||PST_K.some(k=>P.pst&&P.pst[k]>0);
+function springUse(it){const cs=myCurses().filter(w=>!w.pure),st=PST_K.filter(k=>P.pst&&P.pst[k]>0);if(!cs.length&&!st.length){if(!it.told){it.told=1;log('샘물이 맑다. 지금은 씻어 낼 것이 없다.','dim');}return false;}
+ for(const w of cs){w.pure=1;w.cHid=false;}for(const k of st)P.pst[k]=0;if(st.length){P.pst.pT=0;ft(P.x,P.y,'정화','#9fe6ff');log(`샘물에 ${st.map(k=>({burn:'화상',poison:'독',bleed:'출혈',chill:'냉기'})[k]).join('·')}이(가) 씻겨 나갔다`,'good');}
+ metaFind('egg_spring');sfx('level');lightAt(P.x,P.y,3,'#9fe6ff',.7);burst(P.x,P.y,'#bff4ff',20,3,1);if(cs.length)pending.push({t:'note',egg:'spring'});return true;}
 
 /* ---------- 보관함 · 계승 ---------- */
 const stash=()=>META.stash||(META.stash={vault:[],heir:[],cap:10});
