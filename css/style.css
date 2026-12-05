@@ -1675,3 +1675,29 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 /* 뒤로 버튼 */
 .mback,.closeD,.back2{border:8px solid transparent!important;border-image:url(../assets/ui/gpt/key_w.webp) 20 fill/8px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 8px!important;height:38px;font:700 13.5px 'Hahmlet',serif!important;letter-spacing:.04em;color:#e6d3ad!important;filter:drop-shadow(0 2px 4px #000c)}
 .mback:hover,.closeD:hover,.back2:hover{filter:drop-shadow(0 0 8px #e8c47c55) brightness(1.15)}
+
+/* ===== 구간 진입 칩: 난이도·보스마다 다른 모양 ===== */
+/* 구간 종류 = 난이도 (GPT 등급 꼬리표: 기본 회색 · 강화 붉은 · 특이 보라) */
+.fcb.band{border:9px solid transparent;border-image:url(../assets/ui/gpt/tag_r0.webp) 22 fill/9px stretch;padding:0 6px;font:800 12.5px 'Hahmlet',serif;letter-spacing:.12em;color:#e8e2d6;text-shadow:0 1px 2px #000}
+.fcb.band::before,.fcb.band::after{display:none}
+.fcb.band.b-base{opacity:.9}
+.fcb.band.b-hard{border-image-source:url(../assets/ui/gpt/tag_r4.webp);color:#ffe0d0;text-shadow:0 0 8px #ff3a2a,0 1px 2px #000;animation:bandHard 1.6s ease-in-out infinite}
+.fcb.band.b-odd{border-image-source:url(../assets/ui/gpt/tag_r2.webp);color:#f0e0ff;text-shadow:0 0 8px #b86cff,0 1px 2px #000;animation:bandOdd 3s ease-in-out infinite}
+@keyframes bandHard{0%,100%{filter:drop-shadow(0 0 2px #ff3a2a66)}50%{filter:drop-shadow(0 0 9px #ff3a2acc)}}
+@keyframes bandOdd{0%,100%{filter:drop-shadow(0 0 3px #b86cff55) hue-rotate(0deg)}50%{filter:drop-shadow(0 0 10px #7cf0c0aa) hue-rotate(-25deg)}}
+/* 봉인 = 보스 (보스 얼굴 마름모 + 보스 색 안쪽) */
+.fcb.seal{--c:#c9a25c;border-image:url(../assets/ui/gpt/key_w.webp) 20/7px stretch;background:linear-gradient(color-mix(in srgb,var(--c) 26%,#0c0809),#0a0708) padding-box;padding:1px 10px 1px 4px;color:color-mix(in srgb,var(--c) 55%,#fff);gap:6px}
+.fcb.seal::before,.fcb.seal::after{display:none}
+.fcb.seal i{width:22px;height:22px;flex:none;background:center 18%/220% no-repeat;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:inset 0 0 0 2px var(--c);filter:drop-shadow(0 0 4px var(--c))}
+.fcb.seal em{font-style:normal;font-size:10.5px;padding:0 5px;margin-left:2px;color:#0a0708;background:var(--c);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.fcb.seal.k-lord{--c:#ff6a3a}.fcb.seal.k-queen{--c:#9be36a}.fcb.seal.k-giant{--c:#8fd8ff}.fcb.seal.k-king{--c:#c49aff}
+.fcb.seal.evo{animation:sealEvo 2.2s ease-in-out infinite}
+@keyframes sealEvo{0%,100%{filter:drop-shadow(0 0 3px var(--c))}50%{filter:drop-shadow(0 0 12px var(--c))}}
+@media (prefers-reduced-motion:reduce){.fcb.band,.fcb.seal{animation:none}}
+/* 구간 진입 층수: 월계 방패 배지 + 「지하 N층」 */
+#floorCut .fc-floor{display:flex;flex-direction:column;align-items:center;gap:2px;letter-spacing:0;font:inherit;color:inherit;animation:fcUp .6s .1s ease-out both}
+.fcbd{position:relative;display:grid;place-items:center;width:96px;height:81px;background:url(../assets/ui/gpt/badge.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 14px color-mix(in srgb,var(--lt) 35%,transparent))}
+.fcbd b{margin-top:-12px;font:700 23px/1 'Cinzel',serif;letter-spacing:.02em;color:#fff3d6;text-shadow:0 0 8px color-mix(in srgb,var(--lt) 80%,transparent),0 2px 0 #1a0a06,0 0 2px #000}
+.fc-floor small{font:700 12px 'Hahmlet',serif;letter-spacing:.3em;color:color-mix(in srgb,var(--lt) 60%,#e8d6b0);text-shadow:0 1px 3px #000}
+#floorCut.deep .fcbd{filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 16px #ff3a3a88) hue-rotate(-20deg)}
+@media (min-width:861px) and (min-aspect-ratio:5/6){.fcbd{width:116px;height:98px}.fcbd b{font-size:28px;margin-top:-14px}.fc-floor small{font-size:13px}}

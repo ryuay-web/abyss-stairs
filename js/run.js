@@ -207,8 +207,9 @@ let fcT=0;
 function showFloorCut(cb){const ti=tIdx(),src=themeArt(ti);if(!src||!(floor%5===1)||UI.cut===false){cb&&cb();return;}
  const el=$('floorCut'),deep=floor>20,th=THEMES[ti],bt=bandOf(floor),bf=bossDef(Math.ceil(floor/5)*5),lore=(CT.THEME_LORE||[])[ti]||'';
  el.classList.toggle('deep',deep);el.style.setProperty('--lt',th.lt);$('fcImg').src=src;
- $('fcFloor').textContent=`B${floor}${deep?' · 심층':''}`;$('fcName').textContent=th.name;$('fcLore').textContent=lore;
- $('fcInfo').innerHTML=`${bt.ty!=='base'?`<span class="fcb" style="--c:${BAND_TY[bt.ty].c}">${BAND_TY[bt.ty].n} 구간</span>`:''}<span class="fcb seal">봉인 · ${esc(bf.n)}${bf.evo?' (진화)':''}</span>`
+ $('fcFloor').innerHTML=`<span class="fcbd"><b>B${floor}</b></span><small>지하 ${floor}층${deep?' · 심층':''}</small>`;$('fcName').textContent=th.name;$('fcLore').textContent=lore;
+ const bimg=(window.BOSSIMG||{})[bf.spr];
+ $('fcInfo').innerHTML=`<span class="fcb band b-${bt.ty}">${BAND_TY[bt.ty].n} 구간</span><span class="fcb seal k-${bf.kind}${bf.evo?' evo':''}">${bimg?`<i style="background-image:url('${bimg}')"></i>`:''}봉인 · ${esc(bf.n)}${bf.evo?' <em>진화</em>':''}</span>`
   +((P.laws||[]).length?`<div class="fcl">${P.laws.map(id=>`<span>${gImg('law',id,`<em>${esc((CT.LAWS[id]||{}).g||'法')}</em>`)}<b>${esc(lawN(id))}</b></span>`).join('')}</div>`:'');
  modalOpen=true;el.classList.remove('on','out');void el.offsetWidth;el.classList.add('on');sfx('stairs');
  const done=()=>{if(!el.classList.contains('on')||el.classList.contains('out'))return;clearTimeout(fcT);el.classList.add('out');setTimeout(()=>{el.classList.remove('on','out');modalOpen=false;MK={};cb&&cb();},380);};
