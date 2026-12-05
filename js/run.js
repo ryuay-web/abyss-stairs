@@ -200,7 +200,7 @@ function castSkill(i){if(dead||modalOpen||!P)return;const id=P.skills[i];if(!id)
 /* 테마 일러스트(THEMES 순서). 던전 안 배경에는 쓰지 않고, 구간 진입 연출·층 법칙 창·쓰러짐 화면에 쓴다. null = 그림 없음 */
 const THEME_IMG=['assets/theme/crypt.webp','assets/theme/swamp.webp','assets/theme/lava.webp','assets/theme/ice.webp',null,null,null,null];
 /* 모바일(세로 9:16) 전용 배경. 없으면 THEME_IMG를 씀. 파일: assets/theme/m_<이름>.webp */
-const THEME_IMG_M=['assets/theme/m_crypt.webp','assets/theme/m_swamp.webp','assets/theme/m_lava.webp',null,null,null,null,null];
+const THEME_IMG_M=['assets/theme/m_crypt.webp','assets/theme/m_swamp.webp','assets/theme/m_lava.webp','assets/theme/m_ice.webp',null,null,null,null];
 /* 화면에 맞는 테마 그림(모바일은 세로판 우선) */
 const themeArt=(ti=tIdx())=>{const s=(isMobile()&&THEME_IMG_M[ti])||THEME_IMG[ti];return s?AS(s):'';};
 let fcT=0;
