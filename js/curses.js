@@ -47,7 +47,7 @@ function curseReveal(w){if(!w||!w.curse||!w.cHid)return;w.cHid=false;const c=CT.
 /* 보스 처치: 속박 해제 · 저주 무기 보너스 */
 function curseOnBoss(){let any=false;for(const w of myCurses()){if(w.curse==='bind'&&!w.pure){w.pure=1;log(`속박이 풀렸다 — ${w.name}`,'good');}any=true;}if(any&&P.weapon&&P.weapon.curse)gainStone(BAL.curse.stone,'curse');}
 /* 정화의 샘 */
-function springUse(it){const cs=myCurses().filter(w=>!w.pure);if(!cs.length){log('샘물이 맑다. 지금은 씻어 낼 것이 없다.','dim');return false;}
+function springUse(it){const cs=myCurses().filter(w=>!w.pure);if(!cs.length){if(!it.told){it.told=1;log('샘물이 맑다. 지금은 씻어 낼 것이 없다.','dim');}return false;}
  for(const w of cs){w.pure=1;w.cHid=false;}metaFind('egg_spring');sfx('level');lightAt(P.x,P.y,3,'#9fe6ff',.7);burst(P.x,P.y,'#bff4ff',20,3,1);pending.push({t:'note',egg:'spring'});return true;}
 
 /* ---------- 보관함 · 계승 ---------- */
