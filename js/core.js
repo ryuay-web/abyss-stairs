@@ -91,7 +91,7 @@ const BIG={"lord":{"pal":{"a":"#ff5a3a","b":"#120d18","c":"#6a5060","d":"#3a2c3a
 function mkB(o,fill){const h=o.rows.length,w=o.rows[0].length,c=mkC(w,h),g=c.getContext('2d');o.rows.forEach((r,y)=>{[...r].forEach((ch,x)=>{if(ch==='.')return;g.fillStyle=fill||o.pal[ch];g.fillRect(x,y,1,1);});});return c;}
 for(const k in BIG){SPR[k]=mkB(BIG[k]);SPRW[k]=mkB(BIG[k],'#ffffff');SPRG[k]=mkB(BIG[k],'#ffcf5a');SPRR[k]=mkB(BIG[k],'#ff4040');}
 const sprSc=n=>SPR[n].su||SPR[n].width/16;
-/* 32도트 스프라이트 묶음(assets/px/atlas.png + js/px_atlas.js): 불러오면 16도트 그림을 교체 */
+/* 64도트 스프라이트 묶음(assets/px/atlas.png + js/px_atlas.js, 보스 128): 불러오면 16도트 그림을 교체 */
 const FACE_L=new Set(['rat']);
 function tintC(src,col){const c=mkC(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);c.su=src.su;return c;}
 let PX_ON=false;
@@ -99,7 +99,7 @@ let PX_ON=false;
   if(n.startsWith('w_')){WSPR[n.slice(2)]=c;continue;}SPR[n]=c;SPRW[n]=tintC(c,'#ffffff');SPRG[n]=tintC(c,'#ffcf5a');SPRR[n]=tintC(c,'#ff4040');}
   PX_ON=true;for(const k of Object.keys(urlCache)){if(k.startsWith('_'))continue;urlCache['_'+k]=urlCache[k];delete urlCache[k];}try{$('icSword').src=wIcon('sword');$('icBow').src=wIcon('bow');$('icPotR').src=sIcon('hp');$('icPotB').src=sIcon('mp');setHudIcons();}catch(e){}if(typeof P!=='undefined'&&P)updateUI();};im.src=(window.ASSET&&window.ASSET['assets/px/atlas.png'])||'assets/px/atlas.png';}}
 const urlCache={};
-function cURL(c,key,size=48){if(urlCache[key])return urlCache[key];const o=mkC(size,size),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,size,size);try{return urlCache[key]=o.toDataURL();}catch(e){return urlCache['_'+key]||'';}}
+function cURL(c,key,size=64){if(urlCache[key])return urlCache[key];const o=mkC(size,size),g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,size,size);try{return urlCache[key]=o.toDataURL();}catch(e){return urlCache['_'+key]||'';}}
 /* GPT 아이콘(assets/icons/<종류>/<id>.webp, 목록 js/gicons.js): 있으면 그림, 없으면 기존 표시 */
 const GI=(k,id)=>{if(typeof GICON==='undefined'||!(GICON[k]||[]).includes(id))return'';const p='assets/icons/'+k+'/'+id+'.webp';return(window.ASSET&&window.ASSET[p])||p;};
 const gImg=(k,id,fb)=>{const u=GI(k,id);return u?`<img class="gx" src="${u}" alt="">`:fb;};

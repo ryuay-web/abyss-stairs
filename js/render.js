@@ -84,6 +84,8 @@ function drawChestOpen(f,a,sp){const[px,py]=sp(f.x,f.y),t=1-a,src=SPR.chest;if(!
  ctx.save();ctx.translate(ox+s*.15,oy+s*lid);ctx.rotate(-.5*lift);ctx.translate(0,-TILE*.12*lift);ctx.drawImage(src,0,0,src.width,sh*lid,-s*.15,-s*lid,s,s*lid);ctx.restore();
  if(t>.15){const u=(t-.15)/.85,sy=cy-TILE*1.1*Math.sin(Math.min(1,u*1.6)*PI/2),r=Math.max(2,K*1.6)*(1-u*.3);ctx.fillStyle='#fff6c8';ctx.globalAlpha=al;ctx.fillRect(Math.round(cx-r/2),Math.round(sy-r*1.5),Math.round(r),Math.round(r*3));ctx.fillRect(Math.round(cx-r*1.5),Math.round(sy-r/2),Math.round(r*3),Math.round(r));}
  ctx.globalAlpha=1;}
+/* 주인공 외형: 주 계열(1단계 이상)이 있으면 계열 외형, 없으면 기본 */
+function heroSpr(){if(typeof P!=='undefined'&&P&&typeof primary==='function'){const k=primary();if(k&&SPR['player_'+k])return'player_'+k;}return'player';}
 function sprite(name,px,py,scale=1,flip=false,set=SPR){const c=set[name],s=TILE*scale,ox=Math.round(px+(TILE-s)/2),oy=Math.round(py+TILE-s);if(flip){ctx.save();ctx.translate(ox+s,oy);ctx.scale(-1,1);ctx.drawImage(c,0,0,s,s);ctx.restore();}else ctx.drawImage(c,ox,oy,s,s);}
 function drawW(type,cx,cy,ang,sc=.78){const s=K*sc;ctx.save();ctx.translate(cx,cy);ctx.rotate(ang+PI/4);ctx.drawImage(WSPR[type],-2.5*s,-13.5*s,16*s,16*s);ctx.restore();}
 function drawBow(cx,cy,ang,pull,sc=.8){const s=K*sc;ctx.save();ctx.translate(cx,cy);if(PX_ON){ctx.save();ctx.rotate(ang+PI*.75);ctx.drawImage(WSPR.bow,-8*s,-8*s,16*s,16*s);ctx.restore();ctx.rotate(ang);if(pull<=0){ctx.restore();return;}}else{ctx.rotate(ang);ctx.drawImage(WSPR.bow,-10*s,-8*s,16*s,16*s);}
@@ -123,7 +125,7 @@ function drawTitle(dt){const W=cv.width,H=cv.height,tl=TILES[0];ctx.fillStyle='#
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const px=ox+x*TILE,py=y*TILE;const fl=Math.abs(x-cx)<=2;if(fl)ctx.drawImage(tl,((x*7+y*3)%4)*TS,0,TS,TS,px,py,TILE,TILE);else ctx.drawImage(tl,(Math.abs(x-cx)===3?4:5)*TS,0,TS,TS,px,py,TILE,TILE);}
  const sy=Math.floor(rows*.62);ctx.drawImage(SPR.stairs,ox+cx*TILE,sy*TILE,TILE,TILE);
  const ty=[1,4,7].filter(r=>r<rows);for(const r of ty){drawTorch(ox+(cx-3)*TILE,r*TILE,r);drawTorch(ox+(cx+3)*TILE,r*TILE,r+3);}
- sprite('player',ox+cx*TILE,(sy-2)*TILE);drawW('sword',ox+cx*TILE+TILE*.72,(sy-2)*TILE+TILE*.62,-PI/3);
+ sprite(heroSpr(),ox+cx*TILE,(sy-2)*TILE);drawW('sword',ox+cx*TILE+TILE*.72,(sy-2)*TILE+TILE*.62,-PI/3);
  if(titleEmbers.length<40&&Math.random()<.5)titleEmbers.push({x:Math.random()*W,y:H+10,v:rnd(15,40)*DPR,s:rnd(1,2.5)*DPR,a:rnd(.3,.8)});
  const g=lctx;g.globalCompositeOperation='source-over';g.fillStyle='rgba(4,3,10,.9)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
  const L=(x,y,r,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.5,`rgba(0,0,0,${a*.7})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);};
@@ -208,7 +210,7 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
   else if(f.type==='ice'){const[px,py]=sp(f.x,f.y);ctx.globalAlpha=Math.min(1,a*1.5);ctx.fillStyle='#bfefff';for(const[q,w,h]of[[2,8,7],[6,4,11],[11,7,8]])ctx.fillRect(px+q*K,py+(15-h)*K,3*K,h*K);ctx.fillStyle='#ffffff';ctx.fillRect(px+7*K,py+5*K,K,4*K);ctx.globalAlpha=1;}
   else if(f.type==='vent'){for(const[a2,b2]of[[0,0],...DIR4]){const[px,py]=sp(f.x+a2,f.y+b2);if(!walk(f.x+a2,f.y+b2))continue;ctx.globalAlpha=a;ctx.fillStyle='#ff7a2a';ctx.fillRect(px+3*K,py+(4-Math.round(a*3))*K,10*K,(10+Math.round(a*3))*K);ctx.fillStyle='#ffd36a';ctx.fillRect(px+6*K,py+7*K,4*K,6*K);ctx.globalAlpha=1;}}
   else if(f.type==='door'){const[px,py]=sp(f.x,f.y),o=Math.round((1-a)*7*K);ctx.globalAlpha=a;ctx.fillStyle='#5c3a22';ctx.fillRect(px+2*K-o,py+2*K,6*K,14*K);ctx.fillRect(px+8*K+o,py+2*K,6*K,14*K);ctx.fillStyle='#2e2e44';ctx.fillRect(px+2*K-o,py+5*K,6*K,2*K);ctx.fillRect(px+8*K+o,py+5*K,6*K,2*K);ctx.globalAlpha=1;}
-  else if(f.type==='ghost'){for(let i=0;i<4;i++){const t=i/4;ctx.globalAlpha=a*.35*(1-t*.5);sprite('player',Math.round((f.x0+(f.x1-f.x0)*t)*TILE-camX),Math.round((f.y0+(f.y1-f.y0)*t)*TILE-camY),1,f.face<0,SPRG);}ctx.globalAlpha=1;}
+  else if(f.type==='ghost'){for(let i=0;i<4;i++){const t=i/4;ctx.globalAlpha=a*.35*(1-t*.5);sprite(heroSpr(),Math.round((f.x0+(f.x1-f.x0)*t)*TILE-camX),Math.round((f.y0+(f.y1-f.y0)*t)*TILE-camY),1,f.face<0,SPRG);}ctx.globalAlpha=1;}
   else if(f.type==='meteor'){const t=1-a,x=(f.x+.5+3*(1-t))*TILE-camX,y=(f.y+.5-6*(1-t))*TILE-camY;ctx.save();ctx.globalCompositeOperation='lighter';const r=TILE*.45;const g=ctx.createRadialGradient(x,y,0,x,y,r*2.5);g.addColorStop(0,'#ffe0a0');g.addColorStop(.4,'#ff6a20');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r*3,y-r*3,r*6,r*6);ctx.restore();ctx.fillStyle='#5a3a2a';ctx.fillRect(Math.round(x-r*.4),Math.round(y-r*.4),Math.round(r*.8),Math.round(r*.8));parts.push({x:(x+camX)/TILE,y:(y+camY)/TILE,vx:rnd(.5,1.5),vy:rnd(-1.5,-.5),life:.35,color:'#ff8a3a',delay:0});}}
  parts=parts.filter(p=>{if(p.delay>0){p.delay-=dt;return true;}p.life-=dt;return p.life>0;});
  for(const p of parts){if(p.delay>0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy=p.vy*.9+dt*1.2;ctx.globalAlpha=Math.min(1,p.life*3);ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x*TILE-camX-K/2),Math.round(p.y*TILE-camY-K/2),K,K);}ctx.globalAlpha=1;
@@ -287,7 +289,7 @@ function drawPlayer(camX,camY){const a=P.anim,melee=a&&['swing','cleave','stab',
  if(P.storm>0){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const an=T*5+i*2.094;drawW(P.weapon.type,px+TILE/2+Math.cos(an)*TILE*.75,py+TILE/2+Math.sin(an)*TILE*.55,an+PI/2,.6);}ctx.restore();}
  const hurt=P.hurtT>0&&P.hurtD<=0,w=P.weapon.type,cx=px+TILE/2,cy=py+TILE*.62,f=a?Math.min(1,a.t/a.dur):0;
  if(!a&&w==='bow')drawBow(cx+P.face*TILE*.44,cy,P.face<0?PI:0,0,.85);
- sprite('player',px,py,1,P.face<0,SPR);if(hurt){ctx.globalAlpha=.7*(P.hurtT/.2)**2;sprite('player',px,py,1,P.face<0,SPRR);ctx.globalAlpha=1;}
+ sprite(heroSpr(),px,py,1,P.face<0,SPR);if(hurt){ctx.globalAlpha=.7*(P.hurtT/.2)**2;sprite(heroSpr(),px,py,1,P.face<0,SPRR);ctx.globalAlpha=1;}
  if(!a){if(w==='bow'){}else drawW(w,cx+P.face*TILE*.24,cy+K,P.face<0?-PI*.72:-PI*.28);}
  else switch(a.kind){
   case'swing':case'bash':{const ang=a.ang-1.8+3.2*easeOut(f);drawSlash(cx,cy,a.ang-1.8,ang,TILE*.95,f,'#ffffff',a.kind==='bash'?1.8:3.2);if(w==='bow')drawBow(cx,cy,ang,0);else drawW(w,cx,cy,ang);break;}
