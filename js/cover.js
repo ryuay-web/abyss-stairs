@@ -265,3 +265,13 @@ function covLoop(now) {
   if (TCOV.silent && gestured && TCOV.t > (TCOV.windAt || 0)) { TCOV.windAt = TCOV.t + 8 + covR() * 7; try { hiss(2.4, .02, 380); } catch (x) { } }
 }
 addEventListener('resize', () => { if (titleOn() && TCOV.c) { covLayout(false); if (TCOV.still) covLoop(performance.now()); } });
+
+/* ---------- 제목 로고: 진행이 깊어질수록 글자에 금이 감 (최고 도달 층 BAL.cover.crackPer층마다 1줄, 최대 5) ----------
+ * 금 자리(로고 기준 %): 영·겁·의·계·단 순. 금은 글자 모양(logo_mask) 안에서만 보이고, 틈 사이로 불빛이 천천히 숨 쉼 */
+const LOGO_CRACK = [[9, 22, 13, -12], [29, 50, 11, 30], [47, 24, 12, 8], [64, 30, 12, -24], [83, 48, 13, 16]];
+function logoCracks() {
+  const el = $('tCracks'); if (!el) return;
+  const best = Math.max(0, ...Object.values(META.best || {}).map(v => +v || 0)), n = Math.min(5, Math.floor(best / ((BAL.cover || {}).crackPer || 10)));
+  if (el.dataset.n === String(n)) return; el.dataset.n = n;
+  el.innerHTML = LOGO_CRACK.slice(0, n).map(([x, y, w, r], i) => { const u = AS(`assets/title/lg_crack${i + 1}.webp`); return `<span style="left:${x}%;top:${y}%;width:${w}%;transform:translate(-50%,-50%) rotate(${r}deg);--d:${(i * 1.7).toFixed(1)}s"><img src="${u}" alt=""><img class="gl" src="${u}" alt=""></span>`; }).join('');
+}

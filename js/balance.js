@@ -118,7 +118,7 @@ window.ABYSS_BAL = {
     anomalyShare: { theme: 6, common: 3, commonNoTheme: 4 }, unlock: 9,
     col: ['#ffb46a', '#c6ff8a', '#ff8a3a', '#a8dcff', '#ffd38a', '#d8e0b0', '#8af0e0', '#ff9a7a'] },
   /* 메인 화면 표지(js/cover.js): 희귀 연출 확률(진입마다), 진행 단계가 바뀐 표지 다음 한 번 가중, 빛 조각 기본·최대, 카메라 왕복 초 */
-  cover: { rare: .05, solomon: .01, shadow: .02, memory: .03, silent: .03, page: .25, bird: .1, newMul: 2, frag: 3, fragMax: 7, camSec: 20 },
+  cover: { rare: .05, solomon: .01, shadow: .02, memory: .03, silent: .03, page: .25, bird: .1, newMul: 2, frag: 3, fragMax: 7, camSec: 20, crackPer: 10 },
   view: { bossZoom: 1.2, bossScale: 1.3, mobNormal: 1.33, cutMs: 3200, titleMs: 8000, voidFx: 'mix', mobBox: 0 }, // mobNormal: 모바일 일반방 확대(정예방은 기본 배율, 보스방은 기본÷bossZoom)
   dtype: {
     leech: ['melee', 'shot'],

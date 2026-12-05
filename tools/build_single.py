@@ -16,7 +16,7 @@ def css_url(m):
     return 'url(data:' + MIME[fp.suffix] + ';base64,' + base64.b64encode(fp.read_bytes()).decode() + ')'
 def css_inline(m):
     css = (ROOT / m.group(1)).read_text(encoding='utf8')
-    css = re.sub(r'url\(\.\./assets/(ui/[^)]+\.(?:svg|webp|png))\)', css_url, css)
+    css = re.sub(r'url\(\.\./assets/((?:ui|title|icons)/[^)]+\.(?:svg|webp|png))\)', css_url, css)
     return '<style>\n' + css + '</style>'
 
 def js_inline(m):

@@ -1803,3 +1803,23 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 #title .t-mi.sec small{word-break:keep-all;overflow-wrap:normal;padding:0 2px}
 @media (max-width:860px){#title .t-mi.pri small{font-size:11px}#title .t-mi.pri.on::after{left:15%}}
 .t-foot .tf-sep{display:inline-block;width:1px;height:.9em;margin:0 .7em;vertical-align:-.1em;background:#c9a25c66}
+
+/* ================= 제목 로고 그림 (assets/title/logo.webp, tools/title/logo.py) =================
+ * 글자+장식 한 장. 위에 겹치는 것: 금(진행 연동) · 빛줄기(글자 모양 안에서만) · 보석 맥박. 모두 CSS 애니메이션(투명도·위치만) */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#title .t-orn{display:none}
+.t-logo.t-lg{position:relative;display:block;width:min(640px,44vw);aspect-ratio:1936/606;margin:10px 0 6px -1.2%;font-size:0;background:none;color:transparent;animation:none;
+ filter:drop-shadow(0 3px 0 #120806) drop-shadow(0 12px 22px #000d)}
+.t-lg .lg-img{position:absolute;inset:0;width:100%;height:100%;user-select:none;pointer-events:none}
+.t-lg .lg-shine,.t-lg .lg-cracks{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--lgMask) center/100% 100% no-repeat;mask:var(--lgMask) center/100% 100% no-repeat}
+.t-lg .lg-shine{background:linear-gradient(104deg,#fff0 45.5%,#fff3d430 48.3%,#fffbeb8c 50%,#fff3d430 51.7%,#fff0 54.5%) no-repeat;background-size:300% 100%;background-position:130% 0;mix-blend-mode:screen;animation:lgShine 8s ease-in-out 1.2s infinite}
+@keyframes lgShine{0%{background-position:130% 0}24%,100%{background-position:-30% 0}}
+.t-lg .lg-cracks span{position:absolute;display:block}
+.t-lg .lg-cracks img{display:block;width:100%;height:auto;filter:brightness(.18) contrast(1.5) drop-shadow(0 1px 0 #ffe9b066)}
+.t-lg .lg-cracks img.gl{position:absolute;inset:0;filter:brightness(1.4) sepia(1) saturate(4) hue-rotate(-18deg) blur(.4px);mix-blend-mode:screen;opacity:0;animation:lgCrack 5.5s ease-in-out var(--d,0s) infinite}
+@keyframes lgCrack{0%,100%{opacity:.05}50%{opacity:.55}}
+.t-lg .lg-gem{position:absolute;left:50.03%;top:81.5%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+ background:radial-gradient(closest-side,#bfe8ffcc,#5ab4ff55 45%,#3a8cff00);mix-blend-mode:screen;animation:lgGem 3.6s ease-in-out infinite}
+@keyframes lgGem{0%,100%{opacity:.25;transform:translate(-50%,-50%) scale(.85)}50%{opacity:.85;transform:translate(-50%,-50%) scale(1.08)}}
+@media (max-width:860px){.t-logo.t-lg{width:min(380px,92vw);margin:6px auto 2px}}
+@media (prefers-reduced-motion:reduce){.t-lg .lg-shine,.t-lg .lg-gem,.t-lg .lg-cracks img.gl{animation:none}}
