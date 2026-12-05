@@ -66,6 +66,8 @@ window.ABYSS_BAL = {
     ffMul: 0.6, batDrain: 0.3, webPoison: 2, gasLife: 3, wallLife: 4
   },
   /* 이스터에그: 낡은 쪽지(층당 확률, B1은 확정), 작은 제단(B2~), 이전 도전의 흔적(그 층에서 쓰러진 기록이 있을 때) */
+  /* 상호작용 물건(제단·작은 축복·무덤·샘·특수 NPC)이 가끔 듣지 않을 확률: base + step × ((층-1)/per 내림), 최대 max. 계단·문·상자·물약·무기·쪽지는 제외 */
+  eggFail: { base: 0.01, step: 0.01, per: 10, max: 0.06 },
   egg: { noteRate: 0.35, shrineRate: 0.06, shrineFrom: 2,
          shrine: { heal: 0.25, mp: 0.40, shield: 0.15 },
          grave: { potion: 0.5, stone: 2, recent: 3 },
