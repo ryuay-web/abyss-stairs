@@ -408,7 +408,7 @@ function renderHud(st){const set=(id,v)=>{if(HUDC[id]!==v){HUDC[id]=v;const el=$
  if(u('phoenix')&&!P.phoenixUsed)add(HUDI('phoenix'),1,'부활');add(HUDI('kills'),P.kills,'처치');
  const h=it.join('');if(HUDC.st!==h){HUDC.st=h;$('hSt').innerHTML=h;}
  hudPort(c);
- {const ti=tIdx(),src=(isMobile()&&THEME_IMG_M[ti])||THEME_IMG[ti]||'';if(HUDC.bg!==src){HUDC.bg=src;const u=src?(window.ASSET&&window.ASSET[src])||new URL(src,document.baseURI).href:'';stage.style.setProperty('--bg',u?`url("${u}")`:'none');}}}
+ {const ti=tIdx(),src=(isMobile()&&THEME_IMG_M[ti])||THEME_IMG[ti]||'';if(HUDC.bg!==src){HUDC.bg=src;const u=src?(window.ASSET&&window.ASSET[src])||new URL(src,document.baseURI).href:'';stage.style.setProperty('--bg',u?`url("${u}")`:'none');const dm=THEME_DIM[ti]??.55;stage.style.setProperty('--bgDim',dm);stage.style.setProperty('--bgV',Math.min(.82,dm+.4));}}}
 /* 피격 흔들림 · 위급 맥박 · 레벨업 */
 function hudFx(hp){const c=$('hCard');if(!c)return;const pulse=(k,ms)=>{c.classList.remove(k);void c.offsetWidth;c.classList.add(k);clearTimeout(HUDC['t'+k]);HUDC['t'+k]=setTimeout(()=>c.classList.remove(k),ms);};
  if(HUDC.php!=null&&P.hp<HUDC.php&&HUDC.pfl===floor)pulse('hit',460);if(HUDC.plv!=null&&P.lv>HUDC.plv)pulse('lvup',720);

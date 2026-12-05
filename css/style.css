@@ -1218,7 +1218,7 @@ body.bossfight #toast{top:calc(var(--bossY,140px) + 30px);background:linear-grad
 
 /* ================= HUD v4 · 장식 테두리(assets/ui/orn) · 방별 배율 ================= */
 /* 무대 뒤 테마 일러스트(맵 밖·보이는 영역 밖) */
-#stage{background:radial-gradient(ellipse at 50% 46%,#07050a00 30%,#07050ad0 100%),linear-gradient(#07050a8c,#07050a8c),var(--bg,none) center/cover no-repeat,#07050a}
+#stage{background:radial-gradient(ellipse at 50% 46%,#07050a00 30%,rgb(7 5 10/var(--bgV,.82)) 100%),linear-gradient(rgb(7 5 10/var(--bgDim,.55)),rgb(7 5 10/var(--bgDim,.55))),var(--bg,none) center/cover no-repeat,#07050a}
 #cv{transform-origin:50% 50%}
 /* ---- 왼쪽 위: 육각 초상 · 장식 막대 (상자 없음) ---- */
 #hud .hc{background:none;border:0;box-shadow:none;width:min(272px,calc(100% - 132px));height:96px;left:6px}
