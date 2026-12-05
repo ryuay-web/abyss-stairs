@@ -40,6 +40,10 @@ async def main():
         # 5) 계단 자동: 계단 위 + 탐색 완료 → 내려감
         r=await pg.evaluate("""async()=>{"""+ROOM+"""seen.fill(1);items.length=0;UI.auto={stairs:true};const f0=floor;P.x=stairs.x;P.y=stairs.y;stairsLocked=false;toggleExplore();await new Promise(r=>setTimeout(r,600));const f1=floor;UI.auto=null;return{f0,f1,ok:f1===f0+1};}""")
         print('stairs',r);ok&=r['ok'];await pg.evaluate(CLOSE);await pg.evaluate("()=>stopTravel()")
+        # 7) 전투 중 레벨업 → 연출 대기 → 카드 고른 뒤에도 자동 유지
+        r=await pg.evaluate("""async()=>{"""+ROOM+"""UI.auto=null;const e=makeEnemy('rat',r.cx+1,r.cy);e.hp=1;e.alert=true;e.dormant=false;G.enemies.push(e);P.xp=P.xpNext-1;computeFOV();toggleExplore();
+          let g=0;while(!G.modalOpen&&g++<40)await new Promise(r=>setTimeout(r,100));const opened=G.modalOpen;if(G.MK.num)G.MK.num[0]();await new Promise(r=>setTimeout(r,900));const still=!!travel;stopTravel();return{opened,still,ok:opened&&still};}""")
+        print('cardKeep',r);ok&=r['ok'];await pg.evaluate(CLOSE)
         # 6) 메뉴 항목 끄기 저장
         r=await pg.evaluate("()=>{UI.auto=null;autoMenuShow(true,true);const b=document.querySelector('#autoMenu .am[data-k=fight]');b.click();const off=autoCfg().fight===false;const on=document.querySelector('#autoMenu .am[data-k=fight]').classList.contains('on');UI.auto=null;return{off,on,ok:off&&!on};}")
         print('menu',r);ok&=r['ok']

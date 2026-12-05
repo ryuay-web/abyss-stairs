@@ -52,9 +52,9 @@ function applyView(camX,camY,dt){const W=cv.width,H=cv.height,t=viewRect(camX,ca
  const[x,y,w,h,fe]=VIEW.box;const X=Math.round(x),Y=Math.round(y),Wd=Math.round(w),Hd=Math.round(h);
  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(viewMask(t[2],t[3],fe),X,Y,Wd,Hd);ctx.restore();
  if(Y>0)ctx.clearRect(0,0,W,Y);if(Y+Hd<H)ctx.clearRect(0,Y+Hd,W,H);if(X>0)ctx.clearRect(0,0,X,H);if(X+Wd<W)ctx.clearRect(X+Wd,0,W,H);}
-function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;const dpr=Math.min(3,window.devicePixelRatio||1),nw=Math.max(1,Math.round(r.width*dpr)),nh=Math.max(1,Math.round(r.height*dpr));if(lc&&nw===cv.width&&nh===cv.height&&dpr===DPR)return;DPR=dpr;cv.width=nw;cv.height=nh;
+function resize(){const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return;const dpr=Math.min((BAL.perf||{}).dprMax||3,window.devicePixelRatio||1),nw=Math.max(1,Math.round(r.width*dpr)),nh=Math.max(1,Math.round(r.height*dpr));if(lc&&nw===cv.width&&nh===cv.height&&dpr===DPR)return;DPR=dpr;cv.width=nw;cv.height=nh;
  const mob=r.width<620;const across=mob?9.5:19,down=mob?9:11;VIEW.S0=clamp(Math.round(Math.min(cv.width/across,cv.height/down)/32),1,5);VIEW.SN=mob?clamp(Math.round(VIEW.S0*((BAL.view||{}).mobNormal||1)),1,6):VIEW.S0;VIEW.masks.clear();VIEW.snap=true;if(P&&map&&rooms){const[m,S]=viewWant(0);viewSet(m,S,false);}else viewSet('normal',VIEW.S0,false);
- lc=mkC(cv.width,cv.height);lctx=lc.getContext('2d');hudLayout();
+ {const R=(BAL.perf||{}).lightRes||1;lc=mkC(Math.ceil(cv.width*R),Math.ceil(cv.height*R));lctx=lc.getContext('2d');}hudLayout();
  vign=mkC(cv.width,cv.height);const g=vign.getContext('2d');const R=Math.max(cv.width,cv.height)*.65;const gr=g.createRadialGradient(cv.width/2,cv.height/2,R*.4,cv.width/2,cv.height/2,R);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,cv.width,cv.height);;if(P&&map&&typeof drawFrame==='function')try{drawFrame(last);}catch(e){}}
 /* ===== 모션 요청 2): 처치·레벨업·상자 ===== */
 /* 처치: 흰 번쩍임(0.12초, 살짝 부풂) → 도트 조각으로 부서져 흩어짐(중력·서서히 사라짐). 조각 궤적은 시드로 고정해 깜빡임 없음 */
@@ -136,7 +136,11 @@ function drawTitle(dt){const W=cv.width,H=cv.height,tl=TILES[0];ctx.fillStyle='#
  ctx.globalCompositeOperation='lighter';for(const e of titleEmbers){e.y-=e.v*dt;e.x+=Math.sin(e.y*.02)*.3*DPR;ctx.globalAlpha=e.a*Math.min(1,e.y/(H*.4));ctx.fillStyle='#ff9a4a';ctx.fillRect(Math.round(e.x),Math.round(e.y),e.s,e.s);}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  for(let i=titleEmbers.length-1;i>=0;i--)if(titleEmbers[i].y<-10)titleEmbers.splice(i,1);
  if(vign)ctx.drawImage(vign,0,0);}
-function draw(now){requestAnimationFrame(draw);drawFrame(now);}
+/* 프레임 제한(발열): 120Hz 화면에서도 최대 60fps, 입력·연출이 없으면 30fps. 숨겨진 탭은 브라우저가 멈춤 */
+let lastDraw=0,lastBusy=0;
+const perfBusy=()=>!!(travel||fx.length||projs.length||fts.length||banners.length||(typeof parts!=='undefined'&&parts.length>8)||hitStop>0||slowMo>0||shake>.05);
+function draw(now){requestAnimationFrame(draw);const PF=BAL.perf||{};if(typeof titleOn==='function'&&titleOn()&&P&&now-lastDraw<250)return;/* 메인 화면이 덮고 있으면 게임 화면은 거의 안 그림 */if(perfBusy())lastBusy=now;const fps=now-lastBusy<(PF.idleMs||1500)?(PF.fps||60):(PF.idleFps||30);
+ if(now-lastDraw<1000/fps-2)return;lastDraw=now;drawFrame(now);}
 function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(hitStop>0){hitStop-=dt;dt=0;}else if(slowMo>0){slowMo-=dt;dt*=.3;}T+=dt;ctx.imageSmoothingEnabled=false;
  if(!lc)return;if(!P||!map){drawTitle(dt);return;}
  const L=Math.min(1,dt*16);P.dx+=(P.x-P.dx)*L;P.dy+=(P.y-P.dy)*L;if(Math.abs(P.x-P.dx)<.01)P.dx=P.x;if(Math.abs(P.y-P.dy)<.01)P.dy=P.y;
@@ -219,9 +223,9 @@ function drawFrame(now){bgmPick();let dt=Math.max(0,Math.min(.05,(now-last)/1000
  if(seen[idx(stairs.x,stairs.y)])lights.push({x:stairs.x+.5,y:stairs.y+.5,r:1.6,a:.6,col:stairsLocked?'#ff4a5a':'#c4b4ff'});
  for(const f of fx)if(f.delay<=0&&f.type==='light')lights.push({x:f.x+.5,y:f.y+.5,r:f.r,a:Math.min(1,f.life/f.max*1.4),col:f.col});
  for(const e of ents)if(e.boss)lights.push({x:e.dx+.5,y:e.dy,r:e.evo?3.4:2.6,a:.7,col:{lord:'#ff4a3a',queen:'#9be36a',giant:'#9fe0ff',king:'#c49aff'}[e.kind]});
- {const g=lctx;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='rgba(4,3,10,.78)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
+ {const g=lctx,LR=lc.width/W;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,lc.width,lc.height);g.setTransform(LR,0,0,LR,0,0);g.fillStyle='rgba(4,3,10,.78)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
   for(const l of lights){const x=l.x*TILE-camX,y=l.y*TILE-camY,r=l.r*TILE;if(x<-r||y<-r||x>W+r||y>H+r)continue;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${l.a})`);gr.addColorStop(.5,`rgba(0,0,0,${l.a*.75})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
-  ctx.drawImage(lc,0,0);drawVoidGlow(ctx,camX,camY,W,H,T,dt);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(lc,0,0,W,H);ctx.imageSmoothingEnabled=false;drawVoidGlow(ctx,camX,camY,W,H,T,dt);
   ctx.save();ctx.globalCompositeOperation='lighter';for(const l of lights){if(!l.col)continue;const x=l.x*TILE-camX,y=l.y*TILE-camY,r=l.r*TILE*.8;if(x<-r||y<-r||x>W+r||y>H+r)continue;const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,l.col+'2e');gr.addColorStop(1,l.col+'00');ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,2*r,2*r);}ctx.restore();}
  for(const f of fx)if(f.delay<=0&&f.type==='flash'){ctx.globalAlpha=f.a*(f.life/f.max);ctx.fillStyle=f.color;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
  drawAmb(dt,camX,camY);moStatus(dt,camX,camY);

@@ -50,6 +50,10 @@ async def main():
         r=await pg.evaluate("""()=>{let mx=0;for(let f=3;f<=60;f++){if(f%5===0)continue;floor=f;for(let k=0;k<30;k++)mx=Math.max(mx,lawPick().length);}
           const G=window.__abyss;const B=G.P.bands||[];return{maxLaw:mx,ok:mx<=2};}""")
         print('laws',r);ok&=r['ok']
+        # 7) 크리티컬 카드: 2단계 한 번에, 최대 단계 넘지 않음, 다음 선택지엔 남지 않음
+        r=await pg.evaluate("""()=>{const G=window.__abyss;BAL.critCard.p=1;pending.length=0;pending.push('level');openNext();const ids=[...document.querySelectorAll('#mbox .pick[data-id]')].map(b=>b.dataset.id),i=Math.max(0,ids.findIndex(x=>isCrit(x))),id=ids[i];const c0=G.P.ups[id]||0;const crit=isCrit(id);
+          G.MK.num[i]();const c1=G.P.ups[id]||0;BAL.critCard.p=.08;return{id,crit,c0,c1,left:G.P.critC,ok:crit&&c1===c0+2&&c1<=CARDS[id].max&&!G.P.critC};}""")
+        print('critCard',r);ok&=r['ok'];await pg.evaluate(CLOSE)
         await b.close()
     ok=ok and not errs
     print('RESULT','PASS' if ok else 'FAIL','ERR',errs[:3])

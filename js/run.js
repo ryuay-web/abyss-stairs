@@ -68,6 +68,9 @@ function exploreStep(){
  if(bossState==='closed'&&bossDoors.some(o=>seen[idx(o.x,o.y)])){if(adjDoor()){log(isMobile()?'보스 문 앞 — 「문 열기」를 누르세요':'보스 문 앞 — Enter로 연다','floor');return null;}d=nextStep((x,y)=>bossDoors.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)===1));if(d)return d;}
  log('더 탐색할 곳이 없다','dim');return null;}
 function travelStep(){if(!travel)return;if(!P||dead){stopTravel();return;}if(modalOpen){if(travel.mode!=='explore')stopTravel();return;}
+ /* 처치 연출 뒤 카드 창을 기다리는 동안은 쉰다 (움직이지 못한 걸음이 '같은 곳 반복'으로 잡혀 자동이 꺼지던 문제) */
+ if(pending.length&&(performance.now()<holdUntil||performance.now()<chestHold))return;
+ if(performance.now()-lastAct<85)return;
  /* 자동 메뉴(js/auto.js): 일반 전투·물약·멈춤 조건(정예·보스, 공격 예고 범위, HP 30%) */
  const fs=visFoes(),AU=autoCfg(),ex=travel.mode==='explore';
  if(ex&&autoGuard(fs,AU))return;

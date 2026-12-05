@@ -155,9 +155,12 @@ function voidMask(){const key=floor+'|'+turn+'|'+MW+'|'+voidMode();if(VOID.mk===
  for(let p=0;p<7;p++)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=y*MW+x;if(!D[k])continue;let b=D[k];if(x>0)b=Math.min(b,D[k-1]+1);if(y>0)b=Math.min(b,D[k-MW]+1);if(x<MW-1)b=Math.min(b,D[k+1]+1);if(y<MH-1)b=Math.min(b,D[k+MW]+1);D[k]=b;}
  const RR=voidMode()==='rock'?6:3;for(let k=0;k<MW*MH;k++)ri.data[k*4+3]=D[k]===0?255:Math.max(0,1-(D[k]-1)/RR)*255;
  m.putImageData(mi,0,0);r.putImageData(ri,0,0);}
-function vCan(n,W,H){const k='tmp'+(n||'');if(!VOID[k]||VOID[k].width!==W||VOID[k].height!==H)VOID[k]=mkC(W,H);const g=VOID[k].getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);return g;}
+function vCan(n,W,H,R){R=R||1;const w=Math.ceil(W*R),h=Math.ceil(H*R),k='tmp'+(n||'');if(!VOID[k]||VOID[k].width!==w||VOID[k].height!==h)VOID[k]=mkC(w,h);const g=VOID[k].getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);if(R!==1)g.setTransform(R,0,0,R,0,0);return g;}
 function tileCover(g,img,sz,ox,oy,W,H,dy){for(let x=ox;x<W;x+=sz)for(let y=oy;y<H;y+=sz)g.drawImage(img,x,y+(dy||0),sz,sz);}
-function drawVoidGlow(c,camX,camY,W,H,T,dt){const mode=voidMode();if(mode==='plain'||!P||!map)return;voidBuild();voidMask();beyTick(camX,camY,W,H,dt);const th=theme(),lv=ambLv()||.35,g=vCan('',W,H);
+function drawVoidGlow(c,camX,camY,W,H,T,dt){const mode=voidMode();if(mode==='plain'||!P||!map)return;voidBuild();voidMask();beyTick(camX,camY,W,H,dt);
+ /* 카메라가 그대로면 벽 너머 배경은 voidFps로만 새로 그림(느린 안개·촛불이라 티 안 남) */
+ {const PF=BAL.perf||{},key=Math.round(camX)+'|'+Math.round(camY)+'|'+W+'|'+H+'|'+VOID.mk+'|'+(BEY.play?1:0);if(!BEY.play&&VOID.tmp&&VOID.ck===key&&T-(VOID.ct||0)<1/(PF.voidFps||60)&&T>=(VOID.ct||0)){c.drawImage(VOID.tmp,0,0,W,H);return;}VOID.ck=key;VOID.ct=T;}
+ const th=theme(),lv=ambLv()||.35,VR=(BAL.perf||{}).voidRes||1,g=vCan('',W,H,VR);/* 낮은 해상도로 그려 늘림(발열) */
  const wrap=(v,sz)=>-(((v%sz)+sz)%sz);
  if(mode!=='rock'){/* 심연 */const SZ=VOID.SW*K*.9,sp=.2,ox=wrap(camX*sp+T*3*K,SZ),oy=wrap(camY*sp,SZ*VOID.SH/VOID.SW),SH2=SZ*VOID.SH/VOID.SW,bob=Math.sin(T*.5)*2*K;
   g.imageSmoothingEnabled=false;g.globalAlpha=.75;for(let x=ox;x<W;x+=SZ)for(let y=oy;y<H;y+=SH2)g.drawImage(VOID.stairs,x,y+bob,SZ,SH2);
@@ -168,8 +171,8 @@ function drawVoidGlow(c,camX,camY,W,H,T,dt){const mode=voidMode();if(mode==='pla
   if(VOID.motes.length<Math.round(50*lv))VOID.motes.push({x:Math.random(),y:Math.random(),v:.012+Math.random()*.02,s:Math.random()<.3?2:1,p:Math.random()*6});
   g.fillStyle=th.lt;for(const m of VOID.motes){m.y-=m.v*dt;if(m.y<-.05)m.y=1.05;const x=((m.x*W-camX*.5)%W+W)%W,y=((m.y*H-camY*.5)%H+H)%H;g.globalAlpha=(.3+.4*Math.sin(T*1.7+m.p))*lv;g.fillRect(Math.round(x),Math.round(y),K*m.s*.6,K*m.s*.6);}}
  beyDraw(g,camX,camY,W,H);
- if(mode!=='abyss'){/* 암반(둘레) */const r=vCan(2,W,H);const RS=VOID.rock.width;r.globalAlpha=1;r.imageSmoothingEnabled=false;tileCover(r,VOID.rock,RS,wrap(camX,RS),wrap(camY,RS),W,H);
+ if(mode!=='abyss'){/* 암반(둘레) */const r=vCan(2,W,H,VR);const RS=VOID.rock.width;r.globalAlpha=1;r.imageSmoothingEnabled=false;tileCover(r,VOID.rock,RS,wrap(camX,RS),wrap(camY,RS),W,H);
   /* 틈새 빛 */r.fillStyle=th.lt;const s=tIdx()*97+13;for(let x=wrap(camX,RS);x<W;x+=RS)for(let y=wrap(camY,RS);y<H;y+=RS)for(let q=0;q<7;q++){const px=fhash(q,1,s)*240,py=fhash(q,2,s)*240;r.globalAlpha=(.18+.3*(.5+.5*Math.sin(T*1.2+q*1.7)))*lv;for(let t=0;t<7;t++)r.fillRect(x+Math.round(px+t*(fhash(q,t,s)<.5?1:-1))*K,y+Math.round(py+t)*K,K,K);}
-  r.globalAlpha=1;r.globalCompositeOperation='destination-in';r.imageSmoothingEnabled=true;r.drawImage(VOID.rim,-camX,-camY,MW*TILE,MH*TILE);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(VOID.tmp2,0,0);}
+  r.globalAlpha=1;r.globalCompositeOperation='destination-in';r.imageSmoothingEnabled=true;r.drawImage(VOID.rim,-camX,-camY,MW*TILE,MH*TILE);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(VOID.tmp2,0,0,W,H);}
  g.globalAlpha=1;g.globalCompositeOperation='destination-out';g.imageSmoothingEnabled=false;g.drawImage(VOID.mask,-camX,-camY,MW*TILE,MH*TILE);g.globalCompositeOperation='source-over';
- c.drawImage(VOID.tmp,0,0);}
+ c.drawImage(VOID.tmp,0,0,W,H);}

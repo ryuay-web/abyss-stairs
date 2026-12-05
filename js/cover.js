@@ -325,6 +325,7 @@ function covLoop(now) {
   if (!titleOn()) { TCOV.raf = 0; return; }
   if (!TCOV.still) TCOV.raf = requestAnimationFrame(covLoop);
   if (document.hidden) { TCOV.lt = now; return; }
+  if (now - TCOV.lt < 1000 / ((BAL.perf || {}).titleFps || 60) - 2) return; /* 표지 프레임 제한(발열) */
   const dt = Math.min(.05, Math.max(0, (now - TCOV.lt) / 1000)); TCOV.lt = now; if (!TCOV.still) TCOV.t += dt;
   covLayout(false); const v = TCOV.v, cv = $('tCovC'), wr = $('tCovW'); if (!v || !cv) return;
   /* 카메라: 아주 느린 접근(20초 왕복)·미세 수평 이동 */

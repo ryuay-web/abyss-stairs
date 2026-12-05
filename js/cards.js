@@ -7,7 +7,7 @@ const rng=v=>{const a=Math.max(1,Math.round(v*(1-DV()))),b=Math.max(1,Math.round
 const SKDM={fireball:(l,a)=>8+3*l+a*.6,whirl:(l,a)=>a*(1+.25*l),nova:(l,a)=>4+2*l,chain:(l,a)=>6+3*l+a*.5,dash:(l,a)=>a*(1+.3*l),meteor:(l,a)=>25+10*l+a,steam:(l,a)=>12+5*l,plasma:(l,a)=>14+6*l+a*.8,thunderspin:(l,a)=>a*(1.2+.3*l),icecage:(l,a)=>6+3*l,bladestorm:(l,a)=>a*(.6+.2*l),cataclysm:(l,a)=>20+8*l+a,quake:(l,a)=>a*(.9+.2*l),gust:(l,a)=>6+3*l+a*.4,cyclone:(l,a)=>a*(.9+.25*l),smite:(l,a)=>10+4*l+a*.7,bloodrite:(l,a)=>a*(.8+.2*l),voidrift:(l,a)=>18+7*l+a,chaosbolt:(l,a)=>8+3*l+a*.5};
 function skRange(id,l){const f=SKDM[id]||(AWK[id]&&AWK[id].dm);if(!f||!P)return'';const prev=castingId,pc=P.combo;castingId=id;P.combo=0;const v=f(l,S().atk)*spellMul();castingId=prev;P.combo=pc;return rng(v);}
 const STATK=[['atk','공격력',v=>v],['def','방어력',v=>v],['maxHp','최대 HP',v=>v],['maxMp','최대 MP',v=>v],['crit','치명',v=>Math.round(v*100)+'%'],['evade','회피',v=>Math.round(v*100)+'%'],['leech','흡혈',v=>Math.round(v*100)+'%'],['critM','치명 피해',v=>'×'+v.toFixed(1)]];
-function cardPreview(id){if(!P)return'';const c=CARDS[id],cur=P.ups[id]||0,a=S();P.ups[id]=cur+1;recalcRes();const b=S();const rNext=c.skill?skRange(id,cur+1):'';if(cur)P.ups[id]=cur;else delete P.ups[id];recalcRes();const rNow=c.skill&&cur?skRange(id,cur):'';
+function cardPreview(id){if(!P)return'';const c=CARDS[id],cur=P.ups[id]||0,nx=cur+(isCrit(id)?2:1),a=S();P.ups[id]=nx;recalcRes();const b=S();const rNext=c.skill?skRange(id,nx):'';if(cur)P.ups[id]=cur;else delete P.ups[id];recalcRes();const rNow=c.skill&&cur?skRange(id,cur):'';
  const out=[];if(rNext)out.push(`<span class="dmg">피해 ${rNow?`${rNow} <i>→</i> `:''}<b>${rNext}</b></span>`);
  for(const[k,n,f]of STATK){if(Math.abs(b[k]-a[k])>1e-9)out.push(`<span>${n} ${f(a[k])} <i>→</i> <b>${f(b[k])}</b></span>`);}
  return out.length?`<div class="dif">${out.join('')}</div>`:'';}
@@ -22,16 +22,20 @@ function roll(n,onlySkills,lucky){const p=pool(onlySkills),res=[];const rw=onlyS
   const c=cand[wpick(cand.map(x=>x.w))];res.push(c.id);p.splice(p.indexOf(c),1);}
  /* 고를 카드가 모자라면 정수 카드로 채움 (시작 선택 제외) */
  if(!onlySkills)for(const e of ESS_IDS){if(res.length>=n)break;res.push(e);}return res;}
-function schTags(id){const ss=CARD_SCH[id]||[];if(!ss.length)return'';return`<div class="schs">${ss.map(sc=>{const n=rc(sc),up=tierOf(n+1)>tierOf(n);return`<span class="sch${up?' up':''}" style="--c:${SCH[sc].c}">${emb(sc,"schi")}${esc(SCH[sc].n)} ${n}→${n+1}${up?` · 공명 ${CT.TIER_NAME[tierOf(n+1)]}`:''}</span>`;}).join('')}</div>`;}
+function schTags(id){const ss=CARD_SCH[id]||[];if(!ss.length)return'';const d=isCrit(id)?2:1;return`<div class="schs">${ss.map(sc=>{const n=rc(sc),up=tierOf(n+d)>tierOf(n);return`<span class="sch${up?' up':''}" style="--c:${SCH[sc].c}">${emb(sc,"schi")}${esc(SCH[sc].n)} ${n}→${n+d}${up?` · 공명 ${CT.TIER_NAME[tierOf(n+d)]}`:''}</span>`;}).join('')}</div>`;}
 function bindPicks(fn){const bs=[...$('mbox').querySelectorAll('.pick')];bs.forEach(b=>b.onclick=()=>{if(isMobile()&&bs.length>1){if(!b.classList.contains('ex')){bs.forEach(o=>o.classList.remove('ex'));b.classList.add('ex');b._t=performance.now();b.scrollIntoView({block:'nearest',behavior:'smooth'});return;}if(performance.now()-(b._t||0)<280)return;}fn(b.dataset.id);});if(isMobile()&&bs.length>1)$('mbox').querySelector('.cards').classList.add('cmp');}
-function cardMob(id,c,cur){const lv=c.skill?(cur?`Lv ${cur} → <b>${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>');
- const rng=c.skill?skRange(id,cur+1):'',pv=cardPreview(id).replace(/<span class="dmg">.*?<\/span>/,'');
- return`<button class="pick mk r${c.r}" data-id="${id}" style="--rc:${RAR[c.r].c}"><div class="mh">${glyph(id)}<div class="mt"><div class="nm">${esc(c.n)}</div><div class="mm"><span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span><span class="lv">${lv}</span></div></div>${rng?`<div class="mv"><small>피해</small><b>${rng}</b></div>`:''}</div>${schTags(id)}${pv.replace('class="dif"','class="dif mdf"')}<div class="ds">${esc(c.d(cur+1))}</div>${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}<span class="mhint">자세히</span></button>`;}
-function cardHTML(id,i){const c=CARDS[id],cur=P.ups[id]||0;
+/* 크리티컬 카드: 같은 카드가 낮은 확률로 2단계 한 번에 (BAL.critCard). 이번 선택지에만 유효(P.critC) */
+const isCrit=id=>!!(P&&P.critC&&P.critC.includes(id));
+function critRoll(ids,src){const C=BAL.critCard;P.critC=[];if(src==='start')return;for(const id of ids){const c=CARDS[id];if(!c||c.ess||(P.ups[id]||0)+2>c.max)continue;if(Math.random()<C.p+C.luck*luckN())P.critC.push(id);}}
+const critTag=id=>isCrit(id)?`<span class="crt">치명 · 2단계</span>`:'';
+function cardMob(id,c,cur){const nx=cur+(isCrit(id)?2:1),lv=c.skill?(cur?`Lv ${cur} → <b>${nx}</b>`:(nx>1?`<b>새로 배움 · Lv ${nx}</b>`:'<b>새로 배움</b>')):(cur?`×${cur} → <b>×${nx}</b>`:`<b>×${nx}</b>`);
+ const rng=c.skill?skRange(id,nx):'',pv=cardPreview(id).replace(/<span class="dmg">.*?<\/span>/,'');
+ return`<button class="pick mk r${c.r}${isCrit(id)?' crit':''}" data-id="${id}" style="--rc:${RAR[c.r].c}"><div class="mh">${glyph(id)}<div class="mt"><div class="nm">${esc(c.n)}${isCrit(id)?'<span class="crt i">치명 · 2단계</span>':''}</div><div class="mm"><span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span><span class="lv">${lv}</span></div></div>${rng?`<div class="mv"><small>피해</small><b>${rng}</b></div>`:''}</div>${schTags(id)}${pv.replace('class="dif"','class="dif mdf"')}<div class="ds">${esc(c.d(nx))}</div>${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}<span class="mhint">자세히</span></button>`;}
+function cardHTML(id,i){const c=CARDS[id],cur=P.ups[id]||0,nx=cur+(isCrit(id)?2:1);
  if(isMobile())return cardMob(id,c,cur);
- return`<button class="pick r${c.r}" data-id="${id}">${i!=null?`<kbd>${i+1}</kbd>`:''}<div class="top">${glyph(id)}<span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span></div>${schTags(id)}<div class="nm">${esc(c.n)}</div><div class="lv">${c.skill?(cur?`Lv ${cur} → <b>Lv ${cur+1}</b>`:'<b>새로 배움</b>'):(cur?`×${cur} → <b>×${cur+1}</b>`:'<b>×1</b>')}</div><div class="ds">${esc(c.d(cur+1))}</div>${cardPreview(id)}${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}</button>`;}
+ return`<button class="pick r${c.r}${isCrit(id)?' crit':''}" data-id="${id}">${critTag(id)}${i!=null?`<kbd>${i+1}</kbd>`:''}<div class="top">${glyph(id)}<span class="rar">${RAR[c.r].n}</span><span class="cat">${CATN[c.c]}</span></div>${schTags(id)}<div class="nm">${esc(c.n)}</div><div class="lv">${c.skill?(cur?`Lv ${cur} → <b>Lv ${nx}</b>`:(nx>1?`<b>새로 배움 · Lv ${nx}</b>`:'<b>새로 배움</b>')):(cur?`×${cur} → <b>×${nx}</b>`:`<b>×${nx}</b>`)}</div><div class="ds">${esc(c.d(nx))}</div>${cardPreview(id)}${c.combo?`<div class="req">연계: ${SK[id].req.map(x=>esc(SK[x].n)).join(' + ')}</div>`:''}</button>`;}
 function openModal(html,mk,opt){modalOpen=true;$('mbox').innerHTML=(opt&&opt.back&&mk&&mk.esc?`<button class="mback" id="mBack">← 뒤로 <kbd>Esc</kbd></button>`:'')+html;$('modal').classList.add('on');MK=mk||{};hideTip();$('side').classList.remove('open');;const mb=$('mBack');if(mb)mb.onclick=()=>MK.esc&&MK.esc();}
-function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};curOpen=null;updateUI();saveGame();setTimeout(openNext,140);}
+function closeModal(){$('modal').classList.remove('on');modalOpen=false;MK={};curOpen=null;if(P)P.critC=null;updateUI();saveGame();setTimeout(openNext,140);}
 let chestHold=0,holdUntil=0,holdFor=null;
 /* 화면에 남은 연출 시간(초): 큰 스킬로 처치했을 때 연출을 본 뒤 레벨업·카드 창을 연다 */
 function fxLeft(){let m=0;for(const f of fx){if(f.type==='crack'||f.type==='light'||f.type==='lvup')continue;m=Math.max(m,Math.max(0,f.delay||0)+f.life);}for(const p of projs)m=Math.max(m,Math.max(0,p.delay||0)+p.dur-p.t);return Math.min(m,BAL.modalHold.max)+(slowMo>0?slowMo:0);}
@@ -63,7 +67,8 @@ function showNote(p){const done=()=>closeModal();sfx('card');
 function guideStart(ids){let slot=ids.length-1;for(const g of P.guides||[]){if(slot<0)break;if(ids.some(id=>(CARD_SCH[id]||[]).includes(g)))continue;const c=pool(true).filter(x=>(CARD_SCH[x.id]||[]).includes(g)&&!ids.includes(x.id));if(c.length)ids[slot--]=pick(c).id;}return ids;}
 function showChoice(src,keep){const dz=hasR('dice')?1:0;let ids=src==='start'?guideStart(roll((META.perks.deep10?4:3)+dz,true)):roll(3+dz,false,src==='chest'?P.chestLuck:0);if(src==='chest')relicDrop('chest');if(!ids.length){openNext();return;}
  if(src==='level'&&P.lucky){const leg=pool(false).filter(x=>x.r===3&&!ids.includes(x.id));if(leg.length){ids[0]=pick(leg).id;P.lucky=0;}}
- const bst=Math.max(...ids.map(i=>CARDS[i].r));sfx(bst>=1?'r'+bst:'card');
+ critRoll(ids,src);
+ const bst=Math.max(...ids.map(i=>CARDS[i].r));sfx(bst>=1?'r'+bst:'card');if(P.critC.length)setTimeout(()=>sfx('combo'),180);
  const title=src==='start'?'시작 스킬':src==='level'?`레벨 ${P.lv}`:'보물상자';
  const rr=P.rerolls>0?`<button class="btn" id="rerollC">다시 뽑기 · ${P.rerolls}회 (R)</button>`:'';
  openModal(`<h2>${title}</h2><div class="cards">${ids.map((id,i)=>cardHTML(id,i)).join('')}</div><div class="mrow">${rr}${src==='start'?'':'<button class="btn" id="skipC">건너뛰기 · HP 20% (Esc)</button>'}</div>`,
@@ -91,9 +96,9 @@ function showReplace(id){openModal(`<h2>스킬 칸이 가득 찼습니다</h2><p
   {num:P.skills.map(s=>()=>doReplace(s,id)),esc:()=>closeModal()});
  $('mbox').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>doReplace(b.dataset.s,id));$('cancelR').onclick=MK.esc;}
 function doReplace(old,id){P.skills.splice(P.skills.indexOf(old),1);delete P.ups[old];if(P.br)delete P.br[old];recalcRes();delete P.cds[old];if(P.lastSkill===old)P.lastSkill=null;log(`${SK[old].n}을(를) 잊었다`,'dim');applyCard(id);}
-function applyCard(id){const c=CARDS[id];P.ups[id]=(P.ups[id]||0)+1;lockOn(id);sharedTake(id);brCheck(id);
+function applyCard(id){const c=CARDS[id],n=isCrit(id)?2:1;P.critC=null;for(let i=0;i<n;i++){P.ups[id]=(P.ups[id]||0)+1;lockOn(id);sharedTake(id);brCheck(id);}if(n>1){ft(P.x,P.y,'치명 카드 · 2단계','#ffd36a',true);banner('치명 카드',`${c.n} 2단계`,'#ffd36a');}
  if(c.skill&&!P.skills.includes(id))P.skills.push(id);
- if(id==='vit')P.hp+=15;if(id==='titan')P.hp+=30;if(id==='mind')P.mp+=10;if(id==='tremor')P.hp+=8;checkJobs();
+ if(id==='vit')P.hp+=15*n;if(id==='titan')P.hp+=30*n;if(id==='mind')P.mp+=10*n;if(id==='tremor')P.hp+=8*n;checkJobs();
  log(`${c.n} ${c.skill?'Lv '+P.ups[id]:'×'+P.ups[id]}`,c.r>=2?'gold':'good');sfx(c.r>=1?'r'+c.r:'card');
  for(const k of COMBOS){if(!P.notified[k]&&!P.ups[k]&&cardAvail(k)&&SK[k].req.every(x=>P.skills.includes(x))){P.notified[k]=true;pending.unshift({t:'combo',id:k});log(`연계 스킬 해금: ${SK[k].n}`,'gold');banner('연계 해금',SK[k].n,'#ffb43a');}}
  closeModal();}
