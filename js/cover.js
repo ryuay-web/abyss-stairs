@@ -26,12 +26,12 @@ const COV_ART = [
   { id: 3,
     pc: { src: 'assets/title/TITLE_03_PC.webp', w: 1672, h: 941, ax: .8, ay: .5, cam: [1222, 520], zoom: .025, pan: .008,
       candles: [[1033, 628], [1050, 632], [1066, 625], [877, 657], [890, 667], [905, 672], [1399, 627], [1411, 631], [1423, 637], [1530, 661]],
-      braz: [[775, 516], [933, 516], [1508, 516], [1625, 506]], bw: 88, ban: [[1640, 560, 1]], fog: [640, 650, 1660, 780],
+      braz: [[781, 514], [937, 514], [1522, 511], [1646, 507]], bw: 104, ban: [[1640, 560, 1]], fog: [640, 650, 1660, 780],
       shadow: [[1222, 52], [1243, 105], [1252, 165], [1265, 215], [1300, 240], [1340, 248], [1380, 238], [1405, 210], [1420, 185], [1478, 180], [1470, 240], [1480, 320], [1500, 400], [1515, 470], [975, 470], [985, 400], [1005, 320], [1010, 240], [1000, 188], [1050, 190], [1065, 215], [1100, 240], [1140, 245], [1175, 232], [1195, 200], [1200, 160], [1205, 105]],
       dust: { box: [600, 0, 1672, 941], rate: 4, vx: [-3, 3], vy: [-6, 6], col: '#d0a080' } },
     mo: { src: 'assets/title/TITLE_03_MOBILE.webp', w: 941, h: 1672, ax: .5, ay: .5, cam: [467, 946], zoom: .025, pan: .006,
       candles: [[322, 1015], [345, 1019], [330, 1031], [222, 1069], [244, 1068], [597, 1014], [619, 1016], [630, 1032], [698, 1068], [719, 1069]],
-      braz: [[156, 922], [262, 922], [680, 922], [784, 922]], bw: 88, ban: [[30, 600, 0], [911, 600, 1]], fog: [120, 1070, 820, 1200],
+      braz: [[148, 913], [265, 913], [691, 913], [801, 913]], bw: 92, ban: [[30, 600, 0], [911, 600, 1]], fog: [120, 1070, 820, 1200],
       shadow: [[470, 515], [492, 565], [500, 600], [505, 640], [525, 690], [560, 705], [600, 690], [625, 655], [640, 625], [700, 598], [695, 680], [690, 780], [685, 900], [250, 900], [255, 780], [250, 680], [245, 598], [310, 625], [320, 660], [345, 692], [385, 705], [420, 690], [440, 650], [445, 600], [452, 565]],
       dust: { box: [0, 300, 941, 1672], rate: 4, vx: [-3, 3], vy: [-6, 6], col: '#d0a080' } } },
   { id: 4,
@@ -130,10 +130,11 @@ function cFlame(g, x, y, h, t, s) {
 /* 입자(먼지·종이 먼지): 원본 좌표 → 캔버스 */
 function covDust(g, dt, d, k) {
   const P0 = TCOV.ps;
-  if (!TCOV.still && covR() < d.rate * dt && P0.length < 40) { const [x0, y0, x1, y1] = d.box; P0.push({ x: x0 + covR() * (x1 - x0), y: y0 + covR() * (y1 - y0), vx: d.vx[0] + covR() * (d.vx[1] - d.vx[0]), vy: d.vy[0] + covR() * (d.vy[1] - d.vy[0]), l: 0, m: 4 + covR() * 5, s: 1 + covR() * 1.6, c: d.col }); }
+  if (!TCOV.still && covR() < d.rate * dt && P0.length < 46) { const [x0, y0, x1, y1] = d.box, r = covR(); P0.push({ x: x0 + covR() * (x1 - x0), y: y0 + covR() * (y1 - y0), vx: d.vx[0] + covR() * (d.vx[1] - d.vx[0]), vy: d.vy[0] + covR() * (d.vy[1] - d.vy[0]), l: 0, m: 4 + covR() * 5, sz: r < .62 ? 1 : r < .92 ? 2 : 3, tw: covR() < .22, ph: covR() * 6.3, c: d.col }); }
   g.globalCompositeOperation = 'lighter';
-  for (let i = P0.length - 1; i >= 0; i--) { const p = P0[i]; p.l += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.l > p.m) { P0.splice(i, 1); continue; }
-    const a = Math.min(1, p.l / .8, (p.m - p.l) / 1.2) * .5; g.globalAlpha = a; g.fillStyle = p.c; const z = Math.max(1, p.s * TCOV.dpr); g.fillRect(p.x * k - z / 2, p.y * k - z / 2, z, z); }
+  for (let i = P0.length - 1; i >= 0; i--) { const p = P0[i]; p.l += dt; p.x += (p.vx + Math.sin(p.l * .9 + p.ph) * 2.5) * dt; p.y += p.vy * dt; if (p.l > p.m) { P0.splice(i, 1); continue; }
+    const a = Math.min(1, p.l / .8, (p.m - p.l) / 1.2) * .55, tw = p.tw ? Math.max(0, Math.sin(TCOV.t * 2.2 + p.ph)) ** 10 : 0;
+    cDot(g, p.x * k, p.y * k, p.sz, p.c, '#ffffff', a * (p.sz === 3 ? .7 : 1), tw); }
   g.globalCompositeOperation = 'source-over';
 }
 /* 안개: 영역 안을 천천히 흐르는 큰 덩어리 */
@@ -147,11 +148,84 @@ function covFog(g, dt, box, col, a, k) {
 const covEv = k => { const e = TCOV.ev.find(x => x.k === k); if (!e) return -1; const u = (TCOV.t - e.at) / e.dur; return u >= 0 && u <= 1 ? u : -1; };
 const cEnv = u => Math.min(1, u / .2, (1 - u) / .25);
 
+/* ── 도트 입자 도구: 화면 점 하나 = cPx(약 1.5 CSS px), 위치를 점 격자에 맞춰 또렷하게 ── */
+const cPx = () => Math.max(1, Math.round(TCOV.dpr * 1.5));
+const cSnap = (v, q) => Math.round(v / q) * q;
+/* 점 하나(크기 sz 칸): 2칸 이상이면 좌상단에 밝은 심, tw(0~1)면 네 갈래 반짝임 */
+function cDot(g, x, y, sz, col, core, a, tw = 0) {
+  const q = cPx(), X = cSnap(x, q), Y = cSnap(y, q), z = q * sz; g.globalAlpha = a; g.fillStyle = col; g.fillRect(X - (z >> 1), Y - (z >> 1), z, z);
+  if (sz >= 2) { g.fillStyle = core; g.fillRect(X - (z >> 1), Y - (z >> 1), q, q); }
+  if (tw > .05) { g.globalAlpha = a * tw; g.fillStyle = core; const L = q * (2 + Math.round(tw * 2)); g.fillRect(X - L, Y - (q >> 1), L * 2, q); g.fillRect(X - (q >> 1), Y - L, q, L * 2); }
+}
+/* 화로: 그릇 테두리 아래로 불 밑동을 숨겨(잘라 그림) 그릇 안에서 타오르게, 테두리·기둥에 비치는 빛, 불티 */
+function covBrazier(g, x, y, bw, k, t, dt, i, wind) {
+  const fl = cFlick(t, i), W = g.canvas.width;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  cGlow(g, x * k, (y - bw * .35) * k, bw * 1.5 * k, '#ff8a3a', .2 * fl);                       // 주변 공기
+  cGlow(g, x * k, (y + bw * .55) * k, bw * .7 * k, '#ff7a2a', .07 * fl);                       // 기둥에 비치는 빛
+  if (stkOk('flame')) {
+    const im = STK.flame, fw = im.naturalWidth / 4, fh = im.naturalHeight, h = bw * 1.25 * k * (.94 + .06 * fl), w = h * fw / fh * 1.05, f = (t * 7 + i * 1.3), a0 = Math.floor(f) % 4, b0 = (a0 + 1) % 4, r = f - Math.floor(f), sk = Math.sin(t * 1.7 + i) * .05 + wind * .12;
+    g.save(); g.beginPath(); g.rect(0, 0, W, (y + 1) * k); g.clip();                             // 그릇 테두리(y) 아래는 안 보이게
+    g.translate(x * k, (y + bw * .2) * k); g.transform(1, 0, sk, 1, 0, 0);
+    for (const [fi, al] of [[a0, 1 - r], [b0, r]]) { g.globalAlpha = al * .95; g.drawImage(im, fi * fw, 0, fw, fh, -w / 2, -h, w, h); }
+    g.restore();
+  } else cFlame(g, x * k, y * k, bw * .8 * k, t, i * 2.1);
+  // 테두리 안쪽이 달아오른 띠
+  g.globalAlpha = .55 * fl; const rg = g.createRadialGradient(x * k, y * k, 0, x * k, y * k, bw * .5 * k); rg.addColorStop(0, 'rgba(255,190,90,.9)'); rg.addColorStop(.6, 'rgba(255,120,40,.35)'); rg.addColorStop(1, 'rgba(255,90,30,0)');
+  g.fillStyle = rg; g.save(); g.translate(x * k, y * k); g.scale(1, .16); g.beginPath(); g.arc(0, 0, bw * .5 * k, 0, 7); g.fill(); g.restore();
+  g.restore();
+  // 불티 생성
+  if (!TCOV.still) { const E = TCOV.em || (TCOV.em = []); if (E.length < 60 && covR() < dt * 5) E.push({ x: x + (covR() - .5) * bw * .45, y: y - bw * (.15 + covR() * .4), vx: (covR() - .5) * 14 + wind * 20, vy: -(22 + covR() * 30), l: 0, m: 1.1 + covR() * 1.4, sz: covR() < .3 ? 2 : 1, ph: covR() * 6 }); }
+}
+function covEmbers(g, dt, k) {
+  const E = TCOV.em; if (!E) return; g.globalCompositeOperation = 'lighter';
+  for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; if (!TCOV.still) { e.l += dt; e.x += (e.vx + Math.sin(e.l * 5 + e.ph) * 10) * dt; e.y += e.vy * dt; e.vy *= 1 - dt * .4; } if (e.l > e.m) { E.splice(i, 1); continue; }
+    const u = e.l / e.m, col = u < .35 ? '#ffd27a' : u < .7 ? '#ff9a3a' : '#c84a1a';
+    cDot(g, e.x * k, e.y * k, e.sz, col, '#fff2c8', Math.min(1, e.l * 6) * (1 - u) * .95, 0);
+    if (e.sz > 1 || u < .3) { g.globalAlpha = (1 - u) * .35; g.fillStyle = col; const q = cPx(); g.fillRect(cSnap(e.x * k - e.vx * k * .03, q), cSnap(e.y * k - e.vy * k * .03, q), q, q); } }
+  g.globalCompositeOperation = 'source-over';
+}
+/* 촛불(04): 심지 위로 가늘게 말려 오르는 연기 + 촛불 빛 안에서 떠도는 먼지(빛에 가까울수록 밝음) */
+function covCandle(g, fp, k, t, dt) {
+  const [fx, fy] = fp, q = cPx();
+  // 연기: 점 줄기(위로 갈수록 넓게 흔들리고 옅어짐)
+  g.globalCompositeOperation = 'source-over';
+  for (let j = 0; j < 2; j++) { const ph = t * .55 + j * .5, sw = Math.sin(t * .7 + j * 2) * .6;
+    for (let i = 0; i < 26; i++) { const u = i / 26, yy = fy - 26 - u * 150, xx = fx + Math.sin(u * 7 - ph * 3 + j) * (2 + u * 16) + sw * u * 22, a = (1 - u) * u * 4 * .11 * (.7 + .3 * Math.sin(t * 1.3 + j));
+      if (a <= .004) continue; g.globalAlpha = a; g.fillStyle = '#d8d0c0'; const z = q * (1 + (u > .5 ? 1 : 0)); g.fillRect(cSnap(xx * k, q), cSnap(yy * k, q), z, z); } }
+  covLightDust(g, fx, fy, k, dt, 'cm', 220, ['#ffd890', '#c8a878']);
+  g.globalCompositeOperation = 'source-over';
+}
+/* 불빛 둘레 먼지: 빛에 가까울수록 밝고 가끔 반짝임 (04 촛불·01 등불) */
+function covLightDust(g, fx, fy, k, dt, key, R, cols) {
+  const M = TCOV[key] || (TCOV[key] = []);
+  if (!TCOV.still && M.length < 26 && covR() < dt * 6) { const an = covR() * 6.28, r = 30 + covR() * R * .7; M.push({ x: fx + Math.cos(an) * r, y: fy + 40 + Math.sin(an) * r * .7, vx: (covR() - .5) * 5, vy: -(3 + covR() * 6), l: 0, m: 4 + covR() * 4, sz: covR() < .25 ? 2 : 1, ph: covR() * 6.3 }); }
+  g.globalCompositeOperation = 'lighter';
+  for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; if (!TCOV.still) { m.l += dt; m.x += (m.vx + Math.sin(m.l * .8 + m.ph) * 3) * dt; m.y += m.vy * dt; } if (m.l > m.m) { M.splice(i, 1); continue; }
+    const d = Math.hypot(m.x - fx, m.y - fy), lit = Math.max(.15, 1 - d / R), a = Math.min(1, m.l / 1, (m.m - m.l) / 1.2) * .75 * lit;
+    cDot(g, m.x * k, m.y * k, m.sz, lit > .6 ? cols[0] : cols[1], '#fff4d8', a, Math.max(0, Math.sin(TCOV.t * 2 + m.ph)) ** 12 * lit); }
+  g.globalCompositeOperation = 'source-over';
+}
+/* 빛줄기(05): 위에서 아래로 흘러내리는 밝은 마디 + 빛 안에서 천천히 내려앉는 점 + 가장자리 일렁임 */
+function covBeam(g, ox, ry0, ry1, k, t, dt, br) {
+  const L = ry1 - ry0, q = cPx();
+  for (let j = 0; j < 3; j++) { const u = (t * .07 + j / 3) % 1, yc = ry0 + L * u, h = L * .12, a = .1 * br * Math.sin(Math.PI * u);
+    const gr = g.createLinearGradient(0, (yc - h) * k, 0, (yc + h) * k); gr.addColorStop(0, 'rgba(255,240,210,0)'); gr.addColorStop(.5, `rgba(255,244,220,${a})`); gr.addColorStop(1, 'rgba(255,240,210,0)');
+    g.globalAlpha = 1; g.fillStyle = gr; g.fillRect((ox - 5) * k, (yc - h) * k, 10 * k, h * 2 * k); }
+  // 가장자리 일렁임(좌우 1점 폭)
+  for (let i = 0; i < 40; i++) { const u = i / 40, yy = ry0 + L * u, w = 7 + Math.sin(t * 1.6 + u * 18) * 2.2; g.globalAlpha = .05 * br * (1 - u * .8); g.fillStyle = '#fff0d0'; g.fillRect(cSnap((ox - w) * k, q), yy * k, q, L / 40 * k); g.fillRect(cSnap((ox + w) * k, q), yy * k, q, L / 40 * k); }
+  // 빛 안의 점
+  const M = TCOV.bm || (TCOV.bm = []);
+  if (!TCOV.still && M.length < 22 && covR() < dt * 4) M.push({ x: ox + (covR() - .5) * 26, y: ry0 + covR() * L * .9, vy: 3 + covR() * 6, l: 0, m: 5 + covR() * 4, sz: covR() < .3 ? 2 : 1, ph: covR() * 6.3 });
+  for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; if (!TCOV.still) { m.l += dt; m.y += m.vy * dt; m.x += Math.sin(m.l * .7 + m.ph) * 1.5 * dt; } if (m.l > m.m || m.y > ry1) { M.splice(i, 1); continue; }
+    const inb = Math.max(0, 1 - Math.abs(m.x - ox) / 16), a = Math.min(1, m.l / 1.2, (m.m - m.l) / 1.5) * (.25 + .7 * inb);
+    cDot(g, m.x * k, m.y * k, m.sz, '#ffe8c0', '#ffffff', a, inb > .7 ? Math.max(0, Math.sin(TCOV.t * 3 + m.ph)) ** 10 : 0); }
+}
 /* ── 표지별 그리기 ── g: 캔버스, k: 원본 픽셀 → 캔버스 픽셀, t: 초 */
 const COV_DRAW = {
   1(g, v, k, t, dt, pr) {
     covFog(g, dt, v.fog, '#3c4a5a', .07, k);
-    g.globalCompositeOperation = 'lighter'; cGlow(g, v.lantern[0] * k, v.lantern[1] * k, 70 * k, '#ffb050', .3 * cFlick(t, 1));
+    g.globalCompositeOperation = 'lighter'; covLightDust(g, v.lantern[0], v.lantern[1], k, dt, 'lm', 200, ['#ffcf80', '#a89878']); g.globalCompositeOperation = 'lighter'; cGlow(g, v.lantern[0] * k, v.lantern[1] * k, 70 * k, '#ffb050', .3 * cFlick(t, 1));
     const n = v.candles.length, out = pr.died ? Math.max(1, Math.min(n - 1, Math.round(Math.min(1, (pr.last.f || 1) / 30) * (n - 1)))) : -1;
     v.candles.forEach(([x, y], i) => { if (i === out) return; cGlow(g, x * k, (y - 3) * k, 15 * k, '#ffb860', .32 * cFlick(t, i * 1.7)); });
     g.globalCompositeOperation = 'source-over';
@@ -175,7 +249,7 @@ const COV_DRAW = {
       for (const [lw, al] of [[5, .12], [1.6, 1]]) { g.globalAlpha = a * al; g.strokeStyle = '#ffd27a'; g.lineWidth = lw * k; g.lineCap = 'round'; g.beginPath(); P2.forEach(([px, py], j) => { const X = v.palm[0] * k + px * s, Y = v.palm[1] * k + py * s; j ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); } });
     /* 빛 주변 떠오르는 입자 */
     if (!TCOV.still) { const M = TCOV.motes || (TCOV.motes = []); if (M.length < 7 && covR() < dt * 2) M.push({ x: ox + (covR() - .5) * 40, y: oy + (covR() - .5) * 20, l: 0, m: 3 + covR() * 2 });
-      for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; m.l += dt; m.y -= 9 * dt; if (m.l > m.m) { M.splice(i, 1); continue; } g.globalAlpha = .55 * Math.min(1, m.l, m.m - m.l); g.fillStyle = '#ffe0a0'; const z = 1.6 * TCOV.dpr; g.fillRect(m.x * k, m.y * k, z, z); } }
+      for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; m.l += dt; m.y -= 9 * dt; if (m.l > m.m) { M.splice(i, 1); continue; } cDot(g, (m.x + Math.sin(m.l * 2 + i) * 3) * k, m.y * k, m.l < m.m * .3 ? 2 : 1, '#ffe0a0', '#fffaf0', .6 * Math.min(1, m.l, m.m - m.l), Math.max(0, Math.sin(m.l * 3 + i)) ** 8); } }
     g.globalCompositeOperation = 'source-over';
     const dm = covEv('dim'); if (dm >= 0) { const r = 170 * k, gr = g.createRadialGradient(v.grasp[0] * k, v.grasp[1] * k, 0, v.grasp[0] * k, v.grasp[1] * k, r); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = cEnv(dm); g.fillStyle = gr; g.fillRect(v.grasp[0] * k - r, v.grasp[1] * k - r, r * 2, r * 2); }
   },
@@ -186,11 +260,8 @@ const COV_DRAW = {
     v.candles.forEach(([x, y], i) => cGlow(g, (x + wind * 3) * k, (y - 4) * k, 14 * k, '#ffb060', .3 * (cFlick(t * (1 + wind), i * 1.3) - wind * .25 * Math.abs(Math.sin(t * 9 + i)))));
     g.globalCompositeOperation = 'source-over';
     /* 화로: 처치한 보스 종류 순서(왕·여왕·군주·거인) */
-    v.braz.forEach(([x, y], i) => { if (!pr.kinds.includes(BOSS4[i])) return; g.globalCompositeOperation = 'lighter'; cGlow(g, x * k, (y - 20) * k, 150 * k, '#ff8a3a', .2 * cFlick(t, i)); 
-      if (stkOk('flame')) { const im = STK.flame, fw = im.naturalWidth / 4, fh = im.naturalHeight, h = v.bw * 1.05 * k, w = h * fw / fh, f = (t * 7 + i * 1.3), a0 = Math.floor(f) % 4, b0 = (a0 + 1) % 4, r = f - Math.floor(f);
-        for (const [fi, al] of [[a0, 1 - r], [b0, r]]) { g.globalAlpha = al * .95; g.drawImage(im, fi * fw, 0, fw, fh, x * k - w / 2, (y + 14) * k - h, w, h); } }
-      else { g.globalCompositeOperation = 'source-over'; cFlame(g, x * k, (y + 2) * k, v.bw * .75 * k, t, i * 2.1); }
-      g.globalCompositeOperation = 'source-over'; });
+    v.braz.forEach(([x, y], i) => { if (!pr.kinds.includes(BOSS4[i])) return; covBrazier(g, x, y, v.bw, k, t, dt, i, wind); });
+    covEmbers(g, dt, k);
     if (sh >= 0) { /* 촛불과 반대로 기우는 왕관 그림자(그림 속 그림자 위에 덧그림) */
       const S = v.shadow, bx = v.shadow.reduce((a, p) => a + p[0], 0) / S.length, by = Math.max(...S.map(p => p[1])), off = 10000;
       g.save(); g.translate(bx * k, by * k); g.transform(1, 0, -.16 * wind, 1, 0, 0); g.translate(-bx * k, -by * k);
@@ -207,6 +278,7 @@ const COV_DRAW = {
     g.globalCompositeOperation = 'lighter'; cGlow(g, v.flame[0] * k, v.flame[1] * k, 95 * k, '#ffb060', .26 * cFlick(t, 2)); cGlow(g, v.flame[0] * k, v.flame[1] * k, 14 * k, '#fff0c0', .35 * cFlick(t * 1.3, 5));
     v.lights.forEach(([x, y], i) => cGlow(g, x * k, y * k, 12 * k, '#ffb060', .28 * cFlick(t, i * 2.9)));
     g.globalCompositeOperation = 'source-over';
+    covCandle(g, v.flame, k, t, dt);
     /* 빈자리의 책: 사망 뒤 진행 중인 판이 없을 때(끝난 운명은 서가로 돌아간다) */
     if (pr.died && !pr.run) { const [x0, y0, x1, y1] = v.gap, gw = (x1 - x0) * k, gh = (y1 - y0) * k, w = gw * .44, h = gh * .93, x = x0 * k + gw * .16, y = y1 * k - h;
       const bk = stkDark('book', .3);
@@ -224,12 +296,13 @@ const COV_DRAW = {
     g.globalCompositeOperation = 'lighter'; cGlow(g, ox * k, oy * k, 70 * k, '#fff0d0', .22 * br);
     const gr = g.createLinearGradient(0, ry0 * k, 0, ry1 * k); gr.addColorStop(0, `rgba(255,236,200,${.16 * br})`); gr.addColorStop(.7, `rgba(255,226,180,${.08 * br})`); gr.addColorStop(1, 'rgba(255,226,180,0)');
     g.globalAlpha = 1; g.fillStyle = gr; g.fillRect((ox - 7) * k, ry0 * k, 14 * k, (ry1 - ry0) * k);
+    covBeam(g, ox, ry0, ry1, k, t, dt, br);
     /* 빛 조각: 도움 NPC를 만난 수만큼 늘어남, 순례자에게 닿기 전에 사라짐 */
     const N = Math.min(BAL.cover.fragMax, BAL.cover.frag + pr.npc), F = TCOV.frag || (TCOV.frag = []), st = covEv('stop');
     while (F.length < N) F.push({ u: covR(), s: .05 + covR() * .05, o: (covR() - .5) * 2, st: 0 });
     F.forEach((f, i) => { if (!TCOV.still) { if (st >= 0 && i === 0 && f.u > .86) { f.st = 1; } else f.u += f.s * dt; } if (f.u > 1) { f.u = 0; f.o = (covR() - .5) * 2; f.s = .05 + covR() * .05; }
       const y = (ry0 + (ry1 - ry0) * f.u), x = ox + f.o * 18 * f.u + Math.sin(t * 1.3 + i * 2) * 3, a = Math.min(1, f.u / .08) * Math.min(1, (1 - f.u) / .2) * (f.st && st >= 0 ? 1.4 : 1);
-      cGlow(g, x * k, y * k, 9 * k, '#ffe2a8', .5 * a); g.globalAlpha = .9 * Math.min(1, a); g.fillStyle = '#fff6e0'; const z = 2 * TCOV.dpr; g.fillRect(x * k - z / 2, y * k - z / 2, z, z); });
+      cGlow(g, x * k, y * k, 9 * k, '#ffe2a8', .5 * a); cDot(g, x * k, y * k, 2, '#ffe2a8', '#ffffff', .95 * Math.min(1, a), Math.max(0, Math.sin(t * 2.6 + i * 1.9)) ** 6); });
     if (st < 0) F.forEach(f => f.st = 0);
     g.globalCompositeOperation = 'source-over';
     /* 전경 바위: 카메라와 반대로 조금 더 움직여 깊이감 */
