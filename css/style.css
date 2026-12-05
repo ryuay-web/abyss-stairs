@@ -1701,3 +1701,32 @@ img.gx{display:block;width:100%;height:100%;object-fit:contain;image-rendering:a
 .fc-floor small{font:700 12px 'Hahmlet',serif;letter-spacing:.3em;color:color-mix(in srgb,var(--lt) 60%,#e8d6b0);text-shadow:0 1px 3px #000}
 #floorCut.deep .fcbd{filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 16px #ff3a3a88) hue-rotate(-20deg)}
 @media (min-width:861px) and (min-aspect-ratio:5/6){.fcbd{width:116px;height:98px}.fcbd b{font-size:28px;margin-top:-14px}.fc-floor small{font-size:13px}}
+
+/* ===== 구간 진입 정보 v2: 구간 종류는 구분선 가운데 · 보스 카드 · 층 법칙 칸 ===== */
+.fc-rule{position:relative;display:grid;place-items:center}
+.fcband{position:relative;z-index:1;border:9px solid transparent;border-image:url(../assets/ui/gpt/tag_r0.webp) 22 fill/9px stretch;padding:0 8px;font:800 12px 'Hahmlet',serif;letter-spacing:.16em;color:#fff;margin-top:-2px}
+.fcband.b-hard{border-image-source:url(../assets/ui/gpt/tag_r4.webp);text-shadow:0 0 8px #ff3a2a,0 1px 2px #000;animation:bandHard 1.6s ease-in-out infinite}
+.fcband.b-odd{border-image-source:url(../assets/ui/gpt/tag_r2.webp);text-shadow:0 0 8px #b86cff,0 1px 2px #000;animation:bandOdd 3s ease-in-out infinite}
+.fc-rule:has(.fcband){height:30px;margin-top:8px;background:url(../assets/ui/gpt/div_thin.webp) center/100% 14px no-repeat}
+.fc-info{flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+/* 보스 카드 */
+.fcboss{--c:#c9a25c;display:flex;align-items:center;gap:10px;padding:4px 16px 4px 4px;border:8px solid transparent;border-image:url(../assets/ui/gpt/key_w.webp) 20/8px stretch;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#0c0809),#0a0708 85%) padding-box;text-align:left;filter:drop-shadow(0 4px 8px #000c)}
+.fcboss i{width:44px;height:44px;flex:none;display:grid;place-items:center;margin:-10px 0 -10px -10px;background:url(../assets/ui/gpt/ring.webp) center/100% 100% no-repeat,radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,#120d16),#0a080c 72%,#0000 74%)}
+.fcboss i img{width:62%;height:62%;image-rendering:pixelated;filter:drop-shadow(0 0 4px var(--c))}
+.fcboss small{display:block;font:700 10.5px 'Hahmlet',serif;letter-spacing:.14em;color:#c9b08a}
+.fcboss small em{font-style:normal;color:var(--c)}
+.fcboss b{display:block;font:900 17px/1.15 'Hahmlet',serif;color:color-mix(in srgb,var(--c) 45%,#fff);text-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent),0 2px 0 #000}
+.fcboss.k-lord{--c:#ff6a3a}.fcboss.k-queen{--c:#9be36a}.fcboss.k-giant{--c:#8fd8ff}.fcboss.k-king{--c:#c49aff}
+.fcboss.evo{animation:sealEvo 2.2s ease-in-out infinite}
+/* 층 법칙 칸 */
+.fclaw{width:min(560px,100%)}
+.fclaw h4{margin:0 0 6px;font:800 11px 'Hahmlet',serif;letter-spacing:.4em;color:#e8a07a;display:flex;align-items:center;gap:10px;justify-content:center}
+.fclaw h4::before,.fclaw h4::after{content:'';flex:1;max-width:80px;height:1px;background:linear-gradient(90deg,transparent,#b8603a)}.fclaw h4::after{background:linear-gradient(90deg,#b8603a,transparent)}
+.fcll{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.fcll>div{flex:0 1 180px;min-width:0}
+.fcll>div{--br:#b8603a99;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;text-align:left;border:1px solid #3a1e16;
+ background-image:linear-gradient(var(--br),var(--br)),linear-gradient(var(--br),var(--br)),linear-gradient(var(--br),var(--br)),linear-gradient(var(--br),var(--br)),linear-gradient(#1c0e0ee8,#0c0607e8);
+ background-size:10px 1px,1px 10px,10px 1px,1px 10px,100% 100%;background-position:2px 2px,2px 2px,calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),0 0;background-repeat:no-repeat}
+.fcll .gx,.fcll em{width:32px;height:32px;flex:none}.fcll em{display:grid;place-items:center;font-style:normal;border:1px solid #b8603a;color:#ffb08a;background:#3a1a14}
+.fcll p{margin:0;min-width:0}.fcll b{display:block;font:800 13px 'Hahmlet',serif;color:#ffd0b0}.fcll small{display:block;font-size:11px;line-height:1.35;color:#c9b8a8}
+@media (max-width:860px),(max-aspect-ratio:5/6){.fcll>div{flex-basis:calc(50% - 3px);padding:5px 6px 5px 4px;gap:6px}.fcll .gx,.fcll em{width:28px;height:28px}.fcll b{font-size:12px}.fcll small{font-size:10px}}
